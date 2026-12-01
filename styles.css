@@ -81,7 +81,7 @@ h1 { font-size: clamp(1.65rem, 3.1vw, 2.5rem); line-height: 1.2; }
 h2 { font-size: 1.12rem; line-height: 1.4; }
 h3 { font-size: 1rem; line-height: 1.4; }
 
-.tank-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; }
+.tank-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
 
 .stat {
   min-width: 7.1rem;
@@ -160,8 +160,36 @@ h3 { font-size: 1rem; line-height: 1.4; }
   pointer-events: none;
 }
 
+.tank .school-tag { top: auto; bottom: .8rem; border-color: #8ee3c6; color: #c8ffdf; }
+
 .panel { border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); padding: 1rem; }
 .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .85rem; }
+
+.sidebar-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .3rem;
+  margin-bottom: .85rem;
+  padding: .25rem;
+  border-radius: .8rem;
+  background: var(--inset);
+}
+.sidebar-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+  cursor: pointer;
+}
+.sidebar-tabs button:hover { color: #edf9f6; }
+.sidebar-tabs button[aria-selected="true"] { background: #23453f; border-color: #548a78; color: #dcfff2; }
+[role="tabpanel"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 
 .capacity {
   padding: .15rem .55rem;
@@ -296,6 +324,38 @@ h3 { font-size: 1rem; line-height: 1.4; }
 .price { display: inline-flex; align-items: center; gap: .22rem; font-variant-numeric: tabular-nums; }
 .buy-button:disabled .price { color: #dfbf88; }
 
+[hidden] { display: none !important; }
+.stat-income dd, .theme-status, .collected { color: var(--mint); }
+.stat-income { border-color: #385e56; }
+.panel-detail { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.care > .panel-detail { margin: -.3rem 0 .8rem; }
+.investment-list { display: grid; }
+.investment { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .66rem 0; }
+.investment + .investment { border-top: 1px solid var(--line); }
+.investment:first-child { padding-top: 0; }
+.investment:last-child { padding-bottom: 0; }
+.investment button { flex: none; white-space: normal; max-width: 8.5rem; }
+.investment .panel-detail, .theme .panel-detail { margin-top: .18rem; }
+.theme-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; }
+.theme { background: var(--inset); padding: .8rem; border-radius: .6rem; }
+.theme.complete { box-shadow: inset 3px 0 #75cfae; }
+.theme-status { font-size: .875rem; margin-top: .3rem; }
+.transfer { margin-top: .45rem; width: 100%; justify-content: center; }
+.sale-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 0 .6rem; }
+#sale-order { padding: .65rem; margin-bottom: .6rem; background: var(--inset); border-radius: .6rem; }
+#sale-order .sale-bar { margin-top: .5rem; }
+.sale-choice { display: flex; gap: .5rem; align-items: center; min-height: 44px; cursor: pointer; color: var(--gold); }
+.sale-choice input { accent-color: var(--mint); }
+summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }
+summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.reserve-section { margin-top: .55rem; border-top: 1px solid var(--line); }
+.reserve-section > .panel-detail { margin: 0 0 .5rem; }
+.return-report { border-color: #53796b; }
+.return-report > p { margin-top: .4rem; }
+.catalog-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.catalog-list li { padding: .3rem; font-size: .85rem; color: var(--muted); }
+.catalog-list .collected { color: var(--mint); }
+
 @media (max-width: 52rem) {
   .dashboard { grid-template-columns: minmax(0, 1fr); }
   .fish-list, .shop-list { max-height: none; }
@@ -306,6 +366,7 @@ h3 { font-size: 1rem; line-height: 1.4; }
   .brand-mark { width: 2.5rem; height: 2.5rem; }
   .brand-mark span::before { left: .37rem; top: .86rem; }
   .tank-stats { gap: .42rem; }
+  .stat dt { font-size: .76rem; }
   .stat { min-width: 0; padding: .55rem .6rem; }
   .stat dd { font-size: 1.3rem; }
   .tank { border-radius: .85rem; }

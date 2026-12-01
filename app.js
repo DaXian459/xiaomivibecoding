@@ -4,19 +4,19 @@
   const WIDTH = 960;
   const HEIGHT = 600;
   const BED = 563;
-  const STEPS_PER_SECOND = 60;
+  const economy = AquariumEconomy;
+  const STEPS_PER_SECOND = economy.stepsPerSecond;
   const STEP_MS = 1000 / STEPS_PER_SECOND;
   const SAVE_INTERVAL = 10 * STEPS_PER_SECOND;
-  const FOOD_LIFE = 12 * STEPS_PER_SECOND;
-  const INCOME_TIME = 30 * STEPS_PER_SECOND;
-  const CAPACITY = 12;
+  const FOOD_LIFE = economy.foodLife;
+  const CAPACITY = economy.capacity;
   const FOOD_LIMIT = 12;
   const FOOD_PER_FEED = 3;
   const SAVE_KEY = 'my-aquarium.save';
-  const SAVE_VERSION = 1;
+  const SAVE_VERSION = 2;
   const COOLDOWN = { feed: STEPS_PER_SECOND, water: 5 * STEPS_PER_SECOND, clean: 5 * STEPS_PER_SECOND };
   const SPECIES = [
-    { id: 'guppy', name: '孔雀鱼', price: 15, unlockAt: 0, speed: 78, sprite: 0,
+    { id: 'guppy', name: '孔雀鱼', price: economy.starterPrice, unlockAt: 0, speed: 78, sprite: 0,
       swim: { depth: 153, spread: 68, attraction: 0.37, alignment: 0.22, burst: 0.26 },
       tailRoot: -16, tailSwing: 0.26, flex: 4.6, size: 0.99, color: '#74c9b3' },
     { id: 'neon', name: '霓虹灯鱼', price: 25, unlockAt: 0, speed: 100, sprite: 4,
@@ -128,7 +128,7 @@
   function createFish(id, species, tick, x = random(235, 725), y, angle = random(-Math.PI, Math.PI)) {
     const { depth, spread } = speciesById.get(species).swim;
     y ??= depth + random(-spread, spread) * 0.72;
-    return addMotion({ id, species, x, y, angle, hunger: 20, health: 100, growth: 0, adult: false, healthySteps: 0 }, tick);
+    return addMotion({ id, species, x, y, angle, hunger: 20, health: 100, growth: 0, adult: false }, tick);
   }
 
   function initialGame() {
@@ -137,7 +137,7 @@
       coins: 30,
       water: 100,
       clean: 100,
-      adultCount: 0,
+      ...economy.fields(Date.now()),
       readyAt: { feed: 0, water: 0, clean: 0 },
       fish: [createFish(1, 'guppy', 0, 305, 225, 0.25), createFish(2, 'guppy', 0, 640, 340, Math.PI + 0.18)],
       food: [],
@@ -146,30 +146,50 @@
 
   let loadNotice = '';
   let storageAvailable = true;
+  let lastSnapshot = null;
 
-  function validGame(game) {
-    if (!game || !whole(game.tick, 0, Number.MAX_SAFE_INTEGER - FOOD_LIFE) ||
+  function validGame(game, version) {
+    if (!game || !whole(game.tick, 0, Number.MAX_SAFE_INTEGER - 2e6) ||
         !whole(game.coins, 0, Number.MAX_SAFE_INTEGER) || !between(game.water, 0, 100) ||
-        !between(game.clean, 0, 100) || !Array.isArray(game.fish) ||
-        !whole(game.fish.length, 2, CAPACITY) || !Array.isArray(game.food) || game.food.length > FOOD_LIMIT ||
-        !game.readyAt) return false;
+        !between(game.clean, 0, 100) || !Array.isArray(game.fish) || game.fish.length > CAPACITY ||
+        !Array.isArray(game.food) || game.food.length > FOOD_LIMIT || !game.readyAt) return false;
 
-    const validFish = game.fish.every((fish, index) => fish && fish.id === index + 1 &&
-      speciesById.has(fish.species) && between(fish.x, 0, WIDTH) && between(fish.y, 0, HEIGHT) &&
-      between(fish.angle, -2 * Math.PI, 2 * Math.PI) && between(fish.hunger, 0, 100) &&
-      between(fish.health, 0, 100) && between(fish.growth, 0, 100) && fish.adult === (fish.growth === 100) &&
-      whole(fish.healthySteps, 0, INCOME_TIME - 1));
-    const validFood = game.food.every((food) => food && between(food.x, 0, WIDTH) && between(food.y, 0, BED) &&
+    function validFish(fish) {
+      return fish && whole(fish.id, 1, Number.MAX_SAFE_INTEGER) && speciesById.has(fish.species) &&
+        between(fish.x, 0, WIDTH) && between(fish.y, 0, HEIGHT) && between(fish.angle, -2 * Math.PI, 2 * Math.PI) &&
+        between(fish.hunger, 0, 100) && between(fish.health, 0, 100) && between(fish.growth, 0, 100) &&
+        fish.adult === (fish.growth === 100);
+    }
+    const foodValid = game.food.every(food => food && between(food.x, 0, WIDTH) && between(food.y, 0, BED) &&
       between(food.speed, 18, 36) && between(food.phase, 0, 2 * Math.PI) &&
       whole(food.born, Math.max(0, game.tick - FOOD_LIFE + 1), game.tick));
-    return validFish && validFood && game.adultCount === game.fish.filter((fish) => fish.adult).length &&
-      Object.keys(COOLDOWN).every((key) => whole(game.readyAt[key], 0, game.tick + COOLDOWN[key]));
+    if (!foodValid || !game.fish.every(validFish) ||
+        !Object.keys(COOLDOWN).every(key => whole(game.readyAt[key], 0, game.tick + COOLDOWN[key]))) return false;
+
+    if (version === 1) return game.fish.length >= 2 &&
+      game.fish.every((fish, i) => fish.id === i + 1 && whole(fish.healthySteps, 0, 1799)) &&
+      game.adultCount === game.fish.filter(fish => fish.adult).length;
+
+    if (version !== SAVE_VERSION || !Array.isArray(game.reserve) ||
+        !game.reserve.every(fish => validFish(fish) && fish.adult) || !Array.isArray(game.catalog) ||
+        !game.catalog.every(id => speciesById.has(id)) || new Set(game.catalog).size !== game.catalog.length ||
+        !game.exhibits || !whole(game.hall, 0, 2) || !whole(game.legacyTier, 0, 4) ||
+        typeof game.feeder !== 'boolean' || typeof game.filter !== 'boolean' ||
+        !whole(game.coinUnits, 0, economy.unitsPerCoin - 1) || !whole(game.savedAt, 0, Number.MAX_SAFE_INTEGER) ||
+        !whole(game.nextId, 1, Number.MAX_SAFE_INTEGER)) return false;
+    const all = [...game.fish, ...game.reserve];
+    return new Set(all.map(fish => fish.id)).size === all.length &&
+      all.every(fish => fish.id < game.nextId && (!fish.adult || game.catalog.includes(fish.species))) &&
+      ['school', 'bottom'].every(key => game.exhibits[key] === null ||
+        (Array.isArray(game.exhibits[key]) && game.exhibits[key].length <= CAPACITY &&
+         game.exhibits[key].every(fish => fish && whole(fish.id, 1, game.nextId - 1) && speciesById.has(fish.species))));
   }
 
   function loadGame() {
     let saved;
     try {
       saved = window.localStorage.getItem(SAVE_KEY);
+      lastSnapshot = saved;
     } catch {
       storageAvailable = false;
       return initialGame();
@@ -178,7 +198,11 @@
 
     try {
       const { version, game } = JSON.parse(saved);
-      if (version === SAVE_VERSION && validGame(game)) {
+      if (validGame(game, version)) {
+        if (version === 1) {
+          economy.migrate(game, Date.now());
+          loadNotice = '原有鱼群、金币和已解锁鱼种已迁入展馆。';
+        }
         game.fish = game.fish.map((fish) => addMotion(fish, game.tick));
         return game;
       }
@@ -202,11 +226,13 @@
   function saveGame() {
     if (debugSession) return;
 
-    const fish = game.fish.map(({ id, species, x, y, angle, hunger, health, growth, adult, healthySteps }) =>
-      ({ id, species, x, y, angle, hunger, health, growth, adult, healthySteps }));
-    const snapshot = { version: SAVE_VERSION, game: { ...game, fish } };
+    const pack = ({ id, species, x, y, angle, hunger, health, growth, adult }) =>
+      ({ id, species, x, y, angle, hunger, health, growth, adult });
+    const snapshot = { version: SAVE_VERSION, game: { ...game, fish: game.fish.map(pack), reserve: game.reserve.map(pack) } };
     try {
-      window.localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+      const serialized = JSON.stringify(snapshot);
+      window.localStorage.setItem(SAVE_KEY, serialized);
+      lastSnapshot = serialized;
       storageAvailable = true;
     } catch {
       storageAvailable = false;
@@ -410,6 +436,94 @@
 
   const fishRows = new Map();
   const shopRows = new Map();
+  const reserveList = document.getElementById('reserve-list');
+  const saleToggle = document.getElementById('sale-toggle');
+  const saleOrder = document.getElementById('sale-order');
+  const salePreview = document.getElementById('sale-preview');
+  const saleReceipt = document.getElementById('sale-receipt');
+  const selectDisplay = document.getElementById('select-display');
+  const sellSelected = document.getElementById('sell-selected');
+  const saleSelection = new Set();
+  const shopPriceOf = id => speciesById.get(id).price;
+  const ui = Object.fromEntries(['income-rate', 'offline-limit', 'care-bonus', 'care-reasons', 'reserve-count',
+    'catalog-count', 'catalog-list', 'exhibit-count', 'theme-list', 'investments', 'return-report', 'return-results',
+    'return-next'].map(id => [id, document.getElementById(id)]));
+  const investmentRows = new Map();
+  const themeRows = {};
+  const catalogItems = new Map();
+  const schoolTag = document.getElementById('school-tag');
+  let visibleSchools = new Set();
+
+  function speciesSummary(ids) {
+    const counts = new Map();
+    for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
+    return [...counts].map(([id, count]) => speciesById.get(id).name + (count > 1 ? ' ×' + count : '')).join('、');
+  }
+
+  function signed(value) {
+    return (value < 0 ? '−' : '+') + formatStat(Math.abs(value));
+  }
+
+  function commitAction(message) {
+    setText(feedback, message);
+    renderPanel();
+    saveGame();
+  }
+
+  function transferFish(id) {
+    if (document.hidden || pageSuspended) return;
+    const toReserve = game.fish.some(item => item.id === id);
+    if (!economy.moveExhibitFish(game, id, toReserve)) return;
+    if (!toReserve) {
+      const index = game.fish.length - 1;
+      game.fish[index] = addMotion(game.fish[index], game.tick);
+    }
+    commitAction(toReserve ? '已转入候展区，展位已腾出。' : '已调回展缸，开始计收展览收入。');
+  }
+
+  function setSaleMode(open) {
+    saleSelection.clear();
+    saleOrder.hidden = !open;
+    saleToggle.setAttribute('aria-expanded', String(open));
+    setText(saleToggle, open ? '取消出售' : '出售鱼群');
+    setText(saleReceipt, '');
+  }
+
+  function renderSalePreview(currentRate) {
+    const offer = economy.quoteSale(game, saleSelection, shopPriceOf);
+    sellSelected.disabled = Boolean(offer.blocked);
+    selectDisplay.disabled = !game.fish.length;
+    const allSelected = game.fish.length && game.fish.every(fish => saleSelection.has(fish.id));
+    setText(selectDisplay, allSelected ? '取消全选在展鱼' : '全选在展鱼');
+    const summary = `已选 ${offer.count} 条 · 售价 ${offer.value} 金币 · 出售后收入 ${formatStat(offer.rateAfter)} / 分钟（${signed(offer.rateAfter - currentRate)}）`;
+    setText(salePreview, offer.count ? [summary, offer.blocked].filter(Boolean).join('。') : offer.blocked);
+  }
+
+  saleToggle.addEventListener('click', () => {
+    setSaleMode(saleOrder.hidden);
+    renderPanel();
+  });
+  selectDisplay.addEventListener('click', () => {
+    const clear = game.fish.every(fish => saleSelection.has(fish.id));
+    for (const fish of game.fish) {
+      if (clear) saleSelection.delete(fish.id);
+      else saleSelection.add(fish.id);
+    }
+    renderPanel();
+  });
+  sellSelected.addEventListener('click', () => {
+    if (document.hidden || pageSuspended || saleOrder.hidden) return;
+    const offer = economy.sellFish(game, saleSelection, shopPriceOf);
+    if (!offer) {
+      renderPanel();
+      return;
+    }
+    setSaleMode(false);
+    const message = `已出售 ${offer.count} 条鱼，获得 ${offer.value} 金币。`;
+    setText(saleReceipt, message);
+    commitAction(message);
+    (saleToggle.disabled ? document.getElementById('fish-tab') : saleToggle).focus();
+  });
 
   function appendFish(fish) {
     const row = element('li', 'fish-card');
@@ -432,9 +546,21 @@
       metrics.appendChild(metric);
       meters[key] = { value, fill };
     }
-    row.append(heading, metrics);
-    fishList.appendChild(row);
-    fishRows.set(fish.id, { row, stage, meters });
+    const action = element('button', 'buy-button transfer');
+    action.type = 'button';
+    action.addEventListener('click', () => transferFish(fish.id));
+    const choice = element('label', 'sale-choice');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    const priceLabel = element('span');
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) saleSelection.add(fish.id);
+      else saleSelection.delete(fish.id);
+      renderSalePreview(economy.rate(game));
+    });
+    choice.append(checkbox, priceLabel);
+    row.append(heading, metrics, action, choice);
+    fishRows.set(fish.id, { row, stage, meters, metrics, action, choice, checkbox, priceLabel, species: fish.species });
   }
 
   function appendShopItem(species) {
@@ -460,8 +586,8 @@
   }
 
   function shopRestriction(species) {
-    if (game.adultCount < species.unlockAt) {
-      return `成鱼 ${game.adultCount} / ${species.unlockAt} 后解锁`;
+    if (!economy.unlocked(game, species.unlockAt)) {
+      return `首育 ${game.catalog.length} / ${economy.requiredSpecies(species.unlockAt)} 种解锁`;
     }
     if (game.fish.length >= CAPACITY) return '鱼缸已满';
     if (game.coins < species.price) return `还差 ${species.price - game.coins} 金币`;
@@ -485,10 +611,47 @@
       control.button.disabled = Boolean(restriction);
       setText(control.detail, restriction || control.hint);
     }
-    for (const fish of game.fish) {
-      const { stage, meters } = fishRows.get(fish.id);
-      setText(stage, fish.adult ? '成鱼' : '幼鱼');
-      for (const [key, meter] of Object.entries(meters)) {
+    const counts = economy.matureCounts(game.fish);
+    const currentRate = economy.rate(game, game.fish, counts);
+    setText(ui['income-rate'], formatStat(currentRate));
+    setText(ui['reserve-count'], game.reserve.length);
+    const activeIds = new Set(game.fish.map(fish => fish.id));
+    const owned = new Map([...game.fish, ...game.reserve].map(fish => [fish.id, fish]));
+    saleToggle.disabled = !owned.size && saleOrder.hidden;
+    for (const id of saleSelection) if (!owned.has(id)) saleSelection.delete(id);
+    if (!saleOrder.hidden) renderSalePreview(currentRate);
+    for (const [id, entry] of fishRows) {
+      if (!owned.has(id) || owned.get(id).species !== entry.species) {
+        entry.row.remove();
+        fishRows.delete(id);
+      }
+    }
+    for (const fish of owned.values()) {
+      if (!fishRows.has(fish.id)) appendFish(fish);
+      const { row, stage, meters, metrics, action, choice, checkbox, priceLabel } = fishRows.get(fish.id);
+      const active = activeIds.has(fish.id);
+      const list = active ? fishList : reserveList;
+      if (row.parentElement !== list) list.appendChild(row);
+      const school = active && fish.adult && economy.schooling(fish.species, counts);
+      setText(stage, school ? '成鱼 · 群游 ×1.4' : fish.adult ? '成鱼' : '幼鱼');
+      metrics.hidden = !active;
+      action.hidden = !fish.adult || !saleOrder.hidden;
+      choice.hidden = saleOrder.hidden;
+      if (!saleOrder.hidden) {
+        const price = economy.salePrice(fish, shopPriceOf(fish.species));
+        checkbox.checked = saleSelection.has(fish.id);
+        setText(priceLabel, `出售 · ${price} 金币`);
+        checkbox.setAttribute('aria-label', `出售${speciesById.get(fish.species).name} #${fish.id}，${price} 金币`);
+      }
+      if (fish.adult) {
+        const projected = active ? game.fish.filter(item => item.id !== fish.id) : [...game.fish, fish];
+        const delta = economy.rate(game, projected) - currentRate;
+        action.disabled = !active && game.fish.length >= CAPACITY;
+        setText(action, action.disabled ? '展位已满' :
+          `${active ? '转为候展' : '调回展出'} · ${signed(delta)} / 分钟`);
+        action.setAttribute('aria-label', `${speciesById.get(fish.species).name} #${fish.id}，${action.textContent}`);
+      }
+      if (active) for (const [key, meter] of Object.entries(meters)) {
         setText(meter.value, formatStat(fish[key]));
         meter.fill.style.width = `${fish[key]}%`;
       }
@@ -497,32 +660,139 @@
       const { detail, button } = shopRows.get(species.id);
       const restriction = shopRestriction(species);
       button.disabled = Boolean(restriction);
-      setText(detail, restriction || '幼鱼');
+      const candidate = { species: species.id, adult: false, hunger: 20, health: 100 };
+      const projected = [...game.fish, candidate];
+      const now = economy.rate(game, projected) - currentRate;
+      candidate.adult = true;
+      const later = economy.rate(game, projected) - currentRate;
+      setText(detail, `即时 ${signed(now)} · 成年 ${signed(later)} / 分钟${restriction ? ' · ' + restriction : ''}`);
     }
+    renderExhibits(counts);
     renderDebugPanel();
+  }
+
+  function setupExhibits() {
+    for (const [key, title, description] of [
+      ['feeder', '定量喂食器', '饥饿达到 55 时自动喂食，离线也生效。'],
+      ['filter', '循环过滤器', '自然下降的水质和清洁度维持在 65%，残饵仍会污染水质。'],
+      ['hall', '展厅改造', '']
+    ]) {
+      const row = element('div', 'investment');
+      const copy = element('div');
+      const detail = element('p', 'panel-detail', description);
+      const button = element('button', 'buy-button');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (!document.hidden && !pageSuspended && economy.invest(game, key)) commitAction(title + '已完成。');
+      });
+      copy.append(element('h3', '', title), detail);
+      row.append(copy, button);
+      ui.investments.append(row);
+      investmentRows.set(key, { detail, button, title });
+    }
+    for (const [key, title] of [['school', '群游主题展'], ['bottom', '溪底主题展']]) {
+      const row = element('article', 'theme');
+      const status = element('p', 'theme-status');
+      const detail = element('p', 'panel-detail');
+      row.append(element('h3', '', title), status, detail);
+      ui['theme-list'].append(row);
+      themeRows[key] = { row, status, detail };
+    }
+    for (const species of SPECIES) {
+      const item = element('li');
+      ui['catalog-list'].append(item);
+      catalogItems.set(species.id, item);
+    }
+  }
+
+  function renderExhibits(counts) {
+    visibleSchools = new Set(economy.schoolSpecies.filter(id => economy.schooling(id, counts)));
+    schoolTag.hidden = !visibleSchools.size;
+    if (visibleSchools.size) setText(schoolTag, '灯鱼成群 · ' + speciesSummary([...visibleSchools]));
+    const limit = economy.offlineLimit(game);
+    setText(ui['offline-limit'], '离线上限 ' + (limit === 1800 ? '30 分钟' : (limit / 3600) + ' 小时'));
+    const good = game.fish.filter(fish => economy.goodCare(game, fish)).length;
+    setText(ui['care-bonus'], `${good} / ${game.fish.length} 条享受加成`);
+    const actions = [];
+    if (game.water < 60) actions.push('换水');
+    if (game.clean < 60) actions.push('清洁缸壁');
+    if (game.fish.some(fish => fish.hunger >= 60)) actions.push('投喂饥饿的鱼');
+    if (game.fish.some(fish => fish.health < 60)) actions.push('保持良好环境，等待健康恢复');
+    let message = '良好照料使收入提高 25%，幼鱼成长速度翻倍。';
+    if (actions.length) message = '恢复照料加成：' + actions.join('、') + '。';
+    if (counts.panda || counts.oto) message += ' 底栖成鱼使清洁度消耗减半。';
+    setText(ui['care-reasons'], message);
+    for (const [key, { detail, button, title }] of investmentRows) {
+      const { price, blocked } = economy.investment(game, key);
+      if (key === 'hall') setText(detail, game.hall === 0 ? '一级 · 离线经营延长至 8 小时' :
+        game.hall === 1 ? '二级 · 全缸展览收入增加 25%' : '全缸收入 ×1.25 · 离线上限 8 小时');
+      button.disabled = Boolean(blocked) || game.coins < price;
+      setText(button, blocked || price + ' 金币');
+      button.setAttribute('aria-label', title + '，' + button.textContent);
+    }
+    for (const [key, { row, status, detail }] of Object.entries(themeRows)) {
+      const lineup = game.exhibits[key];
+      row.classList.toggle('complete', Boolean(lineup));
+      if (lineup) {
+        setText(status, '已完成 · ' + (key === 'school' ? '离线上限已延长' : '溪底展已登记'));
+        setText(detail, '首次阵容 · ' + speciesSummary(lineup.map(fish => fish.species)));
+      } else if (key === 'school') {
+        const best = Math.max(...economy.schoolSpecies.map(id => counts[id] || 0));
+        setText(status, `首育 ${Math.min(game.catalog.length, 3)}/3 种 · 同种群游成鱼 ${Math.min(best, 3)}/3 条`);
+        setText(detail, '霓虹灯鱼、斑马鱼、三角灯鱼或红鼻剪刀鱼。完成后离线经营延长至 2 小时。');
+      } else {
+        setText(status, `首育 ${Math.min(game.catalog.length, 5)}/5 种 · 底栖成鱼 ${Number(!!counts.panda) + Number(!!counts.oto)}/2 种`);
+        setText(detail, '同时展出成年熊猫鼠鱼和小精灵鱼。完成两个主题展即可改造展厅。');
+      }
+    }
+    setText(ui['exhibit-count'], Object.values(game.exhibits).filter(Boolean).length + ' / 2');
+    setText(ui['catalog-count'], game.catalog.length + ' / ' + SPECIES.length);
+    for (const species of SPECIES) {
+      const collected = game.catalog.includes(species.id);
+      const item = catalogItems.get(species.id);
+      item.classList.toggle('collected', collected);
+      setText(item, species.name + (collected ? ' · 已育成' : ' · 待育成'));
+    }
+  }
+
+  function showReturn(summary) {
+    if (summary.seconds < 1) return;
+    const minutes = Math.floor(summary.seconds / 60);
+    const duration = (minutes ? minutes + ' 分 ' : '') + summary.seconds % 60 + ' 秒';
+    const grown = summary.grown.length ? '长成了' + speciesSummary(summary.grown) : '本次没有新成鱼';
+    setText(ui['return-results'], `实际经营 ${duration}，到账 ${summary.coins} 金币。 ${grown}。`);
+    const equipment = ['feeder', 'filter', 'hall'].find(key => {
+      const { price, blocked } = economy.investment(game, key);
+      return !blocked && price <= game.coins;
+    });
+    const available = SPECIES.find(item => !game.catalog.includes(item.id) && !shopRestriction(item));
+    let next = '投喂鱼群，查看本缸的照料加成。';
+    if (equipment) next = '可投资' + investmentRows.get(equipment).title + '。';
+    else if (available) next = '可购买' + available.name + '，继续收集图鉴。';
+    else if (game.fish.length === CAPACITY && game.fish.some(fish => fish.adult)) next = '可将一条成鱼转入候展，腾出展位。';
+    setText(ui['return-next'], next);
+    ui['return-report'].hidden = false;
+    ui['return-report'].open = true;
   }
 
   function renderDebugPanel() {
     if (!debugSession) return;
     setText(debugControls.time, `${Math.floor(game.tick / STEPS_PER_SECOND)} 秒`);
     setText(debugControls.food, `${game.food.length} / ${FOOD_LIMIT}`);
-    setText(debugControls.adults, game.adultCount);
+    setText(debugControls.adults, game.fish.filter(fish => fish.adult).length);
     setText(debugControls.pause, debugSession.paused ? '继续模拟' : '暂停模拟');
     debugControls.step.disabled = !debugSession.paused;
-    debugControls.growth.disabled = game.adultCount === game.fish.length;
+    debugControls.growth.disabled = game.fish.every(fish => fish.adult);
   }
 
   function toggleDebug() {
+    setSaleMode(false);
     if (debugSession) {
       game = debugSession.normalGame;
       timeRemainder = debugSession.normalRemainder;
       debugSession = null;
-      for (const [id, { row }] of fishRows) {
-        if (id > game.fish.length) {
-          row.remove();
-          fishRows.delete(id);
-        }
-      }
+      game.savedAt = Math.max(game.savedAt, Date.now());
+      saveGame();
       setText(feedback, '已退出调试，恢复正常游玩进度。');
     } else {
       saveGame();
@@ -577,10 +847,9 @@
       setText(feedback, `暂时无法购买${species.name}，${restriction}。`);
       return;
     }
-    const fish = createFish(game.fish.length + 1, species.id, game.tick);
+    const fish = createFish(game.nextId++, species.id, game.tick);
     game.coins -= species.price;
     game.fish.push(fish);
-    appendFish(fish);
     setText(feedback, `已花费 ${species.price} 金币购买一条${species.name}。`);
     renderPanel();
     saveGame();
@@ -588,8 +857,8 @@
 
   let panelDirty = false;
   let saveDue = false;
-  let income = 0;
-  let newAdults = 0;
+  const grownOnline = [];
+  let firstRewards = 0;
 
   function moveFood() {
     for (let index = game.food.length - 1; index >= 0; index--) {
@@ -773,50 +1042,18 @@
     }
   }
 
-  function settleSecond() {
-    game.water = statValue(game.water - game.fish.length * 0.05);
-    game.clean = statValue(game.clean - game.fish.length * 0.04);
-    for (const fish of game.fish) {
-      fish.hunger = statValue(fish.hunger + 0.5);
-      if (fish.hunger >= 80 || game.water < 35 || game.clean < 35) {
-        fish.health = statValue(fish.health - 0.4);
-      } else if (fish.hunger < 60 && game.water >= 60 && game.clean >= 60) {
-        fish.health = statValue(fish.health + 0.3);
-      }
-
-      if (!fish.adult && fish.health >= 60 && fish.hunger < 60) {
-        fish.growth = statValue(fish.growth + 0.5);
-        if (fish.growth === 100) {
-          fish.adult = true;
-          game.adultCount++;
-          game.coins += 20;
-          newAdults++;
-          saveDue = true;
-        }
-      }
-    }
-    panelDirty = true;
-  }
-
   function stepGame() {
     game.tick++;
     moveFood();
-    // Every fish steers from the same positions and headings for this step.
     for (const fish of game.fish) steerFish(fish);
-    for (const fish of game.fish) {
-      moveFish(fish);
-      if (fish.health >= 60) {
-        fish.healthySteps++;
-        if (fish.healthySteps === INCOME_TIME) {
-          fish.healthySteps = 0;
-          game.coins += 5;
-          income += 5;
-          panelDirty = true;
-          saveDue = true;
-        }
-      }
+    for (const fish of game.fish) moveFish(fish);
+    if (game.tick % STEPS_PER_SECOND === 0) {
+      const speciesBefore = game.catalog.length;
+      economy.advance(game, 1, grownOnline);
+      firstRewards += 20 * (game.catalog.length - speciesBefore);
+      panelDirty = true;
+      if (grownOnline.length) saveDue = true;
     }
-    if (game.tick % STEPS_PER_SECOND === 0) settleSecond();
     if (game.tick % SAVE_INTERVAL === 0) saveDue = true;
     for (const readyAt of Object.values(game.readyAt)) {
       if (readyAt >= game.tick && (readyAt - game.tick) % STEPS_PER_SECOND === 0) panelDirty = true;
@@ -825,24 +1062,15 @@
 
   function flushGameChanges() {
     if (panelDirty) renderPanel();
-    if (income || newAdults) {
-      const messages = [];
-      if (newAdults) {
-        messages.push(`${newAdults} 条鱼长成，获得 ${newAdults * 20} 金币。`);
-        const newlyUnlocked = SPECIES.filter(({ unlockAt }) => game.adultCount - newAdults < unlockAt && unlockAt <= game.adultCount);
-        if (newlyUnlocked.length) {
-          const names = newlyUnlocked.map(({ name }) => name).join('、');
-          messages.push(`${names}已解锁。`);
-        }
-      }
-      if (income) messages.push(`健康鱼群获得 ${income} 金币。`);
-      setText(feedback, messages.join(''));
+    if (grownOnline.length) {
+      const bonus = firstRewards ? `，首次育成奖励 ${firstRewards} 金币` : '';
+      setText(feedback, `${speciesSummary(grownOnline)}已长成${bonus}。`);
+      grownOnline.length = 0;
+      firstRewards = 0;
     }
     if (saveDue) saveGame();
     panelDirty = false;
     saveDue = false;
-    income = 0;
-    newAdults = 0;
   }
 
   const sandOutline = new Path2D();
@@ -1729,6 +1957,9 @@
       }
       ctx.globalAlpha = 1;
       ctx.translate(fish.x, fish.y);
+      if (fish.adult && visibleSchools.has(fish.species)) {
+        ellipse(ctx, 0, 17 * size, 2.6, 1.6, '#a7ffdc');
+      }
       ctx.rotate(fish.pitch * facing);
       ctx.scale(Math.max(0.13, Math.abs(fish.facing)) * size * facing, size);
       paintFish(ctx, species, fish.id, fish.tail, fish.swimEffort, reflection);
@@ -1836,15 +2067,36 @@
   let lastFrame = null;
   let timeRemainder = 0;
   let pageSuspended = false;
+  let away = true;
+
+  function settleAbsence(now) {
+    const summary = economy.catchUp(game, now);
+    showReturn(summary);
+    renderPanel();
+    saveGame();
+  }
+
+  function refreshSleepingTab() {
+    try {
+      const latest = window.localStorage.getItem(SAVE_KEY);
+      if (latest !== null && latest !== lastSnapshot) game = loadGame();
+    } catch {
+      storageAvailable = false;
+    }
+  }
 
   function frame(timestamp) {
     frameId = null;
     if (document.hidden || pageSuspended) return;
-    // Bound simulation work when the main thread stalls or the device sleeps.
-    if (lastFrame !== null && !debugSession?.paused) {
-      const elapsed = (timestamp - lastFrame) * (debugSession?.speed ?? 1);
-      timeRemainder += Math.min(elapsed, 1000);
+    const now = Date.now();
+    if (!debugSession && lastFrame !== null && now - game.savedAt > 2000) {
+      // A suspended computer may wake without a browser visibility event.
+      settleAbsence(now);
+      timeRemainder = 0;
+    } else if (lastFrame !== null && !debugSession?.paused) {
+      timeRemainder += Math.min(timestamp - lastFrame, 1000) * (debugSession?.speed ?? 1);
     }
+    if (!debugSession) game.savedAt = Math.max(game.savedAt, now);
     lastFrame = timestamp;
     while (timeRemainder >= STEP_MS) {
       stepGame();
@@ -1857,11 +2109,18 @@
 
   function resume() {
     if (ctx && frameId === null && !document.hidden && !pageSuspended) {
+      if (away && !debugSession) {
+        refreshSleepingTab();
+        settleAbsence(Date.now());
+      }
+      away = false;
       frameId = requestAnimationFrame(frame);
     }
   }
 
   function pause() {
+    if (away) return;
+    away = true;
     if (frameId !== null) cancelAnimationFrame(frameId);
     frameId = null;
     lastFrame = null;
@@ -1882,7 +2141,40 @@
     resume();
   });
 
-  for (const fish of game.fish) appendFish(fish);
+  function setupSidebarTabs() {
+    const tabs = [...document.querySelectorAll('.sidebar-tabs [role="tab"]')];
+    function selectTab(selected) {
+      if (selected.id === 'shop-tab' && !saleOrder.hidden) {
+        setSaleMode(false);
+        renderPanel();
+      }
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      }
+      selected.focus();
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', event => {
+        let next;
+        switch (event.key) {
+          case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+          case 'ArrowRight': next = (index + 1) % tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        selectTab(tabs[next]);
+      });
+    });
+  }
+
+  setupSidebarTabs();
+  setupExhibits();
   for (const species of SPECIES) appendShopItem(species);
   setText(stats.variety, `${SPECIES.length} 种`);
   for (const [action, control] of Object.entries(controls)) {
@@ -1919,7 +2211,7 @@
       fish.health = 100;
       fish.hunger = 20;
     }
-    setText(feedback, '幼鱼成长值已设为 99.5，下一模拟秒将长成。');
+    setText(feedback, '幼鱼已接近长成，良好照料下再过一秒即可育成。');
     renderPanel();
   });
   debugControls.dirty.addEventListener('click', () => {
@@ -1930,6 +2222,5 @@
     renderPanel();
   });
   renderPanel();
-  saveGame();
   resume();
 })();
