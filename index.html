@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1820">
+  <title>我的鱼缸</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <h1>我的鱼缸</h1>
+      </div>
+      <dl class="tank-stats" aria-label="鱼缸状态">
+        <div class="stat stat-coins">
+          <dt><span class="coin" aria-hidden="true"></span>金币</dt>
+          <dd id="coins">30</dd>
+        </div>
+        <div class="stat stat-water">
+          <dt><span class="water-drop" aria-hidden="true"></span>水质</dt>
+          <dd><span id="water">100</span><small>%</small></dd>
+        </div>
+        <div class="stat stat-clean">
+          <dt><span class="sparkle" aria-hidden="true">✦</span>清洁度</dt>
+          <dd><span id="cleanliness">100</span><small>%</small></dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="dashboard">
+      <section class="aquarium" aria-label="鱼缸与照料">
+        <div class="tank">
+          <canvas id="tank" width="960" height="600" role="img" aria-label="鱼缸动画，可点击或轻触投喂">
+            浏览器需要支持 Canvas 才能显示鱼缸。
+          </canvas>
+          <span class="tank-hint" aria-hidden="true">点击或轻触鱼缸投喂</span>
+        </div>
+
+        <div class="care panel">
+          <div class="panel-heading"><h2>照料</h2></div>
+          <div class="care-controls">
+            <button type="button" id="feed" aria-describedby="feed-detail">
+              <span class="action-icon food-icon" aria-hidden="true"></span>
+              <span class="action-label">投喂<small id="feed-detail">3 粒鱼食</small></span>
+            </button>
+            <button type="button" id="change-water" aria-describedby="water-detail">
+              <span class="action-icon water-icon" aria-hidden="true"><span class="water-drop"></span></span>
+              <span class="action-label">换水<small id="water-detail">补满水质</small></span>
+            </button>
+            <button type="button" id="clean" aria-describedby="clean-detail">
+              <span class="action-icon clean-icon" aria-hidden="true">✦</span>
+              <span class="action-label">清洁<small id="clean-detail">清除污渍</small></span>
+            </button>
+          </div>
+          <div class="care-footer">
+            <p id="feedback" class="feedback" role="status">健康的鱼每累计 30 秒产出 5 金币。</p>
+            <button type="button" id="debug-toggle" class="debug-toggle" aria-controls="debug-panel" aria-expanded="false">调试模式</button>
+          </div>
+          <p id="storage-notice" class="storage-notice" role="status" hidden></p>
+
+          <section id="debug-panel" class="debug-panel" aria-label="调试模式" hidden>
+            <p class="debug-note">调试使用临时进度。随时退出可恢复正常游玩。</p>
+            <dl class="debug-stats">
+              <div><dt>模拟时间</dt><dd id="debug-time"></dd></div>
+              <div><dt>缸内鱼食</dt><dd id="debug-food"></dd></div>
+              <div><dt>成鱼数</dt><dd id="debug-adults"></dd></div>
+            </dl>
+            <div class="debug-actions">
+              <button type="button" id="debug-pause">暂停模拟</button>
+              <button type="button" id="debug-step" disabled>前进 1 秒</button>
+              <label class="debug-speed" for="debug-speed">模拟速度
+                <select id="debug-speed">
+                  <option value="1">1×</option>
+                  <option value="5">5×</option>
+                  <option value="20">20×</option>
+                </select>
+              </label>
+            </div>
+            <div class="debug-actions">
+              <button type="button" id="debug-coins">金币 +100</button>
+              <button type="button" id="debug-growth">让幼鱼接近长成</button>
+              <button type="button" id="debug-dirty">水质、清洁度设为 25%</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="鱼群和商店">
+        <section class="panel population" aria-labelledby="population-heading">
+          <div class="panel-heading">
+            <h2 id="population-heading">鱼群</h2>
+            <span class="capacity" id="capacity" aria-label="鱼缸容量">2 / 12</span>
+          </div>
+          <ul id="fish-list" class="fish-list"></ul>
+        </section>
+
+        <section class="panel shop" aria-labelledby="shop-heading">
+          <div class="panel-heading">
+            <h2 id="shop-heading">商店</h2>
+            <span class="capacity" id="shop-variety"></span>
+          </div>
+          <ul id="shop-list" class="shop-list" tabindex="0" aria-label="可选鱼种"></ul>
+        </section>
+      </aside>
+    </div>
+    <noscript><p class="storage-notice">请启用 JavaScript 以开始游玩。</p></noscript>
+  </main>
+</body>
+</html>
