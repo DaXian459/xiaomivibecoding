@@ -66,8 +66,66 @@ async function run(browser) {
     const node = selector => 'document.querySelector(' + JSON.stringify(selector) + ')';
     const text = selector => evaluate(node(selector) + '.textContent');
     const click = selector => evaluate(node(selector) + '.click()');
+    async function expectDrawer(open) {
+      const expanded = node('#gallery-menu-toggle') + ".getAttribute('aria-expanded')";
+      for (let i = 0; i < 20 && await evaluate(expanded) !== String(open); i++) await delay(20);
+      assert.equal(await evaluate(expanded), String(open));
+      assert.equal(await evaluate(node('#gallery-drawer') + ".matches(':modal')"), open);
+    }
+    async function touchAt(point) {
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    async function visitView(id) {
+      const mobile = await evaluate(node('#gallery-menu-toggle') + '.getClientRects().length > 0');
+      if (mobile) await click('#gallery-menu-toggle');
+      const selector = '.gallery-links a[href="#' + id + '"]';
+      await click(selector);
+      if (mobile) await expectDrawer(false);
+      for (let i = 0; i < 30 && await evaluate(node('#' + id) + '.hidden'); i++) await delay(20);
+      assert.equal(await evaluate(node('#' + id) + '.hidden'), false);
+      assert.equal(await evaluate("document.querySelectorAll('[data-view]:not([hidden])').length"), 1);
+      assert.equal(await evaluate(node(selector) + ".getAttribute('aria-current')"), 'page');
+      if (mobile) assert.equal(await text('#gallery-mobile-title'), await evaluate(node(selector) + '.lastChild.textContent'));
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    }
     const layout = (width, mobile) => send('Emulation.setDeviceMetricsOverride',
       { width, height: 844, deviceScaleFactor: 1, mobile });
+    async function expectCanvasFeeding(touch, nearEdge) {
+      for (let i = 0; i < 40 && await evaluate(node('#feed') + '.disabled'); i++) await delay(50);
+      assert.equal(await evaluate(node('#feed') + '.disabled'), false);
+      const target = await evaluate(`(() => {
+        const canvas = document.querySelector('#tank');
+        canvas.scrollIntoView({ block: 'center' });
+        const rect = canvas.getBoundingClientRect();
+        const point = {
+          x: Math.round(rect.left + (${nearEdge} ? 3 : rect.width / 2)),
+          y: Math.round(rect.top + rect.height / 2),
+        };
+        return {
+          point,
+          hitsCanvas: document.elementFromPoint(point.x, point.y) === canvas,
+          x: (point.x - rect.left) / rect.width,
+          y: (point.y - rect.top) / rect.height,
+        };
+      })()`);
+      assert.ok(target.hitsCanvas);
+      await delay(50);
+      const previousCooldown = (await save()).readyAt.feed;
+      if (touch) {
+        await touchAt(target.point);
+      } else {
+        for (const type of ['mousePressed', 'mouseReleased']) {
+          await send('Input.dispatchMouseEvent', { type, ...target.point, button: 'left', clickCount: 1 });
+        }
+      }
+      const game = await save();
+      assert.ok(game.readyAt.feed > previousCooldown);
+      const pellets = game.food.filter(food => food.born === game.tick);
+      assert.equal(pellets.length, 3);
+      assert.ok(Math.abs(pellets[1].x - Math.max(9, target.x * 960)) < 4);
+      assert.ok(Math.abs(pellets[1].y - (target.y * 600 + 7)) < 4);
+    }
     async function expectTab(name) {
       const other = name === 'fish' ? 'shop' : 'fish';
       for (const id of [name, other]) {
@@ -83,15 +141,29 @@ async function run(browser) {
     await send('Page.bringToFront');
     await layout(390, true);
     await navigate(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await expectDrawer(false);
+    const menuPoint = await evaluate("const menu = document.querySelector('#gallery-menu-toggle').getBoundingClientRect();" +
+      "({ x: menu.left + menu.width / 2, y: menu.top + menu.height / 2 })");
+    await touchAt(menuPoint);
+    await expectDrawer(true);
+    assert.equal(await evaluate('document.activeElement.id'), 'gallery-menu-close');
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent',
+      { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await expectDrawer(false);
+    assert.equal(await evaluate('document.activeElement.id'), 'gallery-menu-toggle');
+    await touchAt(menuPoint);
+    await expectDrawer(true);
+    await touchAt({ x: 380, y: 120 });
+    await expectDrawer(false);
+    await visitView('aquarium');
     assert.equal(await text('#income-rate'), '10');
-    assert.equal(await evaluate("document.querySelectorAll('#shop-list button').length"), 13);
+    assert.equal(await evaluate("document.querySelectorAll('#shop-list button').length"), 36);
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
     await expectTab('fish');
     const shopPoint = await evaluate("document.querySelector('#shop-tab').scrollIntoView({block:'center'});" +
       "const box = document.querySelector('#shop-tab').getBoundingClientRect(); ({x:box.x + box.width/2, y:box.y + box.height/2})");
-    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [shopPoint] });
-    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touchAt(shopPoint);
     await expectTab('shop');
     await evaluate(node('#shop-tab') + '.focus()');
     for (const [key, expected] of [['ArrowRight', 'fish'], ['ArrowLeft', 'shop'], ['Home', 'fish'], ['End', 'shop']]) {
@@ -117,12 +189,20 @@ async function run(browser) {
     await click('#debug-step');
     assert.equal(await text('#debug-adults'), '3');
     await click('#debug-coins');
+    await click('#debug-coins');
+    await visitView('collection');
+    assert.equal(await evaluate("document.querySelectorAll('#catalog-list .fish-icon').length"), 36);
+    await visitView('operations');
     await click('#investments button');
     assert.equal(await text('#investments button'), '已安装');
+    await visitView('aquarium');
+    await click('#shop-tab');
+    await click('#buy-tank');
+    await click('#fish-tab');
     await click('#fish-list .transfer');
     assert.equal(await text('#reserve-count'), '1');
     await click('#sale-toggle');
-    await click('#select-display');
+    await click('#select-sale-pool');
     assert.match(await text('#sale-preview'), /已选 2 条/);
     await click('#sell-selected');
     assert.match(await text('#sale-receipt'), /已出售 2 条鱼/);
@@ -143,8 +223,11 @@ async function run(browser) {
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: seed.identifier });
     assert.equal(await text('#exhibit-count'), '2 / 2');
     assert.equal(await text('#capacity'), '12 / 12');
-    assert.equal(await text('#catalog-count'), '5 / 13');
+    assert.equal(await text('#catalog-count'), '5 / 36');
     assert.match(await text('#school-tag'), /霓虹灯鱼/);
+    await click('#shop-tab');
+    await click('#buy-tank');
+    await click('#fish-tab');
     await click('#fish-list .transfer');
     await click('#shop-tab');
     await click('[aria-label^="购买七彩神仙鱼"]');
@@ -152,7 +235,9 @@ async function run(browser) {
     await navigate();
     assert.equal((await save()).reserve[0].id, 1);
     await click('#fish-list .transfer');
+    await visitView('reserve');
     await click('#reserve-list .transfer');
+    await visitView('aquarium');
     assert.ok((await save()).fish.some(fish => fish.id === 1));
     assert.equal((await save()).reserve[0].id, 2);
 
@@ -165,28 +250,330 @@ async function run(browser) {
     await navigate();
     assert.equal((await save()).coins, settled);
     await click('#sale-toggle');
-    await click('#select-display');
+    await click('#select-sale-pool');
     await click('#sale-toggle');
     assert.equal((await save()).coins, settled);
-    await click('#sale-toggle');
+    await visitView('reserve');
+    assert.equal(await text('#reserve #sale-toggle'), '出售鱼群');
+    await click('#reserve #sale-toggle');
     assert.ok(await evaluate(node('#sell-selected') + '.disabled'));
-    await click('.reserve-section summary');
+    assert.equal(await text('#select-sale-pool'), '全选候展鱼');
     await click('#reserve-list .sale-choice input');
     assert.match(await text('#sale-preview'), /已选 1 条 · 售价 25 金币/);
+    await click('#select-sale-pool');
+    assert.ok(await evaluate(node('#sell-selected') + '.disabled'));
+    await click('#select-sale-pool');
+    await visitView('aquarium');
+    assert.match(await text('#sale-preview'), /含 1 条候展鱼/);
+    await visitView('reserve');
     const beforeSale = await save();
-    await click('#sell-selected');
+    const coinsBeforeSale = await evaluate(`(() => {
+      const coins = Number(document.getElementById('coins').textContent);
+      document.querySelector('#reserve #sell-selected').click();
+      return coins;
+    })()`);
     const afterSale = await save();
-    assert.equal(afterSale.coins, beforeSale.coins + 25);
+    assert.equal(afterSale.coins, coinsBeforeSale + 25);
+    assert.deepEqual(afterSale.fish.map(fish => fish.id), beforeSale.fish.map(fish => fish.id));
     assert.deepEqual(afterSale.reserve, []);
     assert.deepEqual(afterSale.exhibits, beforeSale.exhibits);
+    assert.match(await text('#reserve #sale-receipt'), /获得 25 金币/);
+    assert.match(await text('#reserve-list h3'), /0 \/ 5/);
+    assert.equal(await evaluate(node('#sale-toggle') + '.disabled'), true);
     await navigate();
     assert.equal((await save()).reserve.length, 0);
+    await click('#gallery-menu-toggle');
+    await expectDrawer(true);
     await layout(1280, false);
+    await expectDrawer(false);
+    await visitView('operations');
+    assert.ok(await evaluate("document.querySelector('.gallery-nav').getBoundingClientRect().right <= document.querySelector('.page').getBoundingClientRect().left"));
+    await visitView('aquarium');
     await click('#shop-tab');
     await expectTab('shop');
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await expectCanvasFeeding(false, false);
+    await expectCanvasFeeding(false, true);
+    await layout(390, true);
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await expectCanvasFeeding(true, false);
+    await expectCanvasFeeding(true, true);
+    const oldV2 = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => {
+        const key = 'my-aquarium.save';
+        const snapshot = JSON.parse(localStorage.getItem(key));
+        snapshot.version = 2;
+        delete snapshot.game.breeding;
+        delete snapshot.game.birthSeed;
+        delete snapshot.game.capacity;
+        localStorage.setItem(key, JSON.stringify(snapshot));
+      })()`,
+    });
+    await navigate();
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: oldV2.identifier });
+    assert.equal(await text('#capacity'), '12 / 12');
+    await click('#shop-tab');
+    const buyGuppy = '[aria-label^="购买孔雀鱼"]';
+    assert.equal(await evaluate(node(buyGuppy) + '.disabled'), true);
+    for (const capacity of [20, 30, 40, 50]) {
+      await click('#upgrade-capacity');
+      assert.equal(await text('#capacity'), '12 / ' + capacity);
+    }
+    assert.equal(await evaluate(node('#upgrade-capacity') + '.disabled'), true);
+    await evaluate(`(() => {
+      const button = ${node(buyGuppy)};
+      for (let i = 0; i < 38; i++) button.click();
+    })()`);
+    assert.equal(await text('#capacity'), '50 / 50');
+    assert.equal(await evaluate(node(buyGuppy) + '.disabled'), true);
+    await navigate();
+    assert.equal(await text('#capacity'), '50 / 50');
+
+    const hoverGame = await save();
+    hoverGame.fish = [{ ...hoverGame.fish.find(fish => fish.species === 'neon'), x: 480, y: 300, angle: 0 }];
+    hoverGame.food = [];
+    hoverGame.readyAt = { feed: 0, water: 0, clean: 0 };
+    hoverGame.catalog = ['neon'];
+    hoverGame.legacyTier = 0;
+    const hoverSeed = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "localStorage.setItem('my-aquarium.save'," + JSON.stringify(JSON.stringify({ version: 2, game: hoverGame })) + ")",
+    });
+    await layout(1280, false);
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await navigate();
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hoverSeed.identifier });
+    await click('#debug-toggle');
+    await click('#debug-pause');
+    async function expectFishHover(selector, name, description) {
+      const point = await evaluate(`(() => {
+        const target = ${node(selector)};
+        target.scrollIntoView({ block: 'center' });
+        const rect = target.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      })()`);
+      await delay(50);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+      assert.equal(await evaluate(node('#fish-tooltip') + '.hidden'), false);
+      assert.equal(await text('#fish-tooltip strong'), name);
+      assert.match(await text('#fish-tooltip'), description);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+      assert.equal(await evaluate(node('#fish-tooltip') + '.hidden'), true);
+    }
+    const neonDescription = /习性.*中层[\s\S]*特点.*×1\.4/;
+    await expectFishHover('#tank', '霓虹灯鱼', neonDescription);
+    await expectFishHover('#fish-list .fish-card-header', '霓虹灯鱼', neonDescription);
+    const traitsSummary = '#fish-list .fish-traits summary';
+    await evaluate(node(traitsSummary) + '.focus()');
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent',
+      { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : '' });
+    assert.equal(await evaluate(node(traitsSummary) + '.parentElement.open'), true);
+    await click('#shop-tab');
+    await expectFishHover('#shop-neon-detail', '霓虹灯鱼', neonDescription);
+    const lockedBuy = '[aria-label^="购买七彩神仙鱼"]';
+    assert.equal(await evaluate(node(lockedBuy) + '.disabled'), true);
+    await expectFishHover(lockedBuy, '七彩神仙鱼', /习性.*中下层[\s\S]*特点.*圆而扁/);
+
+    await click('#debug-toggle');
+    const beforeFollow = (await save()).fish[0].x;
+    const tank = await evaluate(`(() => {
+      const canvas = document.querySelector('#tank');
+      canvas.scrollIntoView({ block: 'center' });
+      const { left, width, top, height } = canvas.getBoundingClientRect();
+      return { left, width, top, height };
+    })()`);
+    await delay(50);
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved', x: tank.left + tank.width / 4, y: tank.top + tank.height / 2,
+    });
+    await delay(2000);
+    await click('#change-water');
+    const afterDistantPointer = (await save()).fish[0];
+    assert.ok(afterDistantPointer.x > beforeFollow + 25, 'Fish should keep swimming away from a distant mouse');
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: tank.left + tank.width * (afterDistantPointer.x - 100) / 960,
+      y: tank.top + tank.height * afterDistantPointer.y / 600,
+    });
+    await delay(2000);
+    await click('#clean');
+    const afterNearbyPointer = await save();
+    assert.ok(afterNearbyPointer.fish[0].x < afterDistantPointer.x - 25, 'Fish should turn towards a nearby mouse');
+    assert.deepEqual(afterNearbyPointer.food, []);
+
+    const buyEmber = '[aria-label^="购买火焰灯鱼"]';
+    assert.equal(await evaluate(node(buyEmber) + '.disabled'), false);
+    assert.match(await text('#shop-boesemani-detail'), /首育 1 \/ 24 种解锁/);
+    for (let i = 0; i < 4; i++) await click(buyEmber);
+    const embers = (await save()).fish.filter(fish => fish.species === 'ember');
+    assert.equal(embers.length, 4);
+    assert.equal(new Set(embers.map(fish => fish.colorVariant)).size, 4);
+    await navigate();
+    assert.match(await text('#fish-list'), /火焰灯鱼/);
+    assert.deepEqual((await save()).fish.filter(fish => fish.species === 'ember').map(fish => fish.colorVariant),
+      embers.map(fish => fish.colorVariant));
+    const colorTestTime = (await save()).savedAt + 500000;
+    await evaluate("dispatchEvent(new Event('pagehide'));" +
+      "Date.now = () => " + colorTestTime + "; dispatchEvent(new Event('pageshow'))");
+    const coloredEmber = embers.find(fish => fish.colorVariant > 0);
+    await click(`#fish-list [aria-label^="火焰灯鱼 #${coloredEmber.id}，转为候展"]`);
+    await visitView('reserve');
+    await navigate();
+    assert.equal((await save()).reserve.find(fish => fish.id === coloredEmber.id).colorVariant, coloredEmber.colorVariant);
+    await click(`#reserve-list [aria-label^="火焰灯鱼 #${coloredEmber.id}，调回展出"]`);
+    assert.equal((await save()).fish.find(fish => fish.id === coloredEmber.id).colorVariant, coloredEmber.colorVariant);
+    await visitView('collection');
+    const catalog = await evaluate(`Array.from(document.querySelectorAll('#catalog-list li'), card => ({
+      notes: Array.from(card.querySelectorAll('.fish-traits > p'), note => note.textContent),
+      references: Array.from(card.querySelectorAll('.catalog-media a'), link => new URL(link.href).pathname),
+    }))`);
+    assert.equal(catalog.length, 36);
+    assert.equal(catalog.filter(card => card.references.some(path => path.startsWith('/wiki/File:'))).length, 6);
+    for (const { notes, references } of catalog) {
+      assert.match(notes[0], /^习性 · .+/);
+      assert.match(notes[1], /^特点 · .+/);
+      assert.match(references[0], /^\/wiki\/Category:[^/]+$/);
+    }
+
+    await visitView('marine');
+    assert.equal(await text('#marine-fish-count'), '6');
+    assert.equal(await text('#marine-species-count'), '3');
+    assert.equal(await text('#marine-food-count'), '0 / 15');
+    assert.match(await text('#marine-list'), /小丑鱼.*蓝倒吊.*黄金吊/);
+    await expectFishHover('#marine-list .fish-card-header', '小丑鱼', /习性.*海葵[\s\S]*特点.*白横带/);
+    await click('#marine-list .fish-traits summary');
+    assert.ok(await evaluate(node('#marine-list .fish-traits') + '.open'));
+    await click('#marine-list .fish-traits summary');
+    assert.ok(await evaluate(`(() => {
+      const tank = document.querySelector('#marine .tank').getBoundingClientRect();
+      const care = document.querySelector('#marine .care').getBoundingClientRect();
+      const sidebar = document.querySelector('#marine .sidebar').getBoundingClientRect();
+      return care.bottom < tank.top && tank.right < sidebar.left;
+    })()`));
+    const reefLayers = await evaluate(`Array.from(document.querySelectorAll('#marine .tank img'), image => ({
+      file: image.src.split('/').at(-1),
+      loaded: image.complete && image.naturalWidth > 0,
+      passThrough: getComputedStyle(image).pointerEvents === 'none',
+    }))`);
+    assert.deepEqual(reefLayers.map(layer => layer.file), [
+      'reef-backdrop.svg', 'reef-light.svg', 'reef-midground.svg', 'sea-fan.svg',
+      'anemone.svg', 'anemone.svg', 'reef-foreground.svg',
+    ]);
+    assert.ok(reefLayers.every(layer => layer.loaded && layer.passThrough));
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    assert.ok(await evaluate(`Array.from(document.querySelectorAll('#marine .marine-light, #marine .marine-seafan'),
+      layer => getComputedStyle(layer).animationName).every(name => name === 'none')`));
+    await send('Emulation.setEmulatedMedia', { features: [] });
+    await click('#marine-feed');
+    assert.match(await text('#marine-feedback'), /已投下 3 粒鱼食/);
+    assert.equal(await text('#marine-food-count'), '3 / 15');
+    assert.ok(await evaluate(node('#marine-feed') + '.disabled'));
+    await layout(390, true);
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    const marinePoint = await evaluate(`(() => {
+      const rect = document.getElementById('marine-canvas').getBoundingClientRect();
+      return { x: rect.left + rect.width * 0.6, y: rect.top + rect.height * 0.4 };
+    })()`);
+    assert.ok(await evaluate(`(() => {
+      const tank = document.querySelector('#marine .tank').getBoundingClientRect();
+      const sidebar = document.querySelector('#marine .sidebar').getBoundingClientRect();
+      return tank.bottom < sidebar.top &&
+        document.elementFromPoint(${marinePoint.x}, ${marinePoint.y}).id === 'marine-canvas';
+    })()`));
+    for (let i = 0; i < 50 && await evaluate(node('#marine-feed') + '.disabled'); i++) await delay(40);
+    assert.equal(await evaluate(node('#marine-feed') + '.disabled'), false);
+    await touchAt(marinePoint);
+    assert.ok(await evaluate(node('#marine-feed') + '.disabled'));
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    assert.deepEqual((await save()).food, []);
+    await visitView('aquarium');
+    // Restore two pairs one second before birth, using the real startup/catch-up path.
+    const breedingSeed = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => {
+        const key = 'my-aquarium.save';
+        const snapshot = JSON.parse(localStorage.getItem(key));
+        const g = snapshot.game;
+        const parent = { ...g.fish[0], species: 'guppy', growth: 100, adult: true };
+        Object.assign(g, { fish: [{ ...parent, id: 1 }, { ...parent, id: 2 }],
+          reserve: [{ ...parent, id: 3, slot: 5 }, { ...parent, id: 4, slot: 6 }],
+          tankCount: 2, capacity: 12, nextId: 5, catalog: ['guppy'], tick: 299 * 60,
+          readyAt: { feed: 0, water: 0, clean: 0 }, food: [], exhibits: { school: null, bottom: null },
+          birthSeed: 1972, breeding: [{ tank: 0, species: 'guppy', seconds: 299 },
+            { tank: 2, species: 'guppy', seconds: 299 }], savedAt: Date.now() - 1000 });
+        localStorage.setItem(key, JSON.stringify(snapshot));
+      })()`,
+    });
+    await navigate();
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: breedingSeed.identifier });
+    assert.match(await text('#return-results'), /新生 2 条，其中 1 条发光/);
+    assert.match(await text('#main-breeding'), /孔雀鱼 · 2 条成鱼 · .*秒后出生/);
+    assert.equal(await evaluate("document.querySelectorAll('#fish-list .fish-icon.glowing').length"), 1);
+    const firstGlow = (await save()).fish.find(f => f.glow);
+    assert.equal(await evaluate(node('#fish-list .fish-icon.glowing') + '.dataset.glowColor'), firstGlow.glowColor);
+    const glowLabel = await text('#fish-list .fish-card:has(.fish-icon.glowing) .fish-glow-badge');
+    assert.match(glowLabel, /^发光 · (翡翠|琥珀|蔷薇|紫晶|钴蓝|月白)$/);
+    assert.equal(await evaluate("document.querySelectorAll('#fish-list .fish-glow-badge').length"), 1);
+    assert.equal((await save()).reserve.at(-1).slot, 7);
+    await navigate();
+    assert.equal((await save()).nextId, 7);
+    assert.equal(await text('#fish-list .fish-glow-badge'), glowLabel);
+    await visitView('reserve');
+    assert.match(await text('#reserve-list'), /孔雀鱼 · 2 条成鱼/);
+    assert.ok(await evaluate("document.querySelector('#reserve-list .fish-card:last-child .fish-stats').getClientRects().length > 0"));
+    await visitView('aquarium');
+    // Let one online second accumulate so moving a parent must report a reset.
+    await delay(1200);
+    const parentTransfer = '#fish-list [aria-label^="孔雀鱼 #1，转为候展"]';
+    await click(parentTransfer);
+    assert.ok(await evaluate(node('#transfer-dialog') + ".matches(':modal')"));
+    assert.match(await text('#transfer-tank option[value="2"]'), /已有 2 条成年孔雀鱼 · 剩余 2 位/);
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    await click('#transfer-cancel');
+    await layout(1280, false);
+    await click(parentTransfer);
+    await evaluate(node('#transfer-tank') + ".value = '2'");
+    await click('#transfer-form [type=submit]');
+    assert.match(await text('#feedback'), /主缸的孔雀鱼繁育进度已清零/);
+    assert.equal((await save()).reserve.at(-1).slot, 8);
+    assert.match(await text('#main-breeding'), /等待第 2 条孔雀鱼成年/);
+    await navigate();
+    assert.equal((await save()).fish.find(f => f.id === 5).glow, true);
+    const onlineSeed = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => {
+        const key = 'my-aquarium.save';
+        const snapshot = JSON.parse(localStorage.getItem(key));
+        const g = snapshot.game;
+        delete g.fish.find(fish => fish.glow).glowColor; // Existing v3 glowing fish used the jade light.
+        const parent = g.reserve.splice(g.reserve.findIndex(f => f.id === 1), 1)[0];
+        delete parent.slot;
+        g.fish.push(parent);
+        g.breeding = [{ tank: 0, species: 'guppy', seconds: 299 }, { tank: 2, species: 'guppy', seconds: 299 }];
+        g.birthSeed = 0; // The next two births would both be ordinary.
+        snapshot.game.savedAt = Date.now() + 5000;
+        localStorage.setItem(key, JSON.stringify(snapshot));
+      })()`,
+    });
+    await navigate();
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: onlineSeed.identifier });
+    assert.equal(await text('#fish-list .fish-glow-badge'), '发光 · 翡翠');
+    await click('#debug-toggle');
+    await click('#debug-pause');
+    assert.equal(await evaluate(node('#debug-force-glow') + '.checked'), false);
+    await click('#debug-force-glow');
+    await click('#debug-step');
+    assert.match(await text('#feedback'), /小鱼缸 2诞生了 1 条发光孔雀鱼幼鱼/);
+    assert.equal(await evaluate("document.querySelectorAll('#fish-list .fish-glow-badge').length"), 2);
+    await visitView('reserve');
+    assert.equal(await evaluate("document.querySelectorAll('#reserve-list .fish-icon.glowing').length"), 1);
+    assert.match(await text('#reserve-list .fish-glow-badge'), /^发光 · /);
+    await click('#debug-toggle');
+    assert.equal((await save()).nextId, 7);
+    assert.equal(await evaluate("document.querySelectorAll('#fish-list .fish-glow-badge').length"), 1);
+    await visitView('aquarium');
+    await click('#debug-toggle');
+    assert.equal(await evaluate(node('#debug-force-glow') + '.checked'), false);
     assert.deepEqual(errors, []);
-    console.log(browser + ' passed file startup, keyboard, layout, debug isolation, v1 migration, exhibits, transfers and offline recovery.');
+    console.log(browser + ' passed aquarium smoke tests including breeding, glowing births, directed transfers and save migration.');
     await send('Browser.close');
   } finally {
     clearTimeout(watchdog);

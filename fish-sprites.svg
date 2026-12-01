@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1344" viewBox="0 0 1536 1344">
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="3840" viewBox="0 0 1536 3840">
   <title>鱼缸鱼种图谱</title>
-  <desc>十三种鱼的原创矢量图谱，含两种孔雀鱼配色。每组 192 × 192 的四格依次存放鱼身、尾鳍、背鳍与腹侧鳍，以及胸鳍。</desc>
+  <desc>三十六种淡水鱼和三种海水鱼的原创矢量图谱，含两种孔雀鱼配色。每组 192 × 192 的四格依次存放鱼身、尾鳍、背鳍与腹侧鳍，以及胸鳍。</desc>
   <defs>
     <g id="eye">
       <circle r="3.1" fill="#e0cba1" stroke="#43515c" stroke-width=".55"/>
@@ -391,6 +391,485 @@
       <path d="M1 -.6 Q-6 -.9 -13 4.6 L-17 10 Q-11 11 -7 7 Q-4 4.5 1 .9 Z" fill-opacity=".72" stroke="#899b94" stroke-width=".52" stroke-opacity=".75"/>
       <path d="M0 .5 Q-8 3.2 -15.6 9.7 M-1 1.5 Q-6.8 4.8 -10.3 8.4" fill="none" stroke="#f6e6bb" stroke-width=".55" opacity=".71" stroke-linecap="round"/>
     </g>
+    <!-- Additional freshwater fish. Each sprite has a body, tail, body fins and pectoral fin. -->
+    <linearGradient id="freshwater-flank-light" x2="0" y2="1">
+      <stop stop-color="#142d45" stop-opacity=".30"/>
+      <stop offset=".44" stop-color="#fff3cc" stop-opacity=".17"/>
+      <stop offset=".8" stop-color="#fff3cb" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#233748" stop-opacity=".28"/>
+    </linearGradient>
+    <path id="freshwater-tetra-shape" d="M-22 0 Q-19 -3 -15 -5 C-7 -12 9 -13 17 -7 Q21 -4 23 -1 L25 0 L22 2 Q17 6 9 8 C0 11 -12 6 -18 3 Z"/>
+    <clipPath id="freshwater-tetra-clip"><use href="#freshwater-tetra-shape"/></clipPath>
+    <path id="freshwater-deep-shape" d="M-21 0 L-16 -4 C-13 -12 -3 -17 7 -16 Q18 -14 22 -5 L25 0 Q22 1 21 4 C15 15 3 17 -8 11 L-17 4 Z"/>
+    <clipPath id="freshwater-deep-clip"><use href="#freshwater-deep-shape"/></clipPath>
+    <path id="freshwater-stream-shape" d="M-24 0 L-18 -3 C-8 -9 10 -10 21 -5 L27 -1 L26 1 Q18 5 7 6 C-7 8 -16 4 -21 2 Z"/>
+    <clipPath id="freshwater-stream-clip"><use href="#freshwater-stream-shape"/></clipPath>
+    <path id="freshwater-barb-shape" d="M-21 -1 L-16 -5 Q-9 -17 7 -16 Q17 -14 23 -6 L26 -1 L23 3 Q17 13 6 14 Q-9 15 -17 4 Z"/>
+    <clipPath id="freshwater-barb-clip"><use href="#freshwater-barb-shape"/></clipPath>
+    <path id="freshwater-livebearer-shape" d="M-20 0 L-16 -5 Q-10 -13 4 -15 Q15 -15 21 -6 L25 -4 L26 -1 Q23 0 21 6 Q17 15 6 14 Q-6 14 -17 4 Z"/>
+    <clipPath id="freshwater-livebearer-clip"><use href="#freshwater-livebearer-shape"/></clipPath>
+    <path id="freshwater-gourami-shape" d="M-22 0 L-16 -6 C-12 -14 -3 -19 8 -19 Q18 -16 22 -6 L25 -2 Q22 0 20 6 Q17 15 7 18 Q-9 19 -18 5 Z"/>
+    <clipPath id="freshwater-gourami-clip"><use href="#freshwater-gourami-shape"/></clipPath>
+    <path id="freshwater-cory-shape" d="M-23 0 L-18 -4 Q-10 -10 0 -13 Q8 -17 15 -12 Q23 -7 27 4 L23 7 Q10 12 -3 8 L-18 3 Z"/>
+    <clipPath id="freshwater-cory-clip"><use href="#freshwater-cory-shape"/></clipPath>
+    <path id="freshwater-loach-shape" d="M-28 0 C-18 -3 -11 -6 1 -6 Q15 -8 24 -4 Q29 -2 29 2 L25 5 Q17 8 4 6 C-9 5 -20 5 -27 3 Z"/>
+    <clipPath id="freshwater-loach-clip"><use href="#freshwater-loach-shape"/></clipPath>
+    <path id="freshwater-pleco-shape" d="M-23 1 L-18 -2 Q-8 -6 1 -9 Q13 -17 23 -9 Q27 -6 28 1 L24 6 Q15 9 3 7 L-17 4 Z"/>
+    <clipPath id="freshwater-pleco-clip"><use href="#freshwater-pleco-shape"/></clipPath>
+    <path id="freshwater-rainbow-shape" d="M-22 0 L-17 -6 Q-12 -17 2 -19 Q10 -19 15 -13 Q18 -8 22 -5 L26 -4 L27 -1 L23 1 Q19 11 9 17 Q-7 19 -17 4 Z"/>
+    <clipPath id="freshwater-rainbow-clip"><use href="#freshwater-rainbow-shape"/></clipPath>
+    <path id="freshwater-fork-tail" d="M2 -2 Q-8 -5 -17 -10 Q-19 -6 -13 0 Q-19 6 -17 10 Q-7 5 2 2 Z"/>
+    <path id="freshwater-deepfork-tail" d="M2 -2 Q-8 -4 -18 -13 Q-20 -7 -12 0 Q-20 8 -18 13 Q-8 5 2 2 Z"/>
+    <path id="freshwater-congo-tail" d="M2 -2 Q-8 -5 -18 -13 Q-16 -7 -13 -3 L-24 0 L-13 3 Q-16 7 -18 13 Q-8 5 2 2 Z"/>
+    <path id="freshwater-fan-tail" d="M2 -2 Q-5 -4 -14 -11 Q-20 -8 -20 0 Q-20 8 -14 11 Q-5 4 2 2 Z"/>
+    <path id="freshwater-sword-tail" d="M2 -2 Q-7 -4 -16 -9 Q-20 -5 -19 1 Q-18 5 -14 6 L-24 13 Q-13 9 -6 5 L2 2 Z"/>
+    <path id="freshwater-round-tail" d="M2 -2 Q-5 -4 -12 -6 Q-18 -3 -17 1 Q-17 6 -12 7 Q-5 4 2 2 Z"/>
+    <path id="freshwater-tetra-fins" d="M0 -6 Q-3 -13 -9 -16 Q-10 -12 -14 -7 Z M-4 5 Q-11 15 -18 10 L-21 3 Z"/>
+    <path id="freshwater-deep-fins" d="M1 -9 Q-2 -18 -9 -22 Q-10 -14 -15 -8 Z M3 8 Q-3 18 -11 17 Q-16 12 -20 6 Z"/>
+    <path id="freshwater-stream-fins" d="M-2 -4 Q-7 -10 -15 -11 L-17 -5 Z M-5 4 Q-9 11 -17 7 L-19 3 Z"/>
+    <path id="freshwater-barb-fins" d="M3 -9 Q-1 -19 -7 -21 Q-10 -15 -15 -7 Z M1 9 Q-6 18 -13 15 L-18 6 Z"/>
+    <path id="freshwater-livebearer-fins" d="M4 -9 Q-2 -19 -11 -19 Q-16 -13 -15 -6 Z M-3 7 Q-7 15 -13 13 L-18 4 Z"/>
+    <path id="freshwater-gourami-fins" d="M10 -10 Q5 -21 -8 -22 Q-14 -15 -18 -7 Z M12 7 Q5 22 -15 17 L-20 5 Z"/>
+    <path id="freshwater-cory-fins" d="M8 -8 Q4 -17 1 -22 L-10 -10 Z M3 5 Q-6 14 -14 12 L-18 3 Z"/>
+    <path id="freshwater-loach-fins" d="M-5 -3 Q-10 -9 -17 -7 L-20 -3 Z M-6 4 Q-12 9 -18 6 L-21 3 Z"/>
+    <path id="freshwater-pleco-fins" d="M10 -6 L1 -23 Q-7 -15 -14 -5 Z M8 3 Q-1 14 -13 12 L-17 2 Z"/>
+    <path id="freshwater-rainbow-fins" d="M12 -12 Q10 -22 5 -24 L0 -15 Z M-1 -15 Q-8 -25 -14 -20 L-17 -7 Z M7 9 Q1 23 -16 15 L-20 5 Z"/>
+    <g id="cardinal-body">
+      <use href="#freshwater-tetra-shape" fill="#418aab" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-tetra-clip)"><path d="M-23 1 Q0 -1 20 0 L15 7 Q-5 12 -23 3Z" fill="#df414b"/><path d="M-22 -1 Q0 -4 21 -2" stroke="#38d9ff" stroke-width="2.7" fill="none"/></g>
+      <use href="#freshwater-tetra-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="cardinal-tail">
+      <use href="#freshwater-fork-tail" fill="#9ddddd" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="cardinal-fins">
+      <use href="#freshwater-tetra-fins" fill="#9ddddd" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="cardinal-pectoral"><use href="#pectoral-slender" fill="#9ddddd"/></g>
+
+    <g id="glowlight-body">
+      <use href="#freshwater-tetra-shape" fill="#c7b3a3" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-tetra-clip)"><path d="M-23 0 Q0 -3 23 -2" stroke="#ef793b" stroke-width="2.6" fill="none"/><path d="M-21 -1 Q0 -4 23 -3" stroke="#ffdd95" stroke-width=".7" fill="none"/></g>
+      <use href="#freshwater-tetra-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="glowlight-tail">
+      <use href="#freshwater-fork-tail" fill="#c7c1a9" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="glowlight-fins">
+      <use href="#freshwater-tetra-fins" fill="#c7c1a9" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="glowlight-pectoral"><use href="#pectoral-slender" fill="#c7c1a9"/></g>
+
+    <g id="ember-body">
+      <use href="#freshwater-tetra-shape" fill="#ee8541" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-tetra-clip)"><path d="M-23 2 Q1 9 20 2 Q14 11 0 11 Z" fill="#df553d"/><path d="M-12 -4 Q2 -8 13 -5" fill="none" stroke="#ffd195" stroke-width="1.4"/></g>
+      <use href="#freshwater-tetra-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="ember-tail">
+      <use href="#freshwater-round-tail" fill="#f5a16a" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="ember-fins">
+      <use href="#freshwater-tetra-fins" fill="#f5a16a" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="ember-pectoral"><use href="#pectoral-slender" fill="#f5a16a"/></g>
+
+    <g id="lemon-body">
+      <use href="#freshwater-deep-shape" fill="#ded088" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-deep-clip)"><path d="M-20 1 Q-3 4 13 1" stroke="#9d935d" fill="none" opacity=".55"/><path d="M11 -6 Q15 -11 20 -7" fill="none" stroke="#cb5a4c" stroke-width="2.4"/></g>
+      <use href="#freshwater-deep-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="lemon-tail">
+      <use href="#freshwater-fork-tail" fill="#d0af3f" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="lemon-fins">
+      <use href="#freshwater-deep-fins" fill="#d0af3f" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="lemon-pectoral"><use href="#pectoral-slender" fill="#d0af3f"/></g>
+
+    <g id="blackneon-body">
+      <use href="#freshwater-tetra-shape" fill="#a7bb9e" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-tetra-clip)"><path d="M-23 0 Q0 -4 22 -1 L18 3 Q-2 3 -22 5Z" fill="#202e37"/><path d="M-23 -2 Q0 -6 21 -3" fill="none" stroke="#e8ffdf" stroke-width="1.9"/></g>
+      <use href="#freshwater-tetra-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="blackneon-tail">
+      <use href="#freshwater-fork-tail" fill="#a3c2b7" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="blackneon-fins">
+      <use href="#freshwater-tetra-fins" fill="#a3c2b7" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="blackneon-pectoral"><use href="#pectoral-slender" fill="#a3c2b7"/></g>
+
+    <g id="serpae-body">
+      <use href="#freshwater-deep-shape" fill="#ec704b" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-deep-clip)"><path d="M5 -8 Q2 -6 3 1 Q7 4 9 -6 Z" fill="#34232e"/><path d="M-17 4 Q-5 7 6 6" fill="none" stroke="#f9ae78" stroke-width="1.1"/></g>
+      <use href="#freshwater-deep-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="serpae-tail">
+      <use href="#freshwater-fork-tail" fill="#71343d" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="serpae-fins">
+      <use href="#freshwater-deep-fins" fill="#71343d" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="serpae-pectoral"><use href="#pectoral-slender" fill="#71343d"/></g>
+
+    <g id="bleedingheart-body">
+      <use href="#freshwater-deep-shape" fill="#d996a2" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-deep-clip)"><path d="M10 -4 C7 -7 3 -5 4 -1 Q5 2 9 4 Q13 0 12 -3 Z" fill="#b73559"/><path d="M-15 -2 Q-6 -7 1 -6" stroke="#ffe1ce" fill="none" stroke-width="1.2"/></g>
+      <use href="#freshwater-deep-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="bleedingheart-tail">
+      <use href="#freshwater-fan-tail" fill="#bc7694" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="bleedingheart-fins">
+      <use href="#freshwater-deep-fins" fill="#bc7694" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="bleedingheart-pectoral"><use href="#pectoral-slender" fill="#bc7694"/></g>
+
+    <g id="congo-body">
+      <use href="#freshwater-deep-shape" fill="#839bbd" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-deep-clip)"><path d="M-21 -2 Q-2 -9 18 -6 L15 -1 Q-1 -3 -21 3 Z" fill="#e1b965"/><path d="M-18 3 Q0 -1 16 0" fill="none" stroke="#a4c8f0" stroke-width="2.6"/><path d="M-10 6 Q0 4 9 4" stroke="#d5b7f3" stroke-width="1.3" fill="none"/></g>
+      <use href="#freshwater-deep-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="congo-tail">
+      <use href="#freshwater-congo-tail" fill="#8a81a7" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="congo-fins">
+      <use href="#freshwater-deep-fins" fill="#8a81a7" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="congo-pectoral"><use href="#pectoral-slender" fill="#8a81a7"/></g>
+
+    <g id="pearldanio-body">
+      <use href="#freshwater-stream-shape" fill="#aba8d3" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-stream-clip)"><path d="M-24 0 Q-13 -2 3 -1" stroke="#ed875b" stroke-width="2.2" fill="none"/><path d="M-17 -4 Q0 -6 21 -4" stroke="#d0e7f9" stroke-width="1.5" fill="none"/></g>
+      <use href="#freshwater-stream-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(20 -2) scale(0.77)"/>
+    </g>
+    <g id="pearldanio-tail">
+      <use href="#freshwater-deepfork-tail" fill="#adadcc" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="pearldanio-fins">
+      <use href="#freshwater-stream-fins" fill="#adadcc" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="pearldanio-pectoral"><use href="#pectoral-slender" fill="#adadcc"/></g>
+
+    <g id="celestial-body">
+      <use href="#freshwater-tetra-shape" fill="#51687e" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-tetra-clip)"><path d="M-18 3 L-15 -3 M-10 5 L-7 0 M-3 -4 L1 4 M5 0 L8 6 M10 -4 L12 3" stroke="#ebe0a1" stroke-width="2" stroke-linecap="round" stroke-dasharray=".15 3.6"/></g>
+      <use href="#freshwater-tetra-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="celestial-tail">
+      <use href="#freshwater-fork-tail" fill="#de7155" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="celestial-fins">
+      <use href="#freshwater-tetra-fins" fill="#de7155" stroke="#667b7c" stroke-width=".66"/>
+      <path d="M-3 -12 L-10 -8 M-5 9 L-13 12" stroke="#453545" stroke-width="1.8"/>
+    </g>
+    <g id="celestial-pectoral"><use href="#pectoral-slender" fill="#de7155"/></g>
+
+    <g id="chili-body">
+      <use href="#freshwater-stream-shape" fill="#e85e54" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-stream-clip)"><path d="M-23 1 Q-5 -3 15 -1 Q4 3 -20 3 Z" fill="#452837"/><path d="M-17 -3 Q2 -6 17 -3" stroke="#ffa682" stroke-width="1.3" fill="none"/></g>
+      <use href="#freshwater-stream-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(20 -2) scale(0.77)"/>
+    </g>
+    <g id="chili-tail">
+      <use href="#freshwater-fork-tail" fill="#d17461" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="chili-fins">
+      <use href="#freshwater-stream-fins" fill="#d17461" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="chili-pectoral"><use href="#pectoral-slender" fill="#d17461"/></g>
+
+    <g id="scissortail-body">
+      <use href="#freshwater-stream-shape" fill="#abc6cd" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-stream-clip)"><path d="M-23 1 Q-6 -1 17 1" fill="none" stroke="#4f6d7d" stroke-width="1.5"/><path d="M-14 -4 Q0 -6 18 -4" fill="none" stroke="#e3f9f2" stroke-width="1.45"/></g>
+      <use href="#freshwater-stream-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(20 -2) scale(0.77)"/>
+    </g>
+    <g id="scissortail-tail">
+      <use href="#freshwater-deepfork-tail" fill="#d1decd" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+      <path d="M-15 -10 Q-14 -8 -11 -5 M-15 10 Q-14 8 -11 5" fill="none" stroke="#303e4a" stroke-width="3"/>
+    </g>
+    <g id="scissortail-fins">
+      <use href="#freshwater-stream-fins" fill="#d1decd" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="scissortail-pectoral"><use href="#pectoral-slender" fill="#d1decd"/></g>
+
+    <g id="tigerbarb-body">
+      <use href="#freshwater-barb-shape" fill="#eab56d" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-barb-clip)"><path d="M-19 -4 L-15 6 M-10 -13 Q-13 -4 -8 12 M2 -17 Q-1 -2 2 15 M17 -12 Q13 -4 16 9" fill="none" stroke="#35323b" stroke-width="4.5"/></g>
+      <use href="#freshwater-barb-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="tigerbarb-tail">
+      <use href="#freshwater-fork-tail" fill="#e57c4c" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="tigerbarb-fins">
+      <use href="#freshwater-barb-fins" fill="#e57c4c" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="tigerbarb-pectoral"><use href="#pectoral-slender" fill="#e57c4c"/></g>
+
+    <g id="denison-body">
+      <use href="#freshwater-stream-shape" fill="#c0c6bb" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-stream-clip)"><path d="M-24 0 Q-3 -2 26 0" fill="none" stroke="#27333a" stroke-width="2.6"/><path d="M-6 -4 Q13 -7 25 -2" fill="none" stroke="#d44a49" stroke-width="2.5"/></g>
+      <use href="#freshwater-stream-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(20 -2) scale(0.77)"/>
+    </g>
+    <g id="denison-tail">
+      <use href="#freshwater-deepfork-tail" fill="#c7cdad" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+      <path d="M-16 -11 L-12 -6 M-16 11 L-12 6" fill="none" stroke="#39404a" stroke-width="3.6"/><path d="M-15 -7 L-12 -4 M-15 7 L-12 4" fill="none" stroke="#e6bc50" stroke-width="2.5"/>
+    </g>
+    <g id="denison-fins">
+      <use href="#freshwater-stream-fins" fill="#c7cdad" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="denison-pectoral"><use href="#pectoral-slender" fill="#c7cdad"/></g>
+
+    <g id="rosybarb-body">
+      <use href="#freshwater-barb-shape" fill="#da8474" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-barb-clip)"><circle cx="-15" cy="1" r="2.8" fill="#452e43"/><path d="M-11 -4 Q3 -8 15 -5 M-12 2 Q2 -1 15 0" fill="none" stroke="#f6ba8c" stroke-width="1.2"/></g>
+      <use href="#freshwater-barb-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="rosybarb-tail">
+      <use href="#freshwater-fork-tail" fill="#cc695f" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="rosybarb-fins">
+      <use href="#freshwater-barb-fins" fill="#cc695f" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="rosybarb-pectoral"><use href="#pectoral-slender" fill="#cc695f"/></g>
+
+    <g id="platy-body">
+      <use href="#freshwater-livebearer-shape" fill="#ee824d" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-livebearer-clip)"><path d="M-20 -6 Q-9 -6 -11 1 Q-7 7 -18 6Z" fill="#443947"/><path d="M-8 -5 Q9 -10 20 -5" fill="none" stroke="#ffc78d" stroke-width="1.6"/></g>
+      <use href="#freshwater-livebearer-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="platy-tail">
+      <use href="#freshwater-fan-tail" fill="#6d5552" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="platy-fins">
+      <use href="#freshwater-livebearer-fins" fill="#6d5552" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="platy-pectoral"><use href="#pectoral-slender" fill="#6d5552"/></g>
+
+    <g id="swordtail-body">
+      <use href="#freshwater-stream-shape" fill="#9eaa75" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-stream-clip)"><path d="M-25 1 Q0 -3 24 -1" fill="none" stroke="#a6504e" stroke-width="2.1"/><path d="M-20 -4 Q1 -6 22 -4" fill="none" stroke="#d6db95" stroke-width="1.35"/></g>
+      <use href="#freshwater-stream-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(20 -2) scale(0.77)"/>
+    </g>
+    <g id="swordtail-tail">
+      <use href="#freshwater-sword-tail" fill="#9fa56d" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+      <path d="M-8 5 L-24 13" fill="none" stroke="#d9c275" stroke-width="1.6"/>
+    </g>
+    <g id="swordtail-fins">
+      <use href="#freshwater-stream-fins" fill="#9fa56d" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="swordtail-pectoral"><use href="#pectoral-slender" fill="#9fa56d"/></g>
+
+    <g id="molly-body">
+      <use href="#freshwater-livebearer-shape" fill="#384650" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-livebearer-clip)"><path d="M-16 -4 Q1 -11 16 -8 M-11 2 Q2 -1 12 0" stroke="#8193a5" opacity=".57" stroke-width="1.2" fill="none"/></g>
+      <use href="#freshwater-livebearer-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="molly-tail">
+      <use href="#freshwater-fan-tail" fill="#3e4c60" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="molly-fins">
+      <use href="#freshwater-livebearer-fins" fill="#3e4c60" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="molly-pectoral"><use href="#pectoral-slender" fill="#3e4c60"/></g>
+
+    <g id="pearlgourami-body">
+      <use href="#freshwater-gourami-shape" fill="#aa9c8b" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-gourami-clip)"><path d="M-21 1 Q-5 -3 24 -2" fill="none" stroke="#504754" stroke-width="2.1"/><path d="M-11 -10 Q2 -15 13 -8 M-14 -4 Q1 -9 19 -6 M-14 2 Q0 -3 18 0 M-10 7 Q3 4 16 5 M-5 12 Q3 10 11 11" fill="none" stroke="#f2e3b8" stroke-width="1.9" stroke-linecap="round" stroke-dasharray=".12 3.8"/><path d="M9 13 Q17 7 21 4" fill="none" stroke="#d07851" stroke-width="2.1"/></g>
+      <use href="#freshwater-gourami-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="pearlgourami-tail">
+      <use href="#freshwater-fan-tail" fill="#b29182" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="pearlgourami-fins">
+      <use href="#freshwater-gourami-fins" fill="#b29182" stroke="#667b7c" stroke-width=".66"/>
+      <path d="M10 9 Q8 21 3 34 M13 9 Q13 20 10 31" fill="none" stroke="#e5cdb1" stroke-width=".9" stroke-linecap="round"/>
+    </g>
+    <g id="pearlgourami-pectoral"><use href="#pectoral-slender" fill="#b29182"/></g>
+
+    <g id="bronzecory-body">
+      <use href="#freshwater-cory-shape" fill="#ac9a73" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-cory-clip)"><path d="M-18 1 Q-6 -6 9 -8 Q15 -7 16 -3 Q7 6 -16 4 Z" fill="#596e5d"/><path d="M-12 -1 Q0 -8 11 -8" stroke="#c4b27a" stroke-width="1.5" fill="none"/></g>
+      <use href="#freshwater-cory-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.2) scale(0.92)"/>
+      <path d="M21 5 Q26 7 31 10 M22 5 Q27 4 31 6" fill="none" stroke="#dccca1" stroke-width=".8" stroke-linecap="round"/>
+    </g>
+    <g id="bronzecory-tail">
+      <use href="#freshwater-fork-tail" fill="#bcb088" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="bronzecory-fins">
+      <use href="#freshwater-cory-fins" fill="#bcb088" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="bronzecory-pectoral"><use href="#pectoral-catfish" fill="#bcb088"/></g>
+
+    <g id="kuhli-body">
+      <use href="#freshwater-loach-shape" fill="#d9a361" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-loach-clip)"><path d="M-23 -8 L-20 7 M-14 -8 L-10 8 M-4 -9 L0 9 M7 -9 L11 9 M18 -9 L21 9" fill="none" stroke="#554039" stroke-width="5.4"/></g>
+      <use href="#freshwater-loach-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(23 -2) scale(0.68)"/>
+    </g>
+    <g id="kuhli-tail">
+      <use href="#freshwater-round-tail" fill="#b99569" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="kuhli-fins">
+      <use href="#freshwater-loach-fins" fill="#b99569" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="kuhli-pectoral"><use href="#pectoral-slender" fill="#b99569"/></g>
+
+    <g id="bristlenose-body">
+      <use href="#freshwater-pleco-shape" fill="#827163" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-pleco-clip)"><path d="M-14 0 Q2 -9 23 -4 M-15 3 Q4 -4 23 0 M-9 6 Q6 2 20 5" fill="none" stroke="#cab89c" stroke-width="2" stroke-linecap="round" stroke-dasharray=".12 4.6"/></g>
+      <use href="#freshwater-pleco-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(18 -5) scale(0.82)"/>
+      <path d="M20 -5 L21 -11 M22 -5 L26 -10 M24 -3 L31 -6 M25 -1 L31 -1" fill="none" stroke="#b09b7d" stroke-width="1" stroke-linecap="round"/>
+    </g>
+    <g id="bristlenose-tail">
+      <use href="#freshwater-fan-tail" fill="#83786b" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="bristlenose-fins">
+      <use href="#freshwater-pleco-fins" fill="#83786b" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="bristlenose-pectoral"><use href="#pectoral-catfish" fill="#83786b"/></g>
+
+    <g id="boesemani-body">
+      <use href="#freshwater-rainbow-shape" fill="#6f86b4" stroke="#355563" stroke-width=".7"/>
+      <g clip-path="url(#freshwater-rainbow-clip)"><path d="M-23 -23 L3 -23 Q2 -5 -2 2 L1 23 H-23 Z" fill="#e7a64f"/><path d="M-4 -16 Q-1 -4 -6 10 M1 -18 Q6 -4 0 14 M-17 -4 Q3 -10 17 -7" fill="none" stroke="#eccea5" stroke-width="1.3" opacity=".66"/></g>
+      <use href="#freshwater-rainbow-shape" fill="url(#freshwater-flank-light)"/>
+      <path d="M13 -6 Q9 -2 12 4" fill="none" stroke="#ffe9ce" stroke-opacity=".58" stroke-width=".8"/>
+      <use href="#eye" transform="translate(17 -3.3) scale(0.9)"/>
+    </g>
+    <g id="boesemani-tail">
+      <use href="#freshwater-deepfork-tail" fill="#e1a056" stroke="#54707a" stroke-width=".65"/>
+      <path d="M-1 0 Q-7 -2 -14 -5 M-2 .5 Q-8 2 -14 5" fill="none" stroke="#fbebc8" stroke-width=".65" opacity=".58"/>
+    </g>
+    <g id="boesemani-fins">
+      <use href="#freshwater-rainbow-fins" fill="#e1a056" stroke="#667b7c" stroke-width=".66"/>
+    </g>
+    <g id="boesemani-pectoral"><use href="#pectoral-slender" fill="#e1a056"/></g>
+    <linearGradient id="clown-flank" x2="0" y2="1">
+      <stop stop-color="#f6ad61"/><stop offset=".42" stop-color="#f38539"/><stop offset="1" stop-color="#bd5139"/>
+    </linearGradient>
+    <linearGradient id="blue-tang-flank" x2="0" y2="1">
+      <stop stop-color="#73c4fb"/><stop offset=".38" stop-color="#3d89e6"/><stop offset="1" stop-color="#3157ab"/>
+    </linearGradient>
+    <linearGradient id="yellow-tang-flank" x2="0" y2="1">
+      <stop stop-color="#fff18c"/><stop offset=".43" stop-color="#f3ca36"/><stop offset="1" stop-color="#c99027"/>
+    </linearGradient>
+    <path id="clown-shape" d="M-22-1Q-16-5-10-10 1-17 12-12 20-10 24-3L27 0 24 3Q20 12 10 13-6 17-18 5L-23 2Z"/>
+    <clipPath id="clown-clip"><use href="#clown-shape"/></clipPath>
+    <g id="clown-body">
+      <use href="#clown-shape" fill="url(#clown-flank)" stroke="#513b41" stroke-width=".9"/>
+      <path clip-path="url(#clown-clip)" fill="#fff3dc" stroke="#533d44" stroke-width="1.5"
+        d="M-23-16Q-13-7-17 3L-21 16H-29L-25 2-28-14ZM-11-18Q2-6-2 3l-5 16h-8l5-16q1-5-7-21ZM5-21Q17-10 17-1l-3 19-7-1q4-16 1-20L-3-21Z"/>
+      <path d="M17-7Q13-2 15 4" fill="none" stroke="#ffcf97" stroke-width=".9"/>
+      <use href="#eye" transform="translate(19 -2.7) scale(1.12)"/>
+    </g>
+    <g id="clown-tail">
+      <path d="M2-2Q-5-4-16-12-21-7-21 0T-16 12Q-6 5 2 2Z" fill="#f39142" stroke="#493944" stroke-width="1.65"/>
+      <path d="M-2 0Q-8-2-16-8M-2 .5Q-9 1-18 0M-2 1Q-9 2-16 8" fill="none" stroke="#ffd398" stroke-width=".85" opacity=".73"/>
+    </g>
+    <g id="clown-fins">
+      <path d="M-17-6Q-8-22 3-19 12-19 17-10L9-6ZM-15 6Q-9 19 0 18q9 0 11-8Z" fill="#e87939" stroke="#493944" stroke-width="1.35"/>
+      <path d="M-13-10Q-7-18 0-17 6-18 11-14m-23 25q5 6 11 5" fill="none" stroke="#ffba72" stroke-width="1"/>
+    </g>
+    <g id="clown-pectoral"><use href="#pectoral-round" fill="#ed925e"/></g>
+
+    <path id="blue-tang-shape" d="M-24 0q7-5 11-9Q3-20 16-12l8 7 4 4-4 3-4 5Q6 18-12 10L-24 3Z"/>
+    <clipPath id="blue-tang-clip"><use href="#blue-tang-shape"/></clipPath>
+    <g id="blue-tang-body">
+      <use href="#blue-tang-shape" fill="url(#blue-tang-flank)" stroke="#243861" stroke-width="1.04"/>
+      <path clip-path="url(#blue-tang-clip)" fill="#20335d"
+        d="M-26 1Q-12-14 4-15q11 0 20 8l-5 3Q6-13-8-7q-10 6-2 12 10 7 21 0-4 12-18 7-12-2-16-9Z"/>
+      <path d="M-16 7Q-4 17 16 9" fill="none" stroke="#7bc8fa" stroke-width="1.2" opacity=".7"/>
+      <use href="#eye" transform="translate(20 -3) scale(.96)"/>
+    </g>
+    <g id="blue-tang-tail">
+      <path d="M2-2l-19-10-2 12 2 12L2 2Z" fill="#f5d55a" stroke="#263862" stroke-width="1.4"/>
+      <path d="M1 0-15-8M0 0-17 0M1 1l-16 7" fill="none" stroke="#fff09c" stroke-width=".9" opacity=".76"/>
+    </g>
+    <g id="blue-tang-fins">
+      <path d="M-21-3Q-17-16-10-18 2-24 12-17l5 8ZM-20 4Q-13 15-5 17q15 1 19-6Z" fill="#527bbd" stroke="#253f74" stroke-width="1.05"/>
+      <path d="M-16-12Q-3-21 9-17M-16 9Q-6 17 6 14" fill="none" stroke="#93c7f2" stroke-width="1.05"/>
+    </g>
+    <g id="blue-tang-pectoral"><use href="#pectoral-slender" fill="#8dc0e9"/></g>
+
+    <path id="yellow-tang-shape" d="M-23-1q6-5 9-10Q-3-25 11-16l9 10 8 3 2 2-4 4-6 1-5 9Q3 24-11 13l-8-8-4-2Z"/>
+    <g id="yellow-tang-body">
+      <use href="#yellow-tang-shape" fill="url(#yellow-tang-flank)" stroke="#a97a35" stroke-width=".95"/>
+      <path d="M-20-1q6-3 9-3m26-6q-5 6-3 12m-18 8q7 5 15 1" fill="none" stroke="#fff2af" stroke-width="1.05" opacity=".83"/>
+      <use href="#eye" transform="translate(20 -4) scale(.95)"/>
+    </g>
+    <g id="yellow-tang-tail">
+      <path d="M2-2Q-7-5-17-11l-1 10 2 11Q-7 5 2 2Z" fill="#efc339" stroke="#a97d36" stroke-width="1.05"/>
+      <path d="M0 0-15-7M0 0-16 0M0 1l-14 6" fill="none" stroke="#fff099" stroke-width=".9"/>
+    </g>
+    <g id="yellow-tang-fins">
+      <path d="M-21-3Q-12-25-2-25q13 0 18 13l4 8ZM-21 3Q-10 25 2 25q13-2 17-17Z" fill="#e7b833" stroke="#aa7b31" stroke-width="1.05"/>
+      <path d="M-13-16Q-5-24 3-22q6 0 9 7m-24 28q13 15 25-1" fill="none" stroke="#fff08d" stroke-width="1.1" opacity=".78"/>
+    </g>
+    <g id="yellow-tang-pectoral"><use href="#pectoral-round" fill="#f5d65e"/></g>
   </defs>
 
   <use href="#guppy-mint-body" transform="translate(96 96) scale(2.4)"/>
@@ -449,4 +928,108 @@
   <use href="#discus-tail" transform="translate(1056 1248) scale(2.4)"/>
   <use href="#discus-fins" transform="translate(1248 1248) scale(2.4)"/>
   <use href="#discus-pectoral" transform="translate(1440 1248) scale(2.4)"/>
+  <use href="#cardinal-body" transform="translate(96 1440) scale(2.4)"/>
+  <use href="#cardinal-tail" transform="translate(288 1440) scale(2.4)"/>
+  <use href="#cardinal-fins" transform="translate(480 1440) scale(2.4)"/>
+  <use href="#cardinal-pectoral" transform="translate(672 1440) scale(2.4)"/>
+  <use href="#glowlight-body" transform="translate(864 1440) scale(2.4)"/>
+  <use href="#glowlight-tail" transform="translate(1056 1440) scale(2.4)"/>
+  <use href="#glowlight-fins" transform="translate(1248 1440) scale(2.4)"/>
+  <use href="#glowlight-pectoral" transform="translate(1440 1440) scale(2.4)"/>
+  <use href="#ember-body" transform="translate(96 1632) scale(2.4)"/>
+  <use href="#ember-tail" transform="translate(288 1632) scale(2.4)"/>
+  <use href="#ember-fins" transform="translate(480 1632) scale(2.4)"/>
+  <use href="#ember-pectoral" transform="translate(672 1632) scale(2.4)"/>
+  <use href="#lemon-body" transform="translate(864 1632) scale(2.4)"/>
+  <use href="#lemon-tail" transform="translate(1056 1632) scale(2.4)"/>
+  <use href="#lemon-fins" transform="translate(1248 1632) scale(2.4)"/>
+  <use href="#lemon-pectoral" transform="translate(1440 1632) scale(2.4)"/>
+  <use href="#blackneon-body" transform="translate(96 1824) scale(2.4)"/>
+  <use href="#blackneon-tail" transform="translate(288 1824) scale(2.4)"/>
+  <use href="#blackneon-fins" transform="translate(480 1824) scale(2.4)"/>
+  <use href="#blackneon-pectoral" transform="translate(672 1824) scale(2.4)"/>
+  <use href="#serpae-body" transform="translate(864 1824) scale(2.4)"/>
+  <use href="#serpae-tail" transform="translate(1056 1824) scale(2.4)"/>
+  <use href="#serpae-fins" transform="translate(1248 1824) scale(2.4)"/>
+  <use href="#serpae-pectoral" transform="translate(1440 1824) scale(2.4)"/>
+  <use href="#bleedingheart-body" transform="translate(96 2016) scale(2.4)"/>
+  <use href="#bleedingheart-tail" transform="translate(288 2016) scale(2.4)"/>
+  <use href="#bleedingheart-fins" transform="translate(480 2016) scale(2.4)"/>
+  <use href="#bleedingheart-pectoral" transform="translate(672 2016) scale(2.4)"/>
+  <use href="#congo-body" transform="translate(864 2016) scale(2.4)"/>
+  <use href="#congo-tail" transform="translate(1056 2016) scale(2.4)"/>
+  <use href="#congo-fins" transform="translate(1248 2016) scale(2.4)"/>
+  <use href="#congo-pectoral" transform="translate(1440 2016) scale(2.4)"/>
+  <use href="#pearldanio-body" transform="translate(96 2208) scale(2.4)"/>
+  <use href="#pearldanio-tail" transform="translate(288 2208) scale(2.4)"/>
+  <use href="#pearldanio-fins" transform="translate(480 2208) scale(2.4)"/>
+  <use href="#pearldanio-pectoral" transform="translate(672 2208) scale(2.4)"/>
+  <use href="#celestial-body" transform="translate(864 2208) scale(2.4)"/>
+  <use href="#celestial-tail" transform="translate(1056 2208) scale(2.4)"/>
+  <use href="#celestial-fins" transform="translate(1248 2208) scale(2.4)"/>
+  <use href="#celestial-pectoral" transform="translate(1440 2208) scale(2.4)"/>
+  <use href="#chili-body" transform="translate(96 2400) scale(2.4)"/>
+  <use href="#chili-tail" transform="translate(288 2400) scale(2.4)"/>
+  <use href="#chili-fins" transform="translate(480 2400) scale(2.4)"/>
+  <use href="#chili-pectoral" transform="translate(672 2400) scale(2.4)"/>
+  <use href="#scissortail-body" transform="translate(864 2400) scale(2.4)"/>
+  <use href="#scissortail-tail" transform="translate(1056 2400) scale(2.4)"/>
+  <use href="#scissortail-fins" transform="translate(1248 2400) scale(2.4)"/>
+  <use href="#scissortail-pectoral" transform="translate(1440 2400) scale(2.4)"/>
+  <use href="#tigerbarb-body" transform="translate(96 2592) scale(2.4)"/>
+  <use href="#tigerbarb-tail" transform="translate(288 2592) scale(2.4)"/>
+  <use href="#tigerbarb-fins" transform="translate(480 2592) scale(2.4)"/>
+  <use href="#tigerbarb-pectoral" transform="translate(672 2592) scale(2.4)"/>
+  <use href="#denison-body" transform="translate(864 2592) scale(2.4)"/>
+  <use href="#denison-tail" transform="translate(1056 2592) scale(2.4)"/>
+  <use href="#denison-fins" transform="translate(1248 2592) scale(2.4)"/>
+  <use href="#denison-pectoral" transform="translate(1440 2592) scale(2.4)"/>
+  <use href="#rosybarb-body" transform="translate(96 2784) scale(2.4)"/>
+  <use href="#rosybarb-tail" transform="translate(288 2784) scale(2.4)"/>
+  <use href="#rosybarb-fins" transform="translate(480 2784) scale(2.4)"/>
+  <use href="#rosybarb-pectoral" transform="translate(672 2784) scale(2.4)"/>
+  <use href="#platy-body" transform="translate(864 2784) scale(2.4)"/>
+  <use href="#platy-tail" transform="translate(1056 2784) scale(2.4)"/>
+  <use href="#platy-fins" transform="translate(1248 2784) scale(2.4)"/>
+  <use href="#platy-pectoral" transform="translate(1440 2784) scale(2.4)"/>
+  <use href="#swordtail-body" transform="translate(96 2976) scale(2.4)"/>
+  <use href="#swordtail-tail" transform="translate(288 2976) scale(2.4)"/>
+  <use href="#swordtail-fins" transform="translate(480 2976) scale(2.4)"/>
+  <use href="#swordtail-pectoral" transform="translate(672 2976) scale(2.4)"/>
+  <use href="#molly-body" transform="translate(864 2976) scale(2.4)"/>
+  <use href="#molly-tail" transform="translate(1056 2976) scale(2.4)"/>
+  <use href="#molly-fins" transform="translate(1248 2976) scale(2.4)"/>
+  <use href="#molly-pectoral" transform="translate(1440 2976) scale(2.4)"/>
+  <use href="#pearlgourami-body" transform="translate(96 3168) scale(2.4)"/>
+  <use href="#pearlgourami-tail" transform="translate(288 3168) scale(2.4)"/>
+  <use href="#pearlgourami-fins" transform="translate(480 3168) scale(2.4)"/>
+  <use href="#pearlgourami-pectoral" transform="translate(672 3168) scale(2.4)"/>
+  <use href="#bronzecory-body" transform="translate(864 3168) scale(2.4)"/>
+  <use href="#bronzecory-tail" transform="translate(1056 3168) scale(2.4)"/>
+  <use href="#bronzecory-fins" transform="translate(1248 3168) scale(2.4)"/>
+  <use href="#bronzecory-pectoral" transform="translate(1440 3168) scale(2.4)"/>
+  <use href="#kuhli-body" transform="translate(96 3360) scale(2.4)"/>
+  <use href="#kuhli-tail" transform="translate(288 3360) scale(2.4)"/>
+  <use href="#kuhli-fins" transform="translate(480 3360) scale(2.4)"/>
+  <use href="#kuhli-pectoral" transform="translate(672 3360) scale(2.4)"/>
+  <use href="#bristlenose-body" transform="translate(864 3360) scale(2.4)"/>
+  <use href="#bristlenose-tail" transform="translate(1056 3360) scale(2.4)"/>
+  <use href="#bristlenose-fins" transform="translate(1248 3360) scale(2.4)"/>
+  <use href="#bristlenose-pectoral" transform="translate(1440 3360) scale(2.4)"/>
+  <use href="#boesemani-body" transform="translate(96 3552) scale(2.4)"/>
+  <use href="#boesemani-tail" transform="translate(288 3552) scale(2.4)"/>
+  <use href="#boesemani-fins" transform="translate(480 3552) scale(2.4)"/>
+  <use href="#boesemani-pectoral" transform="translate(672 3552) scale(2.4)"/>
+  <use href="#clown-body" transform="translate(864 3552) scale(2.4)"/>
+  <use href="#clown-tail" transform="translate(1056 3552) scale(2.4)"/>
+  <use href="#clown-fins" transform="translate(1248 3552) scale(2.4)"/>
+  <use href="#clown-pectoral" transform="translate(1440 3552) scale(2.4)"/>
+  <use href="#blue-tang-body" transform="translate(96 3744) scale(2.4)"/>
+  <use href="#blue-tang-tail" transform="translate(288 3744) scale(2.4)"/>
+  <use href="#blue-tang-fins" transform="translate(480 3744) scale(2.4)"/>
+  <use href="#blue-tang-pectoral" transform="translate(672 3744) scale(2.4)"/>
+  <use href="#yellow-tang-body" transform="translate(864 3744) scale(2.4)"/>
+  <use href="#yellow-tang-tail" transform="translate(1056 3744) scale(2.4)"/>
+  <use href="#yellow-tang-fins" transform="translate(1248 3744) scale(2.4)"/>
+  <use href="#yellow-tang-pectoral" transform="translate(1440 3744) scale(2.4)"/>
 </svg>

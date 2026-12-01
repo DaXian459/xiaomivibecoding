@@ -36,6 +36,7 @@ test('schooling, permanent exhibits, reversible lineup and two hall upgrades', (
   g.catalog = ['neon', 'panda', 'oto', 'guppy', 'angel'];
   E.registerExhibits(g);
   assert.equal(E.rate(g, g.fish.slice(0, 3)), 52.5);
+  g.tankCount = 1;
   const lineup = structuredClone(g.exhibits);
   assert.ok(E.moveExhibitFish(g, 3, true));
   assert.equal(E.rate(g, g.fish.slice(0, 2)), 25);
@@ -66,12 +67,45 @@ test('capacity, nursery transfer restrictions and empty tanks', () => {
   assert.equal(g.fish[0].id, 13);
 });
 
+test('paid capacity upgrades unlock transfers and stop at 50 fish', () => {
+  const g = tank(Array(12).fill('guppy'));
+  g.reserve.push(fish(13, 'panda', true));
+  assert.equal(E.moveExhibitFish(g, 13, false), false);
+  g.coins = 149;
+  assert.equal(E.invest(g, 'capacity'), false);
+  assert.equal(g.coins, 149);
+  assert.equal(g.capacity, 12);
+
+  for (const [capacity, price] of [[20, 150], [30, 400], [40, 900], [50, 1800]]) {
+    g.coins = price;
+    assert.ok(E.invest(g, 'capacity'));
+    assert.equal(g.capacity, capacity);
+    assert.equal(g.coins, 0);
+    if (capacity === 20) assert.ok(E.moveExhibitFish(g, 13, false));
+  }
+  assert.equal(g.fish.length, 13);
+  g.fish.push(...Array.from({ length: 37 }, (_, index) => fish(index + 14, 'guppy')));
+  g.reserve.push(fish(51, 'panda', true));
+  g.coins = 5000;
+  assert.equal(E.moveExhibitFish(g, 51, false), false);
+  assert.equal(E.invest(g, 'capacity'), false);
+  assert.equal(g.coins, 5000);
+
+  const empty = tank([]);
+  empty.coins = 150 + E.starterPrice - 1;
+  assert.equal(E.invest(empty, 'capacity'), false);
+  empty.coins++;
+  assert.ok(E.invest(empty, 'capacity'));
+  assert.equal(empty.coins, E.starterPrice);
+});
+
 test('sale quotes a mixed selection, accounts for lost schooling and pays only once', () => {
   const g = tank(['neon', 'neon', 'neon', 'guppy']);
   for (const item of g.fish.slice(0, 3)) Object.assign(item, { adult: true, growth: 100 });
   g.reserve.push(fish(g.nextId++, 'panda', true));
   g.catalog = ['neon', 'panda', 'angel'];
   E.registerExhibits(g);
+  g.tankCount = 1;
   const lineup = structuredClone(g.exhibits);
   const priceOf = id => ({ neon: 25, guppy: 15, panda: 55 })[id];
   const selected = new Set([3, 4, 5]);
@@ -106,6 +140,30 @@ test('a cleared collection can always afford to restart', () => {
   g.coins += 5;
   assert.ok(E.invest(g, 'feeder'));
   assert.equal(g.coins, 15);
+});
+
+test('water loses one thousandth per fish per second online and offline', () => {
+  const online = tank(['guppy']);
+  const away = structuredClone(online);
+  away.food.push({ born: 0 });
+
+  E.advance(online, 1);
+  assert.equal(online.water, 99.999);
+  E.advance(online, 10);
+  E.polluteWater(online);
+  E.advance(online, 1);
+  assert.equal(online.water, 97.988);
+  E.catchUp(away, 12000);
+  assert.equal(away.water, online.water);
+  assert.equal(away.clean, 99.52);
+
+  const full = tank(Array(50).fill('guppy'));
+  full.filter = true;
+  full.water = 65.06;
+  E.advance(full, 1);
+  assert.equal(full.water, 65.01);
+  E.advance(full, 1);
+  assert.equal(full.water, 65);
 });
 
 test('bottom trait does not stack, automation preserves care and residual food pollutes', () => {
@@ -173,10 +231,176 @@ test('v1 migration keeps legacy unlocks, IDs and partial payouts without paying 
   assert.equal(g.nextId, 13);
   assert.equal(E.unlocked(g, 3), true);
   assert.equal(E.unlocked(g, 4), false);
+  g.tankCount = 1;
   assert.ok(E.moveExhibitFish(g, 1, true));
   E.advance(g, 1);
   assert.equal(g.coins, 34); // 65 coins/minute for this second, with no new species reward.
   assert.deepEqual(g.catalog, ['guppy']);
   g.catalog.push('panda', 'oto', 'neon');
   assert.equal(E.unlocked(g, 4), true);
+});
+
+test('purchased tanks hold five adults each and reuse vacant slots', () => {
+  const g = tank(Array(7).fill('guppy'));
+  g.fish.forEach(f => { f.adult = true; });
+  assert.equal(E.moveExhibitFish(g, 1, true), false);
+  assert.ok(E.buyTank(g));
+  assert.equal(g.coins, 0);
+  assert.equal(E.buyTank(g), false);
+  for (let i = 1; i <= 5; i++) assert.ok(E.moveExhibitFish(g, i, true));
+  assert.equal(E.moveExhibitFish(g, 6, true), false);
+  g.coins = E.tankPrice;
+  assert.ok(E.buyTank(g));
+  assert.ok(E.moveExhibitFish(g, 6, true));
+  assert.equal(g.reserve.at(-1).slot, 5);
+  assert.ok(E.moveExhibitFish(g, 2, false));
+  assert.ok(E.moveExhibitFish(g, 7, true));
+  assert.equal(g.reserve.at(-1).slot, 1);
+});
+
+function breedingTank(kinds = ['guppy', 'guppy']) {
+  const game = tank(kinds);
+  for (const fish of game.fish) Object.assign(fish, { adult: true, growth: 100, x: 420, y: 235, angle: 0 });
+  game.catalog = [...new Set(kinds)];
+  game.tankCount = 2;
+  return game;
+}
+
+test('forced glow affects only births while enabled and leaves the natural draw sequence intact', () => {
+  const g = breedingTank();
+  g.birthSeed = 0;
+  const normal = structuredClone(g);
+  E.advance(g, 300, [], { forceGlow: true });
+  E.advance(normal, 300);
+  assert.equal(normal.fish[2].glow, false);
+  assert.equal(g.fish[2].glow, true);
+  assert.ok(E.glowColors.includes(g.fish[2].glowColor));
+  assert.equal(normal.fish[2].glowColor, undefined);
+  assert.equal(g.fish[0].glow, undefined);
+  E.advance(g, 300, [], { forceGlow: false });
+  E.advance(normal, 300);
+  assert.equal(g.fish[2].glow, true);
+  assert.equal(g.fish[3].glow, false);
+  assert.equal(g.birthSeed, normal.birthSeed);
+});
+
+test('all six palettes can occur at birth and persist after growth and transfer', () => {
+  const found = new Set();
+  for (let seed = 1972; seed < 2200 && found.size < E.glowColors.length; seed++) {
+    const g = breedingTank();
+    g.birthSeed = seed;
+    E.advance(g, 300);
+    const baby = g.fish.at(-1);
+    if (!baby.glow) continue;
+    const color = baby.glowColor;
+    assert.ok(E.glowColors.includes(color));
+    if (found.has(color)) continue;
+    found.add(color);
+    E.advance(g, 400);
+    assert.ok(baby.adult);
+    assert.ok(E.moveExhibitFish(g, baby.id, true, 1));
+    assert.equal(g.reserve.at(-1).glowColor, color);
+  }
+  assert.deepEqual(found, new Set(E.glowColors));
+});
+
+test('two adults of one species share one clock, reset immediately on losing the pair', () => {
+  const g = breedingTank(['guppy', 'guppy', 'guppy']);
+  E.advance(g, 299);
+  assert.equal(g.fish.length, 3);
+  const resets = [];
+  assert.ok(E.moveExhibitFish(g, 3, true, 2, resets));
+  assert.equal(g.breeding[0].seconds, 299);
+  assert.equal(resets.length, 0);
+  assert.ok(E.moveExhibitFish(g, 2, true, 1, resets));
+  assert.deepEqual(resets, [{ tank: 0, species: 'guppy', seconds: 299 }]);
+  assert.deepEqual(g.breeding, []);
+  E.advance(g, 300);
+  assert.equal(g.nextId, 4);
+  assert.ok(E.moveExhibitFish(g, 2, false));
+  E.advance(g, 299);
+  assert.equal(g.nextId, 4);
+  E.advance(g, 1);
+  assert.equal(g.fish.at(-1).id, 4);
+  assert.equal(g.fish.at(-1).growth, 0);
+  assert.equal(g.breeding[0].seconds, 0);
+});
+
+test('targeted holding tank births use local slots, grow at base speed and start no income', () => {
+  const g = breedingTank();
+  assert.equal(E.moveExhibitFish(g, 1, true, 3), false);
+  assert.ok(E.moveExhibitFish(g, 1, true, 2));
+  assert.ok(E.moveExhibitFish(g, 2, true, 2));
+  assert.equal(E.rate(g), 0);
+  E.advance(g, 300);
+  assert.deepEqual(g.reserve.map(f => f.slot), [5, 6, 7]);
+  const baby = g.reserve[2];
+  assert.equal(baby.growth, 0);
+  assert.equal(E.moveExhibitFish(g, baby.id, false), false);
+  E.advance(g, 399);
+  assert.equal(baby.growth, 99.75);
+  assert.equal(baby.adult, false);
+  E.advance(g, 1);
+  assert.equal(baby.adult, true);
+  assert.equal(g.coins, 30);
+  assert.ok(E.moveExhibitFish(g, baby.id, false));
+  assert.equal(g.fish[0].glow, baby.glow);
+});
+
+test('a juvenile starts counting on the second after maturation', () => {
+  const g = breedingTank();
+  Object.assign(g.fish[1], { growth: 99.5, adult: false });
+  E.advance(g, 300);
+  assert.equal(g.fish.length, 2);
+  assert.equal(g.breeding[0].seconds, 299);
+  E.advance(g, 1);
+  assert.equal(g.fish.length, 3);
+});
+
+test('full tanks keep one pending birth, serve longest wait first, and discard it on sale', () => {
+  const g = breedingTank(['neon', 'neon', 'guppy', 'guppy', 'panda']);
+  for (const fish of [...g.fish]) E.moveExhibitFish(g, fish.id, true, 1);
+  const options = { speciesOrder: ['guppy', 'neon', 'panda'] };
+  g.breeding = [{ species: 'neon', tank: 1, seconds: 30 }];
+  E.advance(g, 900, [], options);
+  assert.equal(g.reserve.length, 5);
+  E.sellFish(g, new Set([5]), () => 15);
+  E.advance(g, 1, [], options);
+  assert.equal(g.reserve.at(-1).species, 'neon');
+  assert.equal(g.reserve.at(-1).slot, 4);
+  // Removing a guppy parent cancels its waiting birth before the vacancy can be used.
+  const resets = [];
+  E.sellFish(g, new Set([3]), () => 15, resets);
+  assert.deepEqual(resets.map(group => group.species), ['guppy']);
+  E.advance(g, 1);
+  assert.equal(g.reserve.length, 4);
+  assert.equal(g.breeding[0].seconds, 1);
+
+  const tie = breedingTank(['neon', 'neon', 'guppy', 'guppy', 'panda']);
+  for (const fish of [...tie.fish]) E.moveExhibitFish(tie, fish.id, true, 1);
+  E.advance(tie, 300, [], options);
+  assert.ok(E.moveExhibitFish(tie, 5, false));
+  E.advance(tie, 1, [], options);
+  assert.equal(tie.reserve.at(-1).species, 'guppy');
+});
+
+test('offline births preserve queue, random outcomes, maturation and repeat-resume balance', () => {
+  const live = breedingTank(['guppy', 'guppy', 'neon', 'neon']);
+  for (const id of [3, 4]) E.moveExhibitFish(live, id, true, 2);
+  live.birthSeed = 1972; // First draw is below 10%, next draw is above.
+  const away = structuredClone(live);
+  const born = [];
+  for (let second = 0; second < 1200; second++) {
+    E.advance(live, 1, [], { born });
+    live.tick += 60;
+  }
+  live.savedAt = 1200000;
+  const report = E.catchUp(away, live.savedAt);
+  assert.deepEqual(away, live);
+  assert.deepEqual(report.born, born);
+  assert.equal(born[0].fish.glow, true);
+  assert.equal(born[1].fish.glow, false);
+  assert.equal(born[0].fish.adult, true);
+  assert.equal(E.catchUp(away, live.savedAt).born.length, 0);
+  assert.deepEqual(away, live);
 });

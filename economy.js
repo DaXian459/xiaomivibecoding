@@ -3,17 +3,33 @@
 // A coin has 28,800 units so both the exhibition rates and v1 partial payouts are exact.
 const AquariumEconomy = (() => {
   const unitsPerCoin = 28800;
-  const capacity = 12;
+  const capacityLevels = [12, 20, 30, 40, 50];
+  const capacityPrices = [150, 400, 900, 1800];
+  const initialCapacity = capacityLevels[0];
+  const maxCapacity = capacityLevels[capacityLevels.length - 1];
+  const tankSize = 5;
+  const tankPrice = 30;
   const starterPrice = 15;
   const stepsPerSecond = 60;
   const foodLife = 720;
+  const waterUnitsPerPoint = 1000;
   const baseRates = { guppy: 8, neon: 10, zebra: 10, rasbora: 10, cherry: 12, rummy: 12,
-    skirt: 12, panda: 14, angel: 16, oto: 14, gourami: 16, betta: 16, discus: 22 };
+    skirt: 12, panda: 14, angel: 16, oto: 14, gourami: 16, betta: 16, discus: 22,
+    cardinal: 15, glowlight: 11, ember: 9, lemon: 13, blackneon: 13, serpae: 14, bleedingheart: 18, congo: 28,
+    pearldanio: 11, celestial: 17, chili: 13, scissortail: 16, tigerbarb: 14, denison: 25, rosybarb: 15,
+    platy: 9, swordtail: 14, molly: 15, pearlgourami: 22, bronzecory: 16, kuhli: 19, bristlenose: 20, boesemani: 32 };
   const schoolSpecies = ['neon', 'zebra', 'rasbora', 'rummy'];
   const bottomSpecies = ['panda', 'oto'];
+  const breedingSeconds = 300;
+  const glowColors = ['jade', 'amber', 'rose', 'violet', 'azure', 'pearl'];
+  const defaultSpeciesOrder = Object.keys(baseRates);
+
+  function breedingFields() {
+    return { breeding: [], birthSeed: Math.floor(Math.random() * 0x100000000) };
+  }
 
   function fields(now) {
-    return { reserve: [], nextId: 3, coinUnits: 0, catalog: [], legacyTier: 0,
+    return { ...breedingFields(), reserve: [], tankCount: 0, capacity: initialCapacity, nextId: 3, coinUnits: 0, catalog: [], legacyTier: 0,
       exhibits: { school: null, bottom: null }, feeder: false, filter: false, hall: 0, savedAt: now };
   }
 
@@ -61,18 +77,65 @@ const AquariumEconomy = (() => {
     }
   }
 
-  function moveExhibitFish(game, id, toReserve) {
+  function buyTank(game) {
+    const minimumBalance = game.fish.length || game.reserve.length ? 0 : starterPrice;
+    if (game.coins < tankPrice + minimumBalance) return false;
+    game.coins -= tankPrice;
+    game.tankCount++;
+    return true;
+  }
+
+  // Tank 0 is the exhibition. Holding tank numbers match their labels in the UI.
+  function tankResidents(game) {
+    const tanks = new Map([[0, game.fish]]);
+    for (const fish of game.reserve) {
+      const number = 1 + Math.floor(fish.slot / tankSize);
+      if (!tanks.has(number)) tanks.set(number, []);
+      tanks.get(number).push(fish);
+    }
+    return tanks;
+  }
+
+  function freeSlot(game, tank) {
+    const first = tank === undefined ? 0 : (tank - 1) * tankSize;
+    const end = tank === undefined ? game.tankCount * tankSize : first + tankSize;
+    if (tank !== undefined && (!Number.isInteger(tank) || tank < 1 || tank > game.tankCount)) return -1;
+    const used = new Set(game.reserve.map(fish => fish.slot));
+    for (let slot = first; slot < end; slot++) if (!used.has(slot)) return slot;
+    return -1;
+  }
+
+  function resetUnpaired(game, resets) {
+    const tanks = tankResidents(game);
+    game.breeding = game.breeding.filter(group => {
+      const adults = tanks.get(group.tank)?.filter(f => f.adult && f.species === group.species).length || 0;
+      if (adults >= 2) return true;
+      if (group.seconds > 0) resets?.push(group);
+      return false;
+    });
+  }
+
+  function moveExhibitFish(game, id, toReserve, tank, resets) {
     const source = toReserve ? game.fish : game.reserve;
     const target = toReserve ? game.reserve : game.fish;
     const index = source.findIndex(fish => fish.id === id);
-    if (index < 0 || !source[index].adult || (!toReserve && target.length >= capacity)) return false;
+    if (index < 0 || !source[index].adult || (!toReserve && target.length >= game.capacity)) return false;
+    const fish = source[index];
+    if (toReserve) {
+      const slot = freeSlot(game, tank);
+      if (slot < 0) return false;
+      fish.slot = slot;
+    } else {
+      delete fish.slot;
+    }
     target.push(source.splice(index, 1)[0]);
+    resetUnpaired(game, resets);
     registerExhibits(game);
     return true;
   }
 
   function requiredSpecies(tier) {
-    return tier >= 3 ? 4 : tier;
+    return tier === 3 ? 4 : tier;
   }
 
   function salePrice(fish, shopPrice) {
@@ -90,11 +153,12 @@ const AquariumEconomy = (() => {
     return { count: fish.length, value, rateAfter: rate(game, remaining), blocked };
   }
 
-  function sellFish(game, selected, shopPriceOf) {
+  function sellFish(game, selected, shopPriceOf, resets) {
     const offer = quoteSale(game, selected, shopPriceOf);
     if (offer.blocked) return null;
     game.fish = game.fish.filter(item => !selected.has(item.id));
     game.reserve = game.reserve.filter(item => !selected.has(item.id));
+    resetUnpaired(game, resets);
     game.coins += offer.value;
     return offer;
   }
@@ -109,9 +173,13 @@ const AquariumEconomy = (() => {
   }
 
   function investment(game, key) {
-    const price = { feeder: 90, filter: 300, hall: game.hall === 0 ? 1200 : 6000 }[key];
+    const tier = capacityLevels.indexOf(game.capacity);
+    const nextCapacity = key === 'capacity' ? capacityLevels[tier + 1] : undefined;
+    const price = { feeder: 90, filter: 300, hall: game.hall === 0 ? 1200 : 6000, capacity: capacityPrices[tier] }[key];
     let blocked = '';
-    if (key === 'feeder' || key === 'filter') {
+    if (key === 'capacity') {
+      if (price === undefined) blocked = '已达上限';
+    } else if (key === 'feeder' || key === 'filter') {
       if (game[key]) blocked = '已安装';
     } else if (game.hall === 2) {
       blocked = '已完成';
@@ -121,14 +189,15 @@ const AquariumEconomy = (() => {
     if (!blocked && !game.fish.length && !game.reserve.length && game.coins >= price && game.coins - price < starterPrice) {
       blocked = '需预留 15 金币购鱼';
     }
-    return { price, blocked };
+    return { price, blocked, nextCapacity };
   }
 
   function invest(game, key) {
-    const { price, blocked } = investment(game, key);
+    const { price, blocked, nextCapacity } = investment(game, key);
     if (blocked || game.coins < price) return false;
     game.coins -= price;
-    if (key === 'hall') game.hall++;
+    if (key === 'capacity') game.capacity = nextCapacity;
+    else if (key === 'hall') game.hall++;
     else game[key] = true;
     return true;
   }
@@ -146,7 +215,7 @@ const AquariumEconomy = (() => {
     return game;
   }
 
-  // Work in hundredths and stop at the first second that changes a rule.
+  // Stop at the first second that changes a rule, using integer stat units.
   function untilCross(value, delta, threshold) {
     if (delta > 0 && value < threshold) return Math.ceil((threshold - value) / delta);
     if (delta < 0 && value >= threshold) return Math.floor((value - threshold) / -delta) + 1;
@@ -157,18 +226,75 @@ const AquariumEconomy = (() => {
     return Math.min(10000, Math.max(floor, Math.round(value * 100) + delta * seconds)) / 100;
   }
 
-  function advance(game, seconds, grown = []) {
+  function breedingSpan(game, tanks, seconds) {
+    for (const [tank, residents] of tanks) {
+      const counts = matureCounts(residents);
+      for (const [species, count] of Object.entries(counts)) {
+        if (count < 2) continue;
+        let group = game.breeding.find(g => g.tank === tank && g.species === species);
+        if (!group) {
+          group = { tank, species, seconds: 0 };
+          game.breeding.push(group);
+        }
+        if (group.seconds < breedingSeconds) seconds = Math.min(seconds, breedingSeconds - group.seconds);
+        else if (residents.length < (tank === 0 ? game.capacity : tankSize)) seconds = 1;
+      }
+    }
+    return seconds;
+  }
+
+  function settleBirths(game, tanks, span, born, speciesOrder, forceGlow) {
+    // Time beyond 300 measures waiting order only. A group can hold just one birth.
+    for (const group of game.breeding) group.seconds += span;
+    const ready = game.breeding.filter(g => g.seconds >= breedingSeconds);
+    ready.sort((a, b) => a.tank - b.tank || b.seconds - a.seconds ||
+      speciesOrder.indexOf(a.species) - speciesOrder.indexOf(b.species));
+    for (const group of ready) {
+      const residents = tanks.get(group.tank);
+      if (residents.length >= (group.tank === 0 ? game.capacity : tankSize)) continue;
+      const parent = residents.find(f => f.adult && f.species === group.species);
+      // Persist the random stream so segmented offline settlement makes the same draws.
+      game.birthSeed = (Math.imul(game.birthSeed, 1664525) + 1013904223) >>> 0;
+      const fish = { id: game.nextId++, species: group.species, x: parent.x, y: parent.y, angle: parent.angle,
+        health: 100, hunger: 20, growth: 0, adult: false, glow: forceGlow || game.birthSeed / 0x100000000 < 0.1 };
+      // Low bits distribute the colors across the entire range of successful glow rolls.
+      if (fish.glow) fish.glowColor = glowColors[(game.birthSeed >>> 8) % glowColors.length];
+      if (group.tank > 0) {
+        fish.slot = freeSlot(game, group.tank);
+        game.reserve.push(fish);
+      }
+      residents.push(fish);
+      born?.push({ tank: group.tank, fish });
+      group.seconds = 0;
+    }
+  }
+
+  function advance(game, seconds, grown = [], { born, speciesOrder = defaultSpeciesOrder, breed = true, forceGlow = false } = {}) {
     while (seconds > 0) {
       let span = seconds;
+      const tanks = breed ? tankResidents(game) : null;
+      if (breed) span = breedingSpan(game, tanks, span);
+      const reserveYoung = game.reserve.filter(fish => !fish.adult);
+      for (const fish of reserveYoung) {
+        span = Math.min(span, untilCross(Math.round(fish.growth * 100), 25, 10000));
+      }
       const counts = matureCounts(game.fish);
       const bottom = counts.panda || counts.oto;
-      const waterLoss = game.fish.length * 5;
+      const water = Math.round(game.water * waterUnitsPerPoint);
+      const clean = Math.round(game.clean * 100);
+      const waterLoss = game.fish.length;
       const cleanLoss = game.fish.length * (bottom ? 2 : 4);
-      const floor = game.filter ? 6500 : 0;
-      for (const [value, loss] of [[game.water, waterLoss], [game.clean, cleanLoss]]) {
-        const hundredths = Math.round(value * 100);
-        for (const threshold of [3500, 6000]) {
-          if (Math.min(floor, hundredths) < threshold) span = Math.min(span, untilCross(hundredths, -loss, threshold));
+      const filterFloor = game.filter ? 65 : 0;
+      const waterFloor = Math.min(filterFloor * waterUnitsPerPoint, water);
+      const cleanFloor = Math.min(filterFloor * 100, clean);
+      for (const threshold of [35, 60]) {
+        const waterThreshold = threshold * waterUnitsPerPoint;
+        const cleanThreshold = threshold * 100;
+        if (waterFloor < waterThreshold) {
+          span = Math.min(span, untilCross(water, -waterLoss, waterThreshold));
+        }
+        if (cleanFloor < cleanThreshold) {
+          span = Math.min(span, untilCross(clean, -cleanLoss, cleanThreshold));
         }
       }
       const changes = game.fish.map(fish => {
@@ -184,8 +310,8 @@ const AquariumEconomy = (() => {
         return { healthDelta, growthDelta };
       });
       credit(game, Math.round(rate(game, game.fish, counts) * unitsPerCoin / 60) * span);
-      game.water = shifted(game.water, -waterLoss, span, Math.min(floor, Math.round(game.water * 100)));
-      game.clean = shifted(game.clean, -cleanLoss, span, Math.min(floor, Math.round(game.clean * 100)));
+      game.water = Math.max(waterFloor, water - waterLoss * span) / waterUnitsPerPoint;
+      game.clean = Math.max(cleanFloor, clean - cleanLoss * span) / 100;
       let matured = false;
       game.fish.forEach((fish, i) => {
         fish.hunger = shifted(fish.hunger, 50, span);
@@ -204,21 +330,36 @@ const AquariumEconomy = (() => {
         }
       });
       if (matured) registerExhibits(game);
+      for (const fish of reserveYoung) {
+        fish.growth = shifted(fish.growth, 25, span);
+        if (fish.growth === 100) {
+          fish.adult = true;
+          grown.push(fish.species);
+        }
+      }
+      if (breed) settleBirths(game, tanks, span, born, speciesOrder, forceGlow);
       seconds -= span;
     }
   }
 
+  function polluteWater(game, expiredPellets = 1) {
+    const water = Math.round(game.water * waterUnitsPerPoint);
+    game.water = Math.max(0, water - expiredPellets * 2 * waterUnitsPerPoint) / waterUnitsPerPoint;
+  }
+
   function expireFood(game) {
     const remaining = game.food.filter(food => game.tick - food.born < foodLife);
-    game.water = shifted(game.water, -200, game.food.length - remaining.length);
+    polluteWater(game, game.food.length - remaining.length);
     game.food = remaining;
   }
 
-  function catchUp(game, now) {
+  function catchUp(game, now, options = {}) {
     const elapsed = Math.max(0, now - game.savedAt);
     const steps = Math.min(Math.floor(elapsed * stepsPerSecond / 1000), offlineLimit(game) * stepsPerSecond);
     const end = game.tick + steps;
     const grown = [];
+    const born = [];
+    const settlement = { ...options, born };
     const coins = game.coins;
     while (game.tick < end) {
       const nextExpiry = Math.min(...game.food.map(food => food.born + foodLife));
@@ -227,16 +368,17 @@ const AquariumEconomy = (() => {
       game.tick = next;
       const boundaries = Math.floor(next / stepsPerSecond) - Math.floor(previous / stepsPerSecond);
       const expiresAtBoundary = next === nextExpiry && next % stepsPerSecond === 0;
-      advance(game, boundaries - (expiresAtBoundary ? 1 : 0), grown);
+      advance(game, boundaries - (expiresAtBoundary ? 1 : 0), grown, settlement);
       if (next === nextExpiry) expireFood(game);
-      if (expiresAtBoundary) advance(game, 1, grown);
+      if (expiresAtBoundary) advance(game, 1, grown, settlement);
     }
     game.savedAt = Math.max(now, game.savedAt);
-    return { seconds: Math.floor(steps / stepsPerSecond), coins: game.coins - coins, grown };
+    return { seconds: Math.floor(steps / stepsPerSecond), coins: game.coins - coins, grown, born };
   }
 
-  return { fields, unitsPerCoin, baseRates, capacity, stepsPerSecond, foodLife, schoolSpecies, bottomSpecies,
+  return { fields, breedingFields, breedingSeconds, tankResidents, tankSize, tankPrice, buyTank, unitsPerCoin, baseRates, capacityLevels, initialCapacity, maxCapacity,
+    stepsPerSecond, foodLife, schoolSpecies, bottomSpecies, glowColors,
     rate, goodCare, schooling, matureCounts, requiredSpecies, unlocked, registerExhibits, offlineLimit,
-    investment, invest, moveExhibitFish, salePrice, quoteSale, sellFish, starterPrice, advance, catchUp, migrate };
+    investment, invest, moveExhibitFish, salePrice, quoteSale, sellFish, starterPrice, advance, polluteWater, catchUp, migrate };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AquariumEconomy;

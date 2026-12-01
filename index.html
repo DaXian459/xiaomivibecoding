@@ -7,47 +7,54 @@
   <title>我的鱼缸</title>
   <link rel="stylesheet" href="styles.css">
   <script src="economy.js" defer></script>
+  <script src="tank-motion.js" defer></script>
+  <script src="marine.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="gallery-shell">
+  <div class="gallery-mobile-bar">
+    <button type="button" id="gallery-menu-toggle" class="gallery-menu-button" aria-label="打开导航" aria-haspopup="dialog" aria-controls="gallery-drawer" aria-expanded="false">
+      <span class="gallery-menu-icon" aria-hidden="true"></span>
+    </button>
+    <span id="gallery-mobile-title">观赏鱼缸</span>
+  </div>
+  <dialog id="gallery-drawer" class="gallery-drawer" aria-label="展馆菜单">
+    <button type="button" id="gallery-menu-close" class="gallery-menu-button" aria-label="关闭导航" autofocus>×</button>
+  </dialog>
+  <nav id="gallery-nav" class="gallery-nav" aria-label="展馆导航">
+    <a class="gallery-brand" href="#aquarium"><span class="brand-mark" aria-hidden="true"><span></span></span>我的鱼缸</a>
+    <div class="gallery-links">
+      <a href="#aquarium" aria-current="page"><span aria-hidden="true">≈</span>观赏鱼缸</a>
+      <a href="#marine"><span aria-hidden="true">✧</span>海洋珊瑚缸</a>
+      <a href="#reserve"><span aria-hidden="true">◇</span>候展区</a>
+      <a href="#operations"><span aria-hidden="true">⚙</span>展馆经营</a>
+      <a href="#collection"><span aria-hidden="true">▦</span>育成图鉴</a>
+    </div>
+  </nav>
   <main class="page">
-    <header class="page-header">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><span></span></span>
-        <h1>我的鱼缸</h1>
-      </div>
-      <dl class="tank-stats" aria-label="鱼缸状态">
-        <div class="stat stat-coins">
-          <dt><span class="coin" aria-hidden="true"></span>金币</dt>
-          <dd id="coins">30</dd>
-        </div>
-        <div class="stat stat-income">
-          <dt>每分钟收入</dt><dd id="income-rate">10</dd>
-        </div>
-        <div class="stat stat-water">
-          <dt><span class="water-drop" aria-hidden="true"></span>水质</dt>
-          <dd><span id="water">100</span><small>%</small></dd>
-        </div>
-        <div class="stat stat-clean">
-          <dt><span class="sparkle" aria-hidden="true">✦</span>清洁度</dt>
-          <dd><span id="cleanliness">100</span><small>%</small></dd>
-        </div>
-      </dl>
-    </header>
-
-    <div class="dashboard">
-      <section class="aquarium" aria-label="鱼缸与照料">
-        <div class="tank">
-          <canvas id="tank" width="960" height="600" role="img" aria-label="鱼缸动画，可点击或轻触投喂">
-            浏览器需要支持 Canvas 才能显示鱼缸。
-          </canvas>
-          <span id="school-tag" class="tank-hint school-tag" hidden></span>
-          <span class="tank-hint" aria-hidden="true">点击或轻触鱼缸投喂</span>
-        </div>
-
-        <div class="care panel">
-          <div class="panel-heading"><h2>照料</h2><span id="care-bonus" class="capacity"></span></div>
-          <p id="care-reasons" class="panel-detail"></p>
+    <div class="dashboard" id="aquarium" data-view>
+      <section class="care panel" aria-labelledby="care-title">
+        <div class="panel-heading"><h2 id="care-title">照料</h2><span id="care-bonus" class="capacity"></span></div>
+        <p id="care-reasons" class="panel-detail"></p>
+        <div class="care-tools">
+          <dl class="tank-stats" aria-label="鱼缸状态">
+            <div class="stat stat-coins">
+              <dt><span class="coin" aria-hidden="true"></span>金币</dt>
+              <dd id="coins">30</dd>
+            </div>
+            <div class="stat stat-income">
+              <dt>每分钟收入</dt><dd id="income-rate">10</dd>
+            </div>
+            <div class="stat stat-water">
+              <dt><span class="water-drop" aria-hidden="true"></span>水质</dt>
+              <dd><span id="water">100</span><small>%</small></dd>
+            </div>
+            <div class="stat stat-clean">
+              <dt><span class="sparkle" aria-hidden="true">✦</span>清洁度</dt>
+              <dd><span id="cleanliness">100</span><small>%</small></dd>
+            </div>
+          </dl>
           <div class="care-controls">
             <button type="button" id="feed" aria-describedby="feed-detail">
               <span class="action-icon food-icon" aria-hidden="true"></span>
@@ -62,49 +69,52 @@
               <span class="action-label">清洁<small id="clean-detail">清除污渍</small></span>
             </button>
           </div>
-          <div class="care-footer">
-            <p id="feedback" class="feedback" role="status">展览收入自动入账。</p>
-            <button type="button" id="debug-toggle" class="debug-toggle" aria-controls="debug-panel" aria-expanded="false">调试模式</button>
-          </div>
-          <p id="storage-notice" class="storage-notice" role="status" hidden></p>
-
-          <section id="debug-panel" class="debug-panel" aria-label="调试模式" hidden>
-            <p class="debug-note">调试使用临时进度。随时退出可恢复正常游玩。</p>
-            <dl class="debug-stats">
-              <div><dt>模拟时间</dt><dd id="debug-time"></dd></div>
-              <div><dt>缸内鱼食</dt><dd id="debug-food"></dd></div>
-              <div><dt>成鱼数</dt><dd id="debug-adults"></dd></div>
-            </dl>
-            <div class="debug-actions">
-              <button type="button" id="debug-pause">暂停模拟</button>
-              <button type="button" id="debug-step" disabled>前进 1 秒</button>
-              <label class="debug-speed" for="debug-speed">模拟速度
-                <select id="debug-speed">
-                  <option value="1">1×</option>
-                  <option value="5">5×</option>
-                  <option value="20">20×</option>
-                </select>
-              </label>
-            </div>
-            <div class="debug-actions">
-              <button type="button" id="debug-coins">金币 +100</button>
-              <button type="button" id="debug-growth">让幼鱼接近长成</button>
-              <button type="button" id="debug-dirty">水质、清洁度设为 25%</button>
-            </div>
-          </section>
         </div>
+        <div class="care-footer">
+          <p id="feedback" class="feedback" role="status">展览收入自动入账。</p>
+          <button type="button" id="debug-toggle" class="debug-toggle" aria-controls="debug-panel" aria-expanded="false">调试模式</button>
+        </div>
+        <p id="storage-notice" class="storage-notice" role="status" hidden></p>
+
+        <section id="debug-panel" class="debug-panel" aria-label="调试模式" hidden>
+          <p class="debug-note">调试使用临时进度。随时退出可恢复正常游玩。</p>
+          <dl class="debug-stats">
+            <div><dt>模拟时间</dt><dd id="debug-time"></dd></div>
+            <div><dt>缸内鱼食</dt><dd id="debug-food"></dd></div>
+            <div><dt>成鱼数</dt><dd id="debug-adults"></dd></div>
+          </dl>
+          <div class="debug-actions">
+            <button type="button" id="debug-pause">暂停模拟</button>
+            <button type="button" id="debug-step" disabled>前进 1 秒</button>
+            <label class="debug-speed" for="debug-speed">模拟速度
+              <select id="debug-speed">
+                <option value="1">1×</option>
+                <option value="5">5×</option>
+                <option value="20">20×</option>
+              </select>
+            </label>
+          </div>
+          <div class="debug-actions">
+            <button type="button" id="debug-coins">金币 +100</button>
+            <button type="button" id="debug-growth">让幼鱼接近长成</button>
+            <button type="button" id="debug-dirty">水质、清洁度设为 25%</button>
+            <label class="debug-glow"><input type="checkbox" id="debug-force-glow">新生幼鱼必定发光</label>
+          </div>
+        </section>
+      </section>
+      <section class="aquarium" aria-label="观赏鱼缸">
+        <div class="tank">
+          <canvas id="tank" width="960" height="600" role="img" aria-label="鱼缸动画，移动鼠标可引导附近的鱼，点击或轻触可投喂">
+            浏览器需要支持 Canvas 才能显示鱼缸。
+          </canvas>
+          <span id="school-tag" class="tank-hint school-tag" hidden></span>
+          <span class="tank-hint" aria-hidden="true"><span class="tank-mouse-hint">移动鼠标引导附近的鱼 · </span>点击或轻触鱼缸投喂</span>
+        </div>
+
         <details id="return-report" class="panel return-report" hidden>
           <summary>离开展馆期间</summary>
           <p id="return-results"></p><p id="return-next" class="panel-detail"></p>
         </details>
-        <section class="panel" aria-labelledby="equipment-heading">
-          <div class="panel-heading"><h2 id="equipment-heading">展馆设备</h2><span id="offline-limit" class="capacity"></span></div>
-          <div id="investments" class="investment-list"></div>
-        </section>
-        <section class="panel" aria-labelledby="exhibits-heading">
-          <div class="panel-heading"><h2 id="exhibits-heading">主题展</h2><span id="exhibit-count" class="capacity"></span></div>
-          <div id="theme-list" class="theme-list"></div>
-        </section>
       </section>
 
       <aside class="sidebar" aria-label="鱼群和商店">
@@ -118,35 +128,121 @@
             </button>
           </div>
           <div id="fish-panel" role="tabpanel" aria-labelledby="fish-tab" tabindex="0">
-            <div class="sale-bar">
-              <button type="button" class="buy-button" id="sale-toggle" aria-expanded="false" aria-controls="sale-order">出售鱼群</button>
-              <span id="sale-receipt" class="panel-detail" role="status"></span>
-            </div>
-            <div id="sale-order" hidden>
-              <p class="panel-detail">勾选要出售的鱼。幼鱼按商店半价取整，成鱼按原价出售。</p>
+            <div id="sale-controls">
               <div class="sale-bar">
-                <button type="button" class="buy-button" id="select-display">全选在展鱼</button>
-                <button type="button" class="buy-button" id="sell-selected" aria-describedby="sale-preview" disabled>确认出售</button>
+                <button type="button" class="buy-button" id="sale-toggle" aria-expanded="false" aria-controls="sale-order">出售鱼群</button>
+                <span id="sale-receipt" class="panel-detail" role="status"></span>
               </div>
-              <p id="sale-preview" class="panel-detail" aria-live="polite"></p>
+              <div id="sale-order" hidden>
+                <p class="panel-detail">勾选要出售的鱼。幼鱼按商店半价取整，成鱼按原价出售。</p>
+                <div class="sale-bar">
+                  <button type="button" class="buy-button" id="select-sale-pool">全选在展鱼</button>
+                  <button type="button" class="buy-button" id="sell-selected" aria-describedby="sale-preview" disabled>确认出售</button>
+                </div>
+                <p id="sale-preview" class="panel-detail" aria-live="polite"></p>
+              </div>
             </div>
+            <section class="breeding-panel" aria-label="主缸繁育">
+              <h3>自动繁育</h3>
+              <p class="panel-detail">同缸 2 条同种成鱼每 5 分钟繁育一胎，少于 2 条时进度清零。</p>
+              <ul id="main-breeding" class="breeding-list"></ul>
+            </section>
             <ul id="fish-list" class="fish-list"></ul>
-            <details class="reserve-section"><summary>候展区 <span id="reserve-count">0</span></summary>
-              <p class="panel-detail">候展期间暂停经营和照料，有空位即可调回。</p>
-              <ul id="reserve-list" class="fish-list"></ul>
-            </details>
+
           </div>
           <div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab" hidden>
+            <div class="shop-card">
+              <div><strong>主鱼缸扩容</strong><p id="capacity-upgrade-detail" class="panel-detail"></p></div>
+              <button id="upgrade-capacity" class="buy-button" type="button" aria-describedby="capacity-upgrade-detail"></button>
+            </div>
+            <div class="shop-card"><div><strong>候展小鱼缸</strong><p class="panel-detail">每缸 5 个位置，可转入成鱼并在原缸繁育。</p></div><button id="buy-tank" class="buy-button" type="button"></button></div>
             <ul id="shop-list" class="shop-list" tabindex="0" aria-label="可选鱼种"></ul>
           </div>
         </div>
-        <details class="panel catalog-panel">
-          <summary>育成图鉴 <span id="catalog-count" class="capacity"></span></summary>
-          <ul id="catalog-list" class="catalog-list"></ul>
-        </details>
       </aside>
     </div>
+    <section id="marine" class="dashboard" data-view hidden aria-labelledby="marine-title">
+      <section class="care panel" aria-labelledby="marine-title">
+        <div class="panel-heading"><h2 id="marine-title">海洋珊瑚缸</h2></div>
+        <div class="care-tools">
+          <dl class="tank-stats marine-stats" aria-label="海水缸状态">
+            <div class="stat"><dt>海水鱼</dt><dd id="marine-fish-count"></dd></div>
+            <div class="stat"><dt>鱼种</dt><dd id="marine-species-count"></dd></div>
+            <div class="stat"><dt>缸内鱼食</dt><dd id="marine-food-count"></dd></div>
+          </dl>
+          <div class="care-controls marine-controls">
+            <button type="button" id="marine-feed" aria-describedby="marine-feed-detail">
+              <span class="action-icon food-icon" aria-hidden="true"></span>
+              <span class="action-label">投喂海水鱼<small id="marine-feed-detail">3 粒鱼食</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="care-footer"><p id="marine-feedback" class="feedback" role="status"></p></div>
+      </section>
+      <section class="aquarium" aria-label="海洋珊瑚礁观赏区">
+        <div class="tank marine-tank">
+          <img class="marine-scenery" src="assets/marine/reef-backdrop.svg" alt="" aria-hidden="true">
+          <img class="marine-scenery marine-light" src="assets/marine/reef-light.svg" alt="" aria-hidden="true">
+          <img class="marine-scenery" src="assets/marine/reef-midground.svg" alt="" aria-hidden="true">
+          <img class="marine-seafan" src="assets/marine/sea-fan.svg" alt="" aria-hidden="true">
+          <img class="marine-anemone" src="assets/marine/anemone.svg" alt="" aria-hidden="true">
+          <img class="marine-anemone marine-anemone-right" src="assets/marine/anemone.svg" alt="" aria-hidden="true">
+          <canvas id="marine-canvas" width="960" height="600" role="img" aria-label="海洋珊瑚礁与游动的海水鱼，移动鼠标可引导附近的鱼，点击或轻触可投喂">
+            浏览器需要支持 Canvas 才能显示海洋珊瑚缸。
+          </canvas>
+          <picture class="marine-scenery" aria-hidden="true">
+            <source media="(prefers-reduced-motion: no-preference)" srcset="assets/marine/reef-foreground.svg#flow">
+            <img src="assets/marine/reef-foreground.svg" alt="">
+          </picture>
+          <span class="tank-hint" aria-hidden="true"><span class="tank-mouse-hint">移动鼠标引导附近的鱼 · </span>点击或轻触鱼缸投喂</span>
+        </div>
+      </section>
+      <aside class="sidebar" aria-labelledby="marine-fish-title">
+        <section class="panel">
+          <div class="panel-heading"><h2 id="marine-fish-title">海水鱼群</h2></div>
+          <ul id="marine-list" class="fish-list"></ul>
+        </section>
+      </aside>
+    </section>
+    <div id="operations" class="operations-grid" data-view hidden>
+      <section class="panel" aria-labelledby="equipment-heading">
+        <div class="panel-heading"><h2 id="equipment-heading">展馆设备</h2><span id="offline-limit" class="capacity"></span></div>
+        <div id="investments" class="investment-list"></div>
+      </section>
+      <section class="panel" aria-labelledby="exhibits-heading">
+        <div class="panel-heading"><h2 id="exhibits-heading">主题展</h2><span id="exhibit-count" class="capacity"></span></div>
+        <div id="theme-list" class="theme-list"></div>
+      </section>
+    </div>
+    <section id="reserve" class="panel" data-view hidden aria-labelledby="reserve-title">
+      <h2 id="reserve-title">候展鱼群 · <span id="reserve-count">0</span> 只</h2>
+      <p class="panel-detail">候展小缸内的同种成鱼可以繁育，幼鱼会在原缸长大。调回主缸即可赚取展览收入。</p>
+      <p id="reserve-feedback" class="feedback" role="status"></p>
+      <a id="reserve-shop" href="#aquarium">前往商店</a>
+      <div id="reserve-list"></div>
+    </section>
+    <section id="collection" class="panel catalog-panel" data-view hidden aria-labelledby="catalog-title">
+      <div class="panel-heading"><h2 id="catalog-title">鱼种收藏</h2><span id="catalog-count" class="capacity"></span></div>
+      <ul id="catalog-list" class="catalog-list"></ul>
+    </section>
     <noscript><p class="storage-notice">请启用 JavaScript 以开始游玩。</p></noscript>
   </main>
+  </div>
+  <dialog id="transfer-dialog" aria-labelledby="transfer-title">
+    <form id="transfer-form">
+      <h2 id="transfer-title">选择候展小缸</h2>
+      <label for="transfer-tank">目标鱼缸</label>
+      <select id="transfer-tank" required></select>
+      <div class="sale-bar">
+        <button type="submit" class="buy-button">确认转入</button>
+        <button type="button" class="buy-button" id="transfer-cancel">取消</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="fish-tooltip" class="fish-tooltip" aria-hidden="true" hidden>
+    <strong></strong>
+    <p></p>
+    <p></p>
+  </div>
 </body>
 </html>
