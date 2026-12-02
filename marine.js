@@ -112,6 +112,7 @@ const MarineAquarium = (() => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const pixelsWide = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const pixelsHigh = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      const canvasScale = Math.max(pixelsWide / width, pixelsHigh / height);
       if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
         canvas.width = pixelsWide;
         canvas.height = pixelsHigh;
@@ -130,7 +131,7 @@ const MarineAquarium = (() => {
           center: 29 * Math.sin(time * 1.14 + swimmer.x * 0.051) * facing,
           strength: 0.23 + 0.39 * brightness,
         };
-        drawSwimmingFish(art, swimmer, speciesById.get(swimmer.species), reflection);
+        drawSwimmingFish(art, swimmer, speciesById.get(swimmer.species), reflection, canvasScale, time);
       }
       drawPellets(art, state.food);
       renderControls();

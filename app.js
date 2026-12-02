@@ -547,9 +547,32 @@
   const fishHeadStart = 13;
   const fishBodyEdges = [-32, -23, -14, -5, 4, fishHeadStart];
   let fishTexture = null;
-  let fishReflectionTexture = null;
+  // Local bounds include the longest tail at full flex; both aquariums draw sequentially.
+  const poseBounds = { left: -76, top: -48, width: 120, height: 96 };
+  const poseScales = [1, 1.5, 2, fishTileScale];
+  const adultPoseScales = [...poseScales, 3, 4, fishTileScale * 2];
+  const poseLayers = new Map();
+  function poseLayerFor(pixelScale, highDetail) {
+    const levels = highDetail ? adultPoseScales : poseScales;
+    const scale = levels.find(level => level >= pixelScale) ?? levels[levels.length - 1];
+    if (poseLayers.has(scale)) return poseLayers.get(scale);
+    const art = makeLightingLayer(Math.ceil(poseBounds.width * scale), Math.ceil(poseBounds.height * scale));
+    art.scale(art.canvas.width / poseBounds.width, art.canvas.height / poseBounds.height);
+    art.translate(-poseBounds.left, -poseBounds.top);
+    poseLayers.set(scale, art);
+    return art;
+  }
+  const flankLight = makeLightingLayer(96, 64);
+  const sheen = flankLight.createRadialGradient(48, 32, 0, 48, 32, 32);
+  sheen.addColorStop(0, '#efffe48c');
+  sheen.addColorStop(.42, '#dcf8e25e');
+  sheen.addColorStop(.8, '#ccefe51a');
+  sheen.addColorStop(1, '#ccefe500');
+  flankLight.fillStyle = sheen;
+  flankLight.fillRect(0, 0, 96, 64);
   const maxCachedColorTextures = 56;
   const fishColorTextures = new Map();
+  let cachedTextureUnits = 0;
   const waitingFishIcons = [];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function glowPalette(name, back, flank, fin, light, core) {
@@ -583,12 +606,31 @@
     art.drawImage(fishImage, 0, 0);
     shadeFishAtlas(art);
     fishTexture = layer;
-    fishReflectionTexture = tintSilhouette(layer, '#f0ffda');
     for (const { icon, species, variant, colorVariant } of waitingFishIcons) drawFishIcon(icon, species, variant, colorVariant);
     waitingFishIcons.length = 0;
   }, { once: true });
   fishImage.addEventListener('error', () => { waitingFishIcons.length = 0; }, { once: true });
   fishImage.src = 'fish-sprites.svg';
+
+  let adultAtlasRequested = false;
+  let adultAtlas = null;
+  function requestAdultAtlas() {
+    if (adultAtlasRequested) return;
+    adultAtlasRequested = true;
+    const image = new Image();
+    image.onload = () => {
+      // The SVG view isolates the two columns and six rows for sprites 58–69.
+      const tile = fishTileSize * 2;
+      const art = makeLightingLayer(8 * tile, 6 * tile);
+      art.drawImage(image, 0, 0, art.canvas.width, art.canvas.height);
+      shadeFishAtlas(art, tile);
+      adultAtlas = art.canvas;
+    };
+    image.onerror = () => { adultAtlasFailed = true; };
+    image.src = 'fish-sprites.svg#large-adults';
+  }
+
+  let adultAtlasFailed = false;
 
   // Paint into the opaque atlas layers once so each luminous mark bends with its fin or body strip.
   function addLuminousMarkings(art, palette) {
@@ -626,66 +668,69 @@
     art.restore();
   }
 
-  function fishArtwork(sprite, colorVariant = 0, palette) {
+  function fishArtwork(sprite, colorVariant = 0, palette, highDetail = false) {
     // Each bank holds two species per row, with four independently animated tiles per species.
-    const atlasX = (2 * Math.floor(sprite / 40) + sprite % 2) * 4 * fishTileSize;
-    const atlasY = Math.floor(sprite % 40 / 2) * fishTileSize;
-    if (!colorVariant && !palette) return { texture: fishTexture, x: atlasX, y: atlasY, atlasX, atlasY };
+    const tile = highDetail ? fishTileSize * 2 : fishTileSize;
+    const texture = highDetail ? adultAtlas : fishTexture;
+    const column = highDetail ? sprite % 2 : 2 * Math.floor(sprite / 40) + sprite % 2;
+    const row = highDetail ? Math.floor((sprite - 58) / 2) : Math.floor(sprite % 40 / 2);
+    const atlasX = column * 4 * tile;
+    const atlasY = row * tile;
+    if (!colorVariant && !palette) return { texture, x: atlasX, y: atlasY, tile };
 
-    const key = sprite + '/' + colorVariant + '/' + (palette?.name || '');
+    const key = [sprite, colorVariant, palette?.name || '', tile].join('/');
     let artwork = fishColorTextures.get(key);
     if (artwork) {
       fishColorTextures.delete(key);
     } else {
-      const width = 4 * fishTileSize;
-      const art = makeLightingLayer(width, fishTileSize);
-      art.drawImage(fishTexture, atlasX, atlasY, width, fishTileSize, 0, 0, width, fishTileSize);
+      const width = 4 * tile;
+      const art = makeLightingLayer(width, tile);
+      art.drawImage(texture, atlasX, atlasY, width, tile, 0, 0, width, tile);
       art.globalCompositeOperation = 'source-atop';
       if (colorVariant) {
         art.fillStyle = fishColorTints[colorVariant];
-        art.fillRect(0, 0, width, fishTileSize);
+        art.fillRect(0, 0, width, tile);
       }
       if (palette) {
         // Color blend keeps the original scales, eye and stripe luminance. Restore the atlas alpha afterwards.
-        const pigment = art.createLinearGradient(0, fishTileSize * .36, 0, fishTileSize * .65);
+        const pigment = art.createLinearGradient(0, tile * .36, 0, tile * .65);
         pigment.addColorStop(0, palette.back);
         pigment.addColorStop(.52, palette.flank);
         pigment.addColorStop(1, palette.fin);
         art.globalCompositeOperation = 'color';
         art.fillStyle = pigment;
-        art.fillRect(0, 0, fishTileSize, fishTileSize);
+        art.fillRect(0, 0, tile, tile);
         art.fillStyle = palette.fin;
-        art.fillRect(fishTileSize, 0, width - fishTileSize, fishTileSize);
+        art.fillRect(tile, 0, width - tile, tile);
         art.globalCompositeOperation = 'destination-in';
-        art.drawImage(fishTexture, atlasX, atlasY, width, fishTileSize, 0, 0, width, fishTileSize);
+        art.drawImage(texture, atlasX, atlasY, width, tile, 0, 0, width, tile);
         art.globalCompositeOperation = 'source-atop';
+        art.scale(tile / fishTileSize, tile / fishTileSize);
         addLuminousMarkings(art, palette);
       }
-      artwork = { texture: art.canvas, x: 0, y: 0, atlasX, atlasY };
-      if (fishColorTextures.size === maxCachedColorTextures) {
-        fishColorTextures.delete(fishColorTextures.keys().next().value);
+      artwork = { texture: art.canvas, x: 0, y: 0, tile };
+      // Charge double-resolution variants for their fourfold pixel area.
+      cachedTextureUnits += (tile / fishTileSize) ** 2;
+      while (cachedTextureUnits > maxCachedColorTextures) {
+        const oldest = fishColorTextures.keys().next().value;
+        cachedTextureUnits -= (fishColorTextures.get(oldest).tile / fishTileSize) ** 2;
+        fishColorTextures.delete(oldest);
       }
     }
     fishColorTextures.set(key, artwork);
     return artwork;
   }
 
-  function drawFishTile(context, artwork, layer, reflection = 0, left = -fishTileCenter, top = -fishTileCenter,
+  function drawFishTile(context, artwork, layer, left = -fishTileCenter, top = -fishTileCenter,
     right = fishTileCenter, bottom = fishTileCenter) {
     const width = right - left;
     const height = bottom - top;
-    const sourceX = layer * fishTileSize + (left + fishTileCenter) * fishTileScale;
-    const sourceY = (top + fishTileCenter) * fishTileScale;
-    const sourceWidth = width * fishTileScale;
-    const sourceHeight = height * fishTileScale;
+    const scale = artwork.tile / fishFrameSize;
+    const sourceX = layer * artwork.tile + (left + fishTileCenter) * scale;
+    const sourceY = (top + fishTileCenter) * scale;
+    const sourceWidth = width * scale;
+    const sourceHeight = height * scale;
     context.drawImage(artwork.texture, artwork.x + sourceX, artwork.y + sourceY, sourceWidth, sourceHeight, left, top, width, height);
-    if (reflection > 0.035) {
-      const opacity = context.globalAlpha;
-      context.globalAlpha = opacity * reflection;
-      context.drawImage(fishReflectionTexture, artwork.atlasX + sourceX, artwork.atlasY + sourceY, sourceWidth, sourceHeight,
-        left, top, width, height);
-      context.globalAlpha = opacity;
-    }
   }
 
   function fishSpinePoint(x, { phase, strength, tailRoot }) {
@@ -693,13 +738,6 @@
     const wave = phase - 2.05 * progress;
     const flex = strength * progress ** 1.85;
     return { x: x + 0.24 * flex * Math.cos(wave + 0.42), y: flex * Math.sin(wave) };
-  }
-
-  function fishReflectionAt(pose, x) {
-    if (!pose?.reflection) return 0;
-    const { center, strength } = pose.reflection;
-    const falloff = Math.max(0, 1 - Math.abs(x - center) / 26);
-    return strength * falloff ** 1.42;
   }
 
   function drawFishBody(context, artwork, pose) {
@@ -714,12 +752,12 @@
       const shear = (end.y - start.y) / (right - left);
       context.save();
       context.transform(stretch, shear, 0, 1, start.x - left * stretch, start.y - left * shear);
-      drawFishTile(context, artwork, fishLayers.body, fishReflectionAt(pose, (left + right) / 2), left - overlap, -25, right + overlap, 26);
+      drawFishTile(context, artwork, fishLayers.body, left - overlap, -25, right + overlap, 26);
       context.restore();
       left = right;
       start = end;
     }
-    drawFishTile(context, artwork, fishLayers.body, fishReflectionAt(pose, 21), fishHeadStart - overlap, -25, 34, 26);
+    drawFishTile(context, artwork, fishLayers.body, fishHeadStart - overlap, -25, 34, 26);
   }
 
   function drawBodyFin(context, artwork, pose, dorsal) {
@@ -733,7 +771,7 @@
     context.rotate(Math.sin(pulse - 0.46) * (dorsal ? 0.075 : 0.069));
     context.scale(1 + 0.038 * opening, 1 + 0.14 * opening);
     context.translate(-hingeX, -hingeY);
-    drawFishTile(context, artwork, fishLayers.fins, fishReflectionAt(pose, hingeX - 3) * 0.77, -32,
+    drawFishTile(context, artwork, fishLayers.fins, -32,
       dorsal ? -fishTileCenter : 0, 25, dorsal ? 0 : fishTileCenter);
     context.restore();
   }
@@ -747,11 +785,13 @@
       context.rotate(0.38 * Math.sin(paddle) - 0.08);
       context.scale(0.88 + 0.15 * Math.cos(paddle), 0.8 + 0.23 * Math.cos(paddle - 0.44));
     }
-    drawFishTile(context, artwork, fishLayers.pectoral, fishReflectionAt(pose, -2) * 0.76, -20, -4, 4, 14);
+    drawFishTile(context, artwork, fishLayers.pectoral, -20, -4, 4, 14);
     context.restore();
   }
 
-  function paintFish(context, species, variant, colorVariant, phase = null, effort = 1, reflection = null, palette, emission = .8) {
+  function paintFish(context, species, variant, colorVariant, phase = null, effort = 1, reflection = null, palette, emission = .8, pixelScale = 1, largeAdult = false) {
+    if (largeAdult) requestAdultAtlas();
+    if (!fishTexture || (largeAdult && !adultAtlas && !adultAtlasFailed)) return;
     const beat = phase === null ? 0 : Math.sin(phase - 2.45);
     if (palette) {
       context.save();
@@ -761,21 +801,28 @@
       context.drawImage(palette.bloom, species.tailRoot - 23, -13 + 2 * beat, 34, 26);
       context.restore();
     }
-    if (!fishTexture) {
-      shape(context, palette?.fin || species.color, (p) => {
-        p.moveTo(-10, 0);
-        p.lineTo(-34 + 3 * beat, -10);
-        p.lineTo(-30, 0);
-        p.lineTo(-34 + 3 * beat, 10);
-      });
-      ellipse(context, 0, 0, 19, 8, palette?.flank || species.color);
-      ellipse(context, 12, -2, 2.6, 2.6, '#143240');
+    const sprite = species.id === 'guppy' && variant % 2 === 1 ? 1 : species.sprite;
+    const highDetail = largeAdult && adultAtlas !== null;
+    const artwork = fishArtwork(sprite, colorVariant, palette, highDetail);
+    const pose = phase === null ? null : { phase, strength: species.flex * effort, tailRoot: species.tailRoot };
+    if (pose && reflection) {
+      const { left, top, width, height } = poseBounds;
+      const poseArt = poseLayerFor(highDetail ? Math.max(fishTileScale, pixelScale) : pixelScale, highDetail);
+      poseArt.clearRect(left, top, width, height);
+      drawFishPose(poseArt, artwork, species, pose, beat);
+      // Source-atop preserves the assembled pose's alpha, including translucent fins.
+      poseArt.save();
+      poseArt.globalCompositeOperation = 'source-atop';
+      poseArt.globalAlpha = clamp(reflection.strength, 0, 1);
+      poseArt.drawImage(flankLight.canvas, reflection.center - 48, -21, 96, 32);
+      poseArt.restore();
+      context.drawImage(poseArt.canvas, left, top, width, height);
       return;
     }
+    drawFishPose(context, artwork, species, pose, beat);
+  }
 
-    const sprite = species.id === 'guppy' && variant % 2 === 1 ? 1 : species.sprite;
-    const artwork = fishArtwork(sprite, colorVariant, palette);
-    const pose = phase === null ? null : { phase, strength: species.flex * effort, tailRoot: species.tailRoot, reflection };
+  function drawFishPose(context, artwork, species, pose, beat) {
     context.save();
     if (pose) {
       const hinge = fishSpinePoint(species.tailRoot, pose);
@@ -786,7 +833,7 @@
       context.translate(species.tailRoot, 0);
     }
     context.scale(1 - beat ** 2 * 0.16, 1 + beat ** 2 * 0.055);
-    drawFishTile(context, artwork, fishLayers.tail, fishReflectionAt(pose, species.tailRoot - 14) * 0.76);
+    drawFishTile(context, artwork, fishLayers.tail);
     context.restore();
     if (pose) {
       drawBodyFin(context, artwork, pose, true);
@@ -1242,9 +1289,9 @@
     autoNursery.checked = game.autoNursery === true;
     nurseryGlowOnly.checked = game.nurseryGlowOnly === true;
     nurseryGlowOnly.disabled = !autoNursery.checked;
-    setText(stats.coins, game.coins);
-    setText(stats.water, formatStat(game.water));
-    setText(stats.clean, formatStat(game.clean));
+    setText(stats.coins, game.coins.toFixed(1));
+    setText(stats.water, game.water.toFixed(1));
+    setText(stats.clean, game.clean.toFixed(1));
     setText(stats.capacity, `${game.fish.length} / ${game.capacity}`);
     const { price, blocked, nextCapacity } = economy.investment(game, 'capacity');
     upgradeCapacity.disabled = Boolean(blocked) || game.coins < price;
@@ -1262,9 +1309,9 @@
     }
     const counts = economy.matureCounts(game.fish);
     const currentRate = economy.rate(game, game.fish, counts);
-    setText(ui['income-rate'], formatStat(currentRate));
-    setText(ui['operations-rate'], formatStat(currentRate));
-    setText(ui['operations-coins'], game.coins);
+    setText(ui['income-rate'], currentRate.toFixed(1));
+    setText(ui['operations-rate'], currentRate.toFixed(1));
+    setText(ui['operations-coins'], game.coins.toFixed(1));
     setText(ui['reserve-count'], game.reserve.length);
     buyTank.disabled = game.coins < economy.tankPrice + (!game.fish.length && !game.reserve.length ? economy.starterPrice : 0);
     setText(buyTank, `购买 · ${economy.tankPrice} 金币`);
@@ -1642,6 +1689,7 @@
       setText(feedback, notices.join(''));
       setText(reserveFeedback, notices.join(''));
     }
+    if (bornOnline.length) AquariumSound.effect(bornOnline.some(({ fish }) => fish.glow) ? 'glow' : 'birth');
     bornOnline.length = 0;
     if (saveDue) saveGame();
     panelDirty = false;
@@ -2287,9 +2335,9 @@
   fishShadow.fillStyle = shadowFalloff;
   fishShadow.fillRect(0, 0, 64, 64);
 
-  function shadeFishAtlas(art) {
-    const strip = makeLightingLayer(1, fishTileSize);
-    const gradient = strip.createLinearGradient(0, 0, 0, fishTileSize);
+  function shadeFishAtlas(art, tile = fishTileSize) {
+    const strip = makeLightingLayer(1, tile);
+    const gradient = strip.createLinearGradient(0, 0, 0, tile);
     gradient.addColorStop(0, '#e2ffc34b');
     gradient.addColorStop(0.4, '#e7ffd737');
     gradient.addColorStop(0.49, '#e6ffe208');
@@ -2297,11 +2345,11 @@
     gradient.addColorStop(0.76, '#153b695f');
     gradient.addColorStop(1, '#263d6974');
     strip.fillStyle = gradient;
-    strip.fillRect(0, 0, 1, fishTileSize);
+    strip.fillRect(0, 0, 1, tile);
     art.save();
     art.globalCompositeOperation = 'source-atop';
-    for (let row = 0; row < art.canvas.height; row += fishTileSize) {
-      art.drawImage(strip.canvas, 0, row, art.canvas.width, fishTileSize);
+    for (let row = 0; row < art.canvas.height; row += tile) {
+      art.drawImage(strip.canvas, 0, row, art.canvas.width, tile);
     }
     art.restore();
   }
@@ -2556,7 +2604,7 @@
     context.restore();
   }
 
-  function drawSwimmingFish(context, fish, species, reflection, time = 0) {
+  function drawSwimmingFish(context, fish, species, reflection, canvasScale, time = 0) {
     const facing = fish.facing < 0 ? -1 : 1;
     const size = fishScale(fish) * species.size;
     const palette = glowPalettes[fish.glowColor];
@@ -2569,7 +2617,7 @@
     context.translate(fish.x, fish.y);
     context.rotate(fish.pitch * facing);
     context.scale(Math.max(0.13, Math.abs(fish.facing)) * size * facing, size);
-    paintFish(context, species, fish.id, fish.colorVariant, fish.tail, fish.swimEffort, reflection, palette, emission);
+    paintFish(context, species, fish.id, fish.colorVariant, fish.tail, fish.swimEffort, reflection, palette, emission, canvasScale * size, species.large && fish.adult);
     context.restore();
   }
 
@@ -2580,7 +2628,7 @@
     }
   }
 
-  function drawLitFish(time, transmission, rays) {
+  function drawLitFish(time, transmission, rays, canvasScale) {
     for (const fish of game.fish) {
       const species = speciesById.get(fish.species);
       const facing = fish.facing < 0 ? -1 : 1;
@@ -2610,7 +2658,7 @@
         }
       }
       ctx.globalAlpha = 1;
-      drawSwimmingFish(ctx, fish, species, reflection, time);
+      drawSwimmingFish(ctx, fish, species, reflection, canvasScale, time);
       ctx.restore();
     }
   }
@@ -2671,7 +2719,7 @@
     drawGroundShadows(transmission, rays);
     drawWaterParticles(time, transmission);
     drawBubbles(time, transmission, rays, false);
-    drawLitFish(time, transmission, rays);
+    drawLitFish(time, transmission, rays, Math.max(pixelWidth / WIDTH, pixelHeight / HEIGHT));
     drawBubbles(time, transmission, rays, true);
     drawPellets(ctx, game.food);
 
@@ -2924,6 +2972,7 @@
     cancelTap();
     marine.pause();
     const selected = galleryLinks.find(link => link.hash === location.hash) || galleryLinks[0];
+    AquariumSound.visit(selected.hash);
     for (const link of galleryLinks) {
       const active = link === selected;
       document.getElementById(link.hash.slice(1)).hidden = !active;

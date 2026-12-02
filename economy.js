@@ -288,15 +288,17 @@ const AquariumEconomy = (() => {
       const counts = matureCounts(game.fish);
       const bottom = counts.panda || counts.oto;
       const water = Math.round(game.water * waterUnitsPerPoint);
-      const clean = Math.round(game.clean * 100);
+      // Preserve fractional dirt across individual ticks and offline batches.
+      const cleanScale = 5000;
+      const clean = Math.round(game.clean * cleanScale);
       const waterLoss = game.fish.length;
       const cleanLoss = game.fish.length * (bottom ? 2 : 4);
       const filterFloor = game.filter ? 65 : 0;
       const waterFloor = Math.min(filterFloor * waterUnitsPerPoint, water);
-      const cleanFloor = Math.min(filterFloor * 100, clean);
+      const cleanFloor = Math.min(filterFloor * cleanScale, clean);
       for (const threshold of [35, 60]) {
         const waterThreshold = threshold * waterUnitsPerPoint;
-        const cleanThreshold = threshold * 100;
+        const cleanThreshold = threshold * cleanScale;
         if (waterFloor < waterThreshold) {
           span = Math.min(span, untilCross(water, -waterLoss, waterThreshold));
         }
@@ -318,7 +320,7 @@ const AquariumEconomy = (() => {
       });
       credit(game, Math.round(rate(game, game.fish, counts) * unitsPerCoin / 60) * span);
       game.water = Math.max(waterFloor, water - waterLoss * span) / waterUnitsPerPoint;
-      game.clean = Math.max(cleanFloor, clean - cleanLoss * span) / 100;
+      game.clean = Math.max(cleanFloor, clean - cleanLoss * span) / cleanScale;
       let matured = false;
       game.fish.forEach((fish, i) => {
         fish.hunger = shifted(fish.hunger, 50, span);

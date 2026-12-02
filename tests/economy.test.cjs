@@ -155,7 +155,7 @@ test('water loses one thousandth per fish per second online and offline', () => 
   assert.equal(online.water, 97.988);
   E.catchUp(away, 12000);
   assert.equal(away.water, online.water);
-  assert.equal(away.clean, 99.52);
+  assert.equal(away.clean, 99.9904);
 
   const full = tank(Array(50).fill('guppy'));
   full.filter = true;
@@ -171,7 +171,7 @@ test('bottom trait does not stack, automation preserves care and residual food p
   g.fish.forEach(item => Object.assign(item, { growth: 100, adult: true, hunger: 54.5 }));
   g.feeder = true;
   E.advance(g, 1);
-  assert.equal(g.clean, 99.96);
+  assert.equal(g.clean, 99.9992);
   assert.equal(g.fish[0].hunger, 35);
   g.filter = true;
   g.water = g.clean = 65;

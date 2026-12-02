@@ -157,7 +157,7 @@ async function run(browser) {
     await touchAt({ x: 380, y: 120 });
     await expectDrawer(false);
     await visitView('aquarium');
-    assert.equal(await text('#income-rate'), '10');
+    assert.equal(await text('#income-rate'), '10.0');
     assert.equal(await evaluate("document.querySelectorAll('#shop-list button').length"), 66);
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
     await expectTab('fish');
@@ -177,7 +177,7 @@ async function run(browser) {
     await evaluate(node('[aria-label^="购买霓虹灯鱼"]') + '.focus()');
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent',
       { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : '' });
-    assert.equal(await text('#income-rate'), '16.25', JSON.stringify(await evaluate(
+    assert.equal(await text('#income-rate'), '16.3', JSON.stringify(await evaluate(
       "({ hidden: document.hidden, focus: document.activeElement.outerHTML.slice(0,180), msg: document.querySelector('#feedback').textContent, errors: document.querySelector('#storage-notice').textContent })")));
     await click('#fish-tab');
     await expectTab('fish');
@@ -211,7 +211,7 @@ async function run(browser) {
     await click('#debug-toggle');
     assert.equal((await save()).feeder, false);
     assert.equal(await text('#reserve-count'), '0');
-    assert.equal(await text('#income-rate'), '16.25');
+    assert.equal(await text('#income-rate'), '16.3');
 
     const live = await save();
     const ids = ['neon', 'neon', 'neon', 'panda', 'oto', 'guppy', 'zebra', ...Array(5).fill('guppy')];
@@ -439,57 +439,7 @@ async function run(browser) {
       assert.match(references[0], /^\/wiki\/Category:[^/]+$/);
     }
 
-    await visitView('marine');
-    assert.equal(await text('#marine-fish-count'), '6');
-    assert.equal(await text('#marine-species-count'), '3');
-    assert.equal(await text('#marine-food-count'), '0 / 15');
-    assert.match(await text('#marine-list'), /小丑鱼.*蓝倒吊.*黄金吊/);
-    await expectFishHover('#marine-list .fish-card-header', '小丑鱼', /习性.*海葵[\s\S]*特点.*白横带/);
-    await click('#marine-list .fish-traits summary');
-    assert.ok(await evaluate(node('#marine-list .fish-traits') + '.open'));
-    await click('#marine-list .fish-traits summary');
-    assert.ok(await evaluate(`(() => {
-      const tank = document.querySelector('#marine .tank').getBoundingClientRect();
-      const care = document.querySelector('#marine .care').getBoundingClientRect();
-      const sidebar = document.querySelector('#marine .sidebar').getBoundingClientRect();
-      return care.bottom < tank.top && tank.right < sidebar.left;
-    })()`));
-    const reefLayers = await evaluate(`Array.from(document.querySelectorAll('#marine .tank img'), image => ({
-      file: image.src.split('/').at(-1),
-      loaded: image.complete && image.naturalWidth > 0,
-      passThrough: getComputedStyle(image).pointerEvents === 'none',
-    }))`);
-    assert.deepEqual(reefLayers.map(layer => layer.file), [
-      'reef-backdrop.svg', 'reef-light.svg', 'reef-midground.svg', 'sea-fan.svg',
-      'anemone.svg', 'anemone.svg', 'reef-foreground.svg',
-    ]);
-    assert.ok(reefLayers.every(layer => layer.loaded && layer.passThrough));
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    assert.ok(await evaluate(`Array.from(document.querySelectorAll('#marine .marine-light, #marine .marine-seafan'),
-      layer => getComputedStyle(layer).animationName).every(name => name === 'none')`));
-    await send('Emulation.setEmulatedMedia', { features: [] });
-    await click('#marine-feed');
-    assert.match(await text('#marine-feedback'), /已投下 3 粒鱼食/);
-    assert.equal(await text('#marine-food-count'), '3 / 15');
-    assert.ok(await evaluate(node('#marine-feed') + '.disabled'));
-    await layout(390, true);
-    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
-    const marinePoint = await evaluate(`(() => {
-      const rect = document.getElementById('marine-canvas').getBoundingClientRect();
-      return { x: rect.left + rect.width * 0.6, y: rect.top + rect.height * 0.4 };
-    })()`);
-    assert.ok(await evaluate(`(() => {
-      const tank = document.querySelector('#marine .tank').getBoundingClientRect();
-      const sidebar = document.querySelector('#marine .sidebar').getBoundingClientRect();
-      return tank.bottom < sidebar.top &&
-        document.elementFromPoint(${marinePoint.x}, ${marinePoint.y}).id === 'marine-canvas';
-    })()`));
-    for (let i = 0; i < 50 && await evaluate(node('#marine-feed') + '.disabled'); i++) await delay(40);
-    assert.equal(await evaluate(node('#marine-feed') + '.disabled'), false);
-    await touchAt(marinePoint);
-    assert.ok(await evaluate(node('#marine-feed') + '.disabled'));
-    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
-    assert.deepEqual((await save()).food, []);
+    assert.equal(await evaluate('document.querySelector("#marine").hidden'), true);
     await visitView('aquarium');
     // Restore two pairs one second before birth, using the real startup/catch-up path.
     const breedingSeed = await send('Page.addScriptToEvaluateOnNewDocument', {
@@ -623,6 +573,18 @@ async function run(browser) {
     await click('#debug-growth');
     await click('#debug-step');
     assert.match(await text('#school-tag'), /银鲨/);
+    // Once the adult school is visible, verify it actually draws from the high-resolution bank.
+    await evaluate(`window.adultTileDrawn = false;
+      window.savedDrawImage = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+        if (image.width === 3072 && image.height === 2304 && args.length === 8) window.adultTileDrawn = true;
+        return window.savedDrawImage.call(this, image, ...args);
+      };`);
+    await click('#debug-step');
+    for (let i = 0; i < 50 && !await evaluate('window.adultTileDrawn'); i++) await delay(40);
+    await evaluate('CanvasRenderingContext2D.prototype.drawImage = window.savedDrawImage');
+    assert.ok(await evaluate('window.adultTileDrawn'), 'Large adult school should use the detailed atlas');
+
     await click('#sale-toggle');
     await click('#select-sale-pool');
     assert.match(await text('#sale-preview'), /已选 3 条/);
@@ -633,9 +595,9 @@ async function run(browser) {
     assert.deepEqual(errors, []);
     for (const width of [1440, 1024, 390]) {
       await layout(width, width === 390);
-      for (const view of ['aquarium', 'marine', 'reserve', 'operations', 'collection']) {
+      for (const view of ['aquarium', 'reserve', 'operations', 'collection']) {
         await visitView(view);
-        if (view === 'aquarium' || view === 'marine') {
+        if (view === 'aquarium') {
           const bounds = await evaluate(`(() => {
             const page = document.getElementById('${view}');
             const tank = page.querySelector('.tank').getBoundingClientRect();
@@ -653,7 +615,48 @@ async function run(browser) {
       })()`, awaitPromise: true, returnByValue: true });
       assert.equal(result.result.value, true);
     }
-    console.log(browser + ' passed aquarium smoke tests, five responsive views and offline icons.');
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.audioPlayers = [];
+      const NativeAudio = window.Audio;
+      window.Audio = function(...args) {
+        const player = new NativeAudio(...args);
+        window.audioPlayers.push(player);
+        return player;
+      };` });
+    await layout(1440, false);
+    await navigate();
+    await visitView('aquarium');
+    assert.equal(await evaluate('audioPlayers.length'), 0);
+    async function activate(selector) {
+      await evaluate(node(selector) + '.focus()');
+      for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',
+        { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+    }
+    async function expectSound(condition) {
+      for (let i = 0; i < 80; i++) {
+        if (await evaluate(condition)) return;
+        await delay(40);
+      }
+      assert.fail(condition);
+    }
+    const playingThemes = "audioPlayers.filter(a => a.loop && !a.paused)";
+    await activate('#sound-toggle');
+    await expectSound(playingThemes + ".some(a => a.src.endsWith('freshwater.ogg') && a.currentTime > 0)");
+    await evaluate("dispatchEvent(new Event('pagehide'))");
+    assert.equal(await evaluate(playingThemes + '.length'), 0);
+    await evaluate("dispatchEvent(new Event('pageshow'))");
+    await expectSound(playingThemes + '.length === 1');
+    await activate('#sound-toggle');
+    assert.equal(await evaluate(playingThemes + '.length'), 0);
+    await navigate();
+    assert.equal(await evaluate(node('#sound-toggle') + ".getAttribute('aria-pressed')"), 'false');
+    for (const width of [320, 390]) {
+      await layout(width, true);
+      await visitView('aquarium');
+      assert.ok(await evaluate("getComputedStyle(document.querySelector('#aquarium .tank-stats')).gridTemplateColumns.split(' ').length === 4"));
+    }
+    assert.deepEqual(errors, []);
+    console.log(browser + ' passed aquarium smoke tests, responsive views, offline icons and audio.');
     await send('Browser.close');
   } finally {
     clearTimeout(watchdog);

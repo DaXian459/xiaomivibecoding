@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="economy.js" defer></script>
   <script src="tank-motion.js" defer></script>
+  <script src="sound.js" defer></script>
   <script src="marine.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -22,6 +23,13 @@
       <span class="gallery-menu-icon" aria-hidden="true"></span>
     </button>
   </div>
+  <button type="button" id="sound-toggle" aria-label="声音" aria-pressed="false" title="开启声音">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/>
+      <path class="volume-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/>
+      <path class="volume-off" d="m16 9 6 6m0-6-6 6"/>
+    </svg>
+  </button>
   <dialog id="gallery-drawer" class="gallery-drawer" aria-label="展馆菜单">
     <button type="button" id="gallery-menu-close" class="gallery-menu-button" aria-label="关闭导航" autofocus>×</button>
   </dialog>
@@ -29,7 +37,6 @@
     <a class="gallery-brand" href="#aquarium"><img class="brand-mark" src="assets/pixel-fish.svg" width="40" height="40" alt="">我的鱼缸</a>
     <div class="gallery-links">
       <a href="#aquarium" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20M4 5v13l2 2h12l2-2V5M5 10q3-2 7 0t7 0"/></svg>观赏鱼缸</a>
-      <a href="#marine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21h11M12 21V4m0 9-5-3V6m5 10 6-4V7M7 12l-4-2V8m15 2 3-2V5"/></svg>海洋珊瑚缸</a>
       <a href="#reserve"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM3 10h18M12 4v13M6 20h12"/></svg>候展区</a>
       <a href="#operations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16v-4h3v4m3 0V8h3v8m3 0V4h3v12"/></svg>展馆经营</a>
       <a href="#collection"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v13"/></svg>育成图鉴</a>
@@ -47,18 +54,18 @@
           <dl class="tank-stats" aria-label="鱼缸状态">
             <div class="stat stat-coins">
               <dt><span class="coin" aria-hidden="true"></span>金币</dt>
-              <dd id="coins">30</dd>
+              <dd id="coins">30.0</dd>
             </div>
             <div class="stat stat-income">
-              <dt>每分钟收入</dt><dd id="income-rate">10</dd>
+              <dt>每分钟收入</dt><dd id="income-rate">10.0</dd>
             </div>
             <div class="stat stat-water">
               <dt><span class="water-drop" aria-hidden="true"></span>水质</dt>
-              <dd><span id="water">100</span><small>%</small></dd>
+              <dd><span id="water">100.0</span><small>%</small></dd>
             </div>
             <div class="stat stat-clean">
               <dt><span class="sparkle" aria-hidden="true">✦</span>清洁度</dt>
-              <dd><span id="cleanliness">100</span><small>%</small></dd>
+              <dd><span id="cleanliness">100.0</span><small>%</small></dd>
             </div>
           </dl>
           <div class="care-controls">
