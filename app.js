@@ -16,154 +16,285 @@
   const COOLDOWN = { feed: STEPS_PER_SECOND, water: 5 * STEPS_PER_SECOND, clean: 5 * STEPS_PER_SECOND };
   const fishColorTints = [null, '#ffbf805e', '#80ddf65c', '#80599758'];
   const SPECIES = [
-    { id: 'guppy', name: '孔雀鱼', price: economy.starterPrice, unlockAt: 0, speed: 78, sprite: 0,
+    { id: 'guppy', name: '孔雀鱼', group: 'surface', price: economy.starterPrice, speed: 78, sprite: 0,
       habits: '多在上层水域活动，会松散结伴游动。', traits: '扇形尾鳍宽大，缸内可见不同配色。',
       swim: { depth: 153, spread: 68, attraction: 0.37, alignment: 0.22, burst: 0.26 },
       tailRoot: -16, tailSwing: 0.26, flex: 4.6, size: 0.99, color: '#74c9b3' },
-    { id: 'neon', name: '霓虹灯鱼', price: 25, unlockAt: 0, speed: 100, sprite: 4,
+    { id: 'neon', name: '霓虹灯鱼', group: 'school', price: 25, speed: 100, sprite: 4,
       habits: '偏好中层水域，常随同类一起转向。', traits: '身体有醒目的蓝色亮带和红色尾段。',
       swim: { depth: 286, spread: 51, attraction: 0.96, alignment: 0.98, burst: 0.32 },
       tailRoot: -17, tailSwing: 0.22, flex: 4.35, size: 0.84, color: '#61d5f3' },
-    { id: 'zebra', name: '斑马鱼', price: 30, unlockAt: 0, speed: 119, sprite: 2,
+    { id: 'zebra', name: '斑马鱼', group: 'school', price: 30, speed: 119, sprite: 2,
       habits: '常在中上层快速穿梭，喜欢随同类游动。', traits: '细长的鱼身上有多道纵向条纹。',
       swim: { depth: 187, spread: 70, attraction: 0.83, alignment: 1.12, burst: 0.46 },
       tailRoot: -20, tailSwing: 0.24, flex: 5.1, size: 0.97, color: '#98c5da' },
-    { id: 'rasbora', name: '三角灯鱼', price: 35, unlockAt: 0, speed: 88, sprite: 6,
+    { id: 'rasbora', name: '三角灯鱼', group: 'school', price: 35, speed: 88, sprite: 6,
       habits: '常在中上层结队巡游，转向较平缓。', traits: '橙铜色鱼身后半部有深色三角斑。',
       swim: { depth: 234, spread: 57, attraction: 0.94, alignment: 0.93, burst: 0.27 },
       tailRoot: -18, tailSwing: 0.24, flex: 3.8, size: 0.93, color: '#e5a277' },
-    { id: 'cherry', name: '樱桃鲃', price: 40, unlockAt: 0, speed: 92, sprite: 7,
+    { id: 'cherry', name: '樱桃鲃', group: 'cover', price: 40, speed: 92, sprite: 7,
       habits: '多在中下层游动，会在水草附近停留。', traits: '鱼身呈樱桃红色，体侧有较深的细带。',
       swim: { depth: 370, spread: 61, attraction: 0.5, alignment: 0.35, burst: 0.29, habitat: 'cover' },
       tailRoot: -18, tailSwing: 0.24, flex: 4.3, size: 0.94, color: '#e67b70' },
-    { id: 'rummy', name: '红鼻剪刀鱼', price: 45, unlockAt: 1, speed: 109, sprite: 5,
+    { id: 'rummy', name: '红鼻剪刀鱼', group: 'school', price: 45, speed: 109, sprite: 5,
       habits: '多在中层紧密结队，常同步加速和转向。', traits: '红色头部与黑白相间的尾鳍很醒目。',
       swim: { depth: 319, spread: 44, attraction: 1.13, alignment: 1.35, burst: 0.53 },
       tailRoot: -19, tailSwing: 0.23, flex: 5, size: 0.91, color: '#d9d8be' },
-    { id: 'skirt', name: '黑裙灯鱼', price: 50, unlockAt: 1, speed: 84, sprite: 8,
+    { id: 'skirt', name: '黑裙灯鱼', group: 'school', price: 50, speed: 84, sprite: 8,
       habits: '常在中层活动，会与同类保持松散队形。', traits: '深色臀鳍向下展开，形似裙摆。',
       swim: { depth: 267, spread: 82, attraction: 0.71, alignment: 0.57, burst: 0.29 },
       tailRoot: -18, tailSwing: 0.23, flex: 3, size: 1.02, color: '#98aebc' },
-    { id: 'panda', name: '熊猫鼠鱼', price: 55, unlockAt: 1, speed: 68, sprite: 9,
+    { id: 'panda', name: '熊猫鼠鱼', group: 'bottom', price: 55, speed: 68, sprite: 9,
       habits: '喜欢贴底活动，在沙面附近走走停停。', traits: '浅色鱼身配有黑色眼斑和尾斑。',
       swim: { depth: 520, spread: 15, attraction: 0.53, alignment: 0.25, burst: 0.37, habitat: 'bottom' },
       tailRoot: -20, tailSwing: 0.29, flex: 3.7, size: 1, color: '#ddd5b8' },
-    { id: 'angel', name: '神仙鱼', price: 60, unlockAt: 2, speed: 55, sprite: 3,
+    { id: 'angel', name: '神仙鱼', group: 'cover', price: 60, speed: 55, sprite: 3,
       habits: '在中层缓慢巡游，常在水草附近停留。', traits: '身体侧扁，背鳍与臀鳍高而长。',
       swim: { depth: 296, spread: 75, attraction: 0.53, alignment: 0.29, burst: 0.15, habitat: 'cover' },
       tailRoot: -15, tailSwing: 0.22, flex: 1.9, size: 1.09, color: '#e8c486' },
-    { id: 'oto', name: '小精灵鱼', price: 65, unlockAt: 2, speed: 59, sprite: 10,
+    { id: 'oto', name: '小精灵鱼', group: 'graze', price: 65, speed: 59, sprite: 10,
       habits: '常在中下层巡游，会停下来啃食表面。', traits: '身形细小，体侧有深色长带。',
       swim: { depth: 461, spread: 56, attraction: 0.3, alignment: 0.18, burst: 0.29, habitat: 'graze' },
       tailRoot: -22, tailSwing: 0.29, flex: 4.6, size: 0.9, color: '#a6aa79' },
-    { id: 'gourami', name: '丽丽鱼', price: 75, unlockAt: 3, speed: 62, sprite: 11,
+    { id: 'gourami', name: '丽丽鱼', group: 'surface', price: 75, speed: 62, sprite: 11,
       habits: '多在上层缓游，偶尔浮到水面换气。', traits: '侧扁的鱼身带有彩色条纹。',
       swim: { depth: 137, spread: 48, attraction: 0.21, alignment: 0.15, burst: 0.14, air: true },
       tailRoot: -19, tailSwing: 0.22, flex: 2.75, size: 1.13, color: '#7ab9d9' },
-    { id: 'betta', name: '暹罗斗鱼', price: 85, unlockAt: 3, speed: 49, sprite: 12,
+    { id: 'betta', name: '暹罗斗鱼', group: 'territory', price: 85, speed: 49, sprite: 12,
       habits: '偏好上层，通常单独活动，会与同类保持距离，也会上浮换气。', traits: '尾鳍宽大，游动时像扇面一样展开。',
       swim: { depth: 126, spread: 55, attraction: 0, alignment: 0, burst: 0.18, habitat: 'territory', air: true },
       tailRoot: -17, tailSwing: 0.28, flex: 4.2, size: 1.05, color: '#7f9beb' },
-    { id: 'discus', name: '七彩神仙鱼', price: 120, unlockAt: 4, speed: 50, sprite: 13,
+    { id: 'discus', name: '七彩神仙鱼', group: 'cover', price: 120, speed: 50, sprite: 13,
       habits: '多在中下层缓游，常在水草附近停留或靠近同类。', traits: '鱼身圆而扁，体侧有彩色纹路。',
       swim: { depth: 351, spread: 63, attraction: 0.89, alignment: 0.35, burst: 0.13, habitat: 'cover' },
       tailRoot: -21, tailSwing: 0.19, flex: 2.1, size: 1.17, color: '#e8a77c' },
-    { id: 'cardinal', name: '宝莲灯鱼', price: 78, unlockAt: 6, speed: 103, sprite: 14,
+    { id: 'cardinal', name: '宝莲灯鱼', group: 'school', price: 78, speed: 103, sprite: 14,
       habits: '喜欢在中层成群巡游，遇到转向时常迅速跟上同伴。', traits: '下半身从头后到尾柄都有红带，上方有明亮的蓝色横纹。',
       swim: { depth: 294, spread: 47, attraction: 1.05, alignment: 1.13, burst: 0.39 },
       tailRoot: -18, tailSwing: 0.22, flex: 4.1, size: 0.90, color: '#44c8ef' },
-    { id: 'glowlight', name: '红线灯鱼', price: 36, unlockAt: 1, speed: 81, sprite: 15,
+    { id: 'glowlight', name: '红线灯鱼', group: 'school', price: 36, speed: 81, sprite: 15,
       habits: '在中层结成小群，常沿水草边缘平缓巡游。', traits: '半透明的银褐色身体上有一条橙红色亮线。',
       swim: { depth: 318, spread: 50, attraction: 0.84, alignment: 0.72, burst: 0.23 },
       tailRoot: -18, tailSwing: 0.21, flex: 3.6, size: 0.82, color: '#ed9660' },
-    { id: 'ember', name: '火焰灯鱼', price: 28, unlockAt: 0, speed: 72, sprite: 16,
+    { id: 'ember', name: '火焰灯鱼', group: 'cover', price: 28, speed: 72, sprite: 16,
       habits: '常在中层水草间结伴活动，游一小段就放慢速度。', traits: '体形小巧，呈半透明的琥珀橙色。',
       swim: { depth: 264, spread: 48, attraction: 0.89, alignment: 0.63, burst: 0.26, habitat: 'cover' },
       tailRoot: -17, tailSwing: 0.24, flex: 3.1, size: 0.67, color: '#f58f48' },
-    { id: 'lemon', name: '柠檬灯鱼', price: 56, unlockAt: 2, speed: 83, sprite: 17,
+    { id: 'lemon', name: '柠檬灯鱼', group: 'school', price: 56, speed: 83, sprite: 17,
       habits: '常在中层成群巡游，也会转向附近的植被。', traits: '浅柠檬色体侧配有红色眼上缘和深边黄鳍。',
       swim: { depth: 281, spread: 56, attraction: 0.85, alignment: 0.70, burst: 0.29 },
       tailRoot: -18, tailSwing: 0.22, flex: 3.3, size: 0.93, color: '#e8d777' },
-    { id: 'blackneon', name: '黑霓虹灯鱼', price: 52, unlockAt: 2, speed: 90, sprite: 18,
+    { id: 'blackneon', name: '黑霓虹灯鱼', group: 'school', price: 52, speed: 90, sprite: 18,
       habits: '多在中上层和同伴并行，队形较松散。', traits: '体侧的银白亮线下方有一条宽黑色横带。',
       swim: { depth: 224, spread: 54, attraction: 0.80, alignment: 0.91, burst: 0.31 },
       tailRoot: -18, tailSwing: 0.23, flex: 4, size: 0.86, color: '#a5c9bb' },
-    { id: 'serpae', name: '小红莓灯鱼', price: 65, unlockAt: 4, speed: 91, sprite: 19,
+    { id: 'serpae', name: '小红莓灯鱼', group: 'school', price: 65, speed: 91, sprite: 19,
       habits: '常成小群在中下层活动，转向比多数灯鱼急促。', traits: '红橙色体侧有黑色肩斑，背鳍颜色较深。',
       swim: { depth: 345, spread: 61, attraction: 0.68, alignment: 0.58, burst: 0.44 },
       tailRoot: -18, tailSwing: 0.24, flex: 3.4, size: 0.98, color: '#da6950' },
-    { id: 'bleedingheart', name: '红心灯鱼', price: 105, unlockAt: 9, speed: 76, sprite: 20,
+    { id: 'bleedingheart', name: '红心灯鱼', group: 'cover', price: 105, speed: 76, sprite: 20,
       habits: '多在中下层结伴缓游，喜欢在遮蔽处附近停留。', traits: '银粉色身体的鳃盖后方有明显红斑。',
       swim: { depth: 346, spread: 58, attraction: 0.79, alignment: 0.61, burst: 0.22, habitat: 'cover' },
       tailRoot: -19, tailSwing: 0.22, flex: 2.9, size: 1.12, color: '#df9397' },
-    { id: 'congo', name: '刚果灯鱼', price: 230, unlockAt: 18, speed: 106, sprite: 21,
+    { id: 'congo', name: '刚果灯鱼', group: 'school', price: 230, speed: 106, sprite: 21,
       habits: '喜欢在开阔的中层集体巡游，转向时鳍随水流摆动。', traits: '体侧带有金蓝虹彩，雄鱼的尾鳍中段延伸。',
       swim: { depth: 252, spread: 67, attraction: 0.95, alignment: 0.91, burst: 0.32 },
       tailRoot: -17, tailSwing: 0.25, flex: 3.6, size: 1.22, color: '#9bafda' },
-    { id: 'pearldanio', name: '珍珠斑马鱼', price: 38, unlockAt: 1, speed: 112, sprite: 22,
+    { id: 'pearldanio', name: '珍珠斑马鱼', group: 'school', price: 38, speed: 112, sprite: 22,
       habits: '在上层和中上层频繁往返，会与同伴一起加速。', traits: '细长体侧有淡蓝紫光泽，尾柄附近带橙色线。',
       swim: { depth: 159, spread: 61, attraction: 0.78, alignment: 0.92, burst: 0.47 },
       tailRoot: -21, tailSwing: 0.24, flex: 4.8, size: 0.94, color: '#acaddb' },
-    { id: 'celestial', name: '银河斑马鱼', price: 102, unlockAt: 9, speed: 66, sprite: 23,
+    { id: 'celestial', name: '银河斑马鱼', group: 'cover', price: 102, speed: 66, sprite: 23,
       habits: '常在中下层草丛附近短距离穿梭，容易停下来观察周围。', traits: '深蓝灰色体侧散布浅色圆点，鳍带橙红与黑纹。',
       swim: { depth: 360, spread: 52, attraction: 0.47, alignment: 0.33, burst: 0.29, habitat: 'cover' },
       tailRoot: -18, tailSwing: 0.25, flex: 3.5, size: 0.72, color: '#819bae' },
-    { id: 'chili', name: '辣椒灯鱼', price: 65, unlockAt: 4, speed: 72, sprite: 24,
+    { id: 'chili', name: '辣椒灯鱼', group: 'cover', price: 65, speed: 72, sprite: 24,
       habits: '小群多在中上层草边活动，转向快，巡游距离短。', traits: '成体小巧，朱红色体侧有深色细带。',
       swim: { depth: 227, spread: 43, attraction: 0.89, alignment: 0.74, burst: 0.36, habitat: 'cover' },
       tailRoot: -18, tailSwing: 0.23, flex: 3.6, size: 0.63, color: '#e85f55' },
-    { id: 'scissortail', name: '剪刀尾波鱼', price: 75, unlockAt: 6, speed: 112, sprite: 25,
+    { id: 'scissortail', name: '剪刀尾波鱼', group: 'school', price: 75, speed: 112, sprite: 25,
       habits: '在中上层开阔水域成群巡游，停下时也会轻摆尾鳍。', traits: '银白色细长身形，分叉尾鳍上有醒目的黑白斑。',
       swim: { depth: 211, spread: 64, attraction: 0.88, alignment: 0.98, burst: 0.40 },
       tailRoot: -21, tailSwing: 0.27, flex: 4.8, size: 1.02, color: '#b3cdd2' },
-    { id: 'tigerbarb', name: '虎皮鱼', price: 58, unlockAt: 4, speed: 108, sprite: 26,
+    { id: 'tigerbarb', name: '虎皮鱼', group: 'school', price: 58, speed: 108, sprite: 26,
       habits: '常在中层与同伴追逐，短距离冲刺和变向很明显。', traits: '金黄体侧有四道黑色竖纹，鳍端带橙红色。',
       swim: { depth: 261, spread: 73, attraction: 0.78, alignment: 0.71, burst: 0.58 },
       tailRoot: -18, tailSwing: 0.25, flex: 3.9, size: 1, color: '#edaf60' },
-    { id: 'denison', name: '一眉道人鱼', price: 210, unlockAt: 18, speed: 124, sprite: 27,
+    { id: 'denison', name: '一眉道人鱼', group: 'school', price: 210, speed: 124, sprite: 27,
       habits: '常在中层同向快速巡游，偏好开阔的游动路线。', traits: '银色长身侧面有黑色长线，吻端至前半身有红线，尾鳍有黑黄斑。',
       swim: { depth: 267, spread: 58, attraction: 1.04, alignment: 1.08, burst: 0.51 },
       tailRoot: -21, tailSwing: 0.24, flex: 4.5, size: 1.23, color: '#babfb8' },
-    { id: 'rosybarb', name: '玫瑰鲃', price: 74, unlockAt: 6, speed: 99, sprite: 28,
+    { id: 'rosybarb', name: '玫瑰鲃', group: 'school', price: 74, speed: 99, sprite: 28,
       habits: '多在中层群游，会短暂散开后再聚拢。', traits: '雄鱼常呈玫瑰红，尾柄附近有深色圆斑。',
       swim: { depth: 286, spread: 78, attraction: 0.67, alignment: 0.61, burst: 0.39 },
       tailRoot: -18, tailSwing: 0.23, flex: 3.5, size: 1.06, color: '#d68975' },
-    { id: 'platy', name: '月光鱼', price: 34, unlockAt: 0, speed: 77, sprite: 29,
+    { id: 'platy', name: '月光鱼', group: 'surface', price: 34, speed: 77, sprite: 29,
       habits: '在中上层缓游，常松散结伴并在草叶附近短暂停留。', traits: '身体短而圆，游戏中采用橙红体色与深色尾斑。',
       swim: { depth: 203, spread: 67, attraction: 0.33, alignment: 0.26, burst: 0.26 },
       tailRoot: -17, tailSwing: 0.24, flex: 3.5, size: 0.96, color: '#ec884f' },
-    { id: 'swordtail', name: '剑尾鱼', price: 62, unlockAt: 4, speed: 104, sprite: 30,
+    { id: 'swordtail', name: '剑尾鱼', group: 'surface', price: 62, speed: 104, sprite: 30,
       habits: '多在中上层来回游动，偶尔快速追逐同伴。', traits: '雄鱼尾鳍下缘拉出剑状长条，体侧可见红褐色细线。',
       swim: { depth: 175, spread: 77, attraction: 0.44, alignment: 0.35, burst: 0.43 },
       tailRoot: -16, tailSwing: 0.23, flex: 4.4, size: 1.06, color: '#b7c487' },
-    { id: 'molly', name: '短鳍摩利鱼', price: 76, unlockAt: 6, speed: 76, sprite: 31,
+    { id: 'molly', name: '短鳍摩利鱼', group: 'surface', price: 76, speed: 76, sprite: 31,
       habits: '从上层到中层缓慢游动，也会靠近植被和附着面。', traits: '身体厚实，游戏中采用深黑体色与宽圆尾。',
       swim: { depth: 199, spread: 80, attraction: 0.39, alignment: 0.30, burst: 0.22 },
       tailRoot: -18, tailSwing: 0.25, flex: 3.2, size: 1.1, color: '#526375' },
-    { id: 'pearlgourami', name: '珍珠马甲鱼', price: 155, unlockAt: 13, speed: 60, sprite: 32,
+    { id: 'pearlgourami', name: '珍珠马甲鱼', group: 'surface', price: 155, speed: 60, sprite: 32,
       habits: '常在水草附近缓游，偶尔上浮到水面换气。', traits: '体表布满珠点，长丝状腹鳍伸向鱼身下方。',
       swim: { depth: 196, spread: 52, attraction: 0.30, alignment: 0.20, burst: 0.16, habitat: 'cover', air: true },
       tailRoot: -18, tailSwing: 0.21, flex: 2.6, size: 1.20, color: '#c6b998' },
-    { id: 'bronzecory', name: '青铜鼠鱼', price: 92, unlockAt: 9, speed: 66, sprite: 33,
+    { id: 'bronzecory', name: '青铜鼠鱼', group: 'bottom', price: 92, speed: 66, sprite: 33,
       habits: '常结伴在底砂上翻找食物，往前游一段便停下来。', traits: '身体有青铜色反光，嘴边有短须。',
       swim: { depth: 527, spread: 14, attraction: 0.61, alignment: 0.33, burst: 0.36, habitat: 'bottom' },
       tailRoot: -20, tailSwing: 0.27, flex: 3.4, size: 1.08, color: '#b9a376' },
-    { id: 'kuhli', name: '库利鳅', price: 138, unlockAt: 13, speed: 73, sprite: 34,
+    { id: 'kuhli', name: '库利鳅', group: 'bottom', price: 138, speed: 73, sprite: 34,
       habits: '偏好底层，会在砂地与遮蔽物之间扭动穿行。', traits: '身体细长如鳗，金黄底色上有一段段深褐色宽环。',
       swim: { depth: 533, spread: 13, attraction: 0.41, alignment: 0.23, burst: 0.41, habitat: 'bottom' },
       tailRoot: -24, tailSwing: 0.32, flex: 6.7, size: 1.07, color: '#d8ad74' },
-    { id: 'bristlenose', name: '胡子异型鱼', price: 145, unlockAt: 13, speed: 53, sprite: 35,
+    { id: 'bristlenose', name: '胡子异型鱼', group: 'graze', price: 145, speed: 53, sprite: 35,
       habits: '贴着底部和沉木活动，常停下来刮食附着面。', traits: '身体低平，吻部较宽，成年雄鱼的头部常有须状突起。',
       swim: { depth: 475, spread: 43, attraction: 0.18, alignment: 0.14, burst: 0.20, habitat: 'graze' },
       tailRoot: -21, tailSwing: 0.24, flex: 3.45, size: 1.20, color: '#95897a' },
-    { id: 'boesemani', name: '双色虹鱼', price: 320, unlockAt: 24, speed: 113, sprite: 36,
+    { id: 'boesemani', name: '双色虹鱼', group: 'school', price: 320, speed: 113, sprite: 36,
       habits: '在中上层结伴游弋，喜欢沿开阔水道往返。', traits: '成年雄鱼的前半身偏蓝紫，后半身呈明亮金橙色。',
       swim: { depth: 213, spread: 67, attraction: 0.92, alignment: 0.94, burst: 0.40 },
       tailRoot: -18, tailSwing: 0.24, flex: 3.8, size: 1.27, color: '#bd9aa4' },
+    { id: 'whitecloud', name: '白云金丝鱼', group: 'school', price: 48, speed: 96, sprite: 40,
+      habits: '喜欢沿中上层水道结伴穿行。', traits: '侧线有浅金色亮带，尾鳍带红斑。',
+      swim: { depth: 185, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 0.84, color: '#b9daa9' },
+    { id: 'goldbarb', name: '金丝鲃', group: 'school', price: 70, speed: 86, sprite: 41,
+      habits: '常在中下层小群巡游，转向时会靠近同伴。', traits: '金黄色的侧腹上散布深色碎斑。',
+      swim: { depth: 325, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.06, color: '#e2b74d' },
+    { id: 'odessabarb', name: '敖德萨鲃', group: 'school', price: 98, speed: 108, sprite: 42,
+      habits: '在中层积极追随同伴，短距离加速明显。', traits: '银灰体侧横贯红带，鳃后和尾柄带黑斑。',
+      swim: { depth: 275, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.02, color: '#b3aca1' },
+    { id: 'silvertip', name: '银尖灯鱼', group: 'school', price: 57, speed: 98, sprite: 43,
+      habits: '在开阔中层结伴游动，转向灵活。', traits: '铜色身躯配有醒目的浅色鳍尖。',
+      swim: { depth: 285, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.84, color: '#d6a55c' },
+    { id: 'xray', name: '玻璃灯鱼', group: 'school', price: 72, speed: 86, sprite: 44,
+      habits: '会在中层跟随同伴，常保持平缓队形。', traits: '鱼身半透明，背鳍有黑黄相间的斑纹。',
+      swim: { depth: 300, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.93, color: '#c8cdb0' },
+    { id: 'penguin', name: '企鹅灯鱼', group: 'school', price: 94, speed: 87, sprite: 45,
+      habits: '在中上层结队，停游时头部略向上。', traits: '黑带从体侧斜延到下尾叶。',
+      swim: { depth: 254, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 0.94, color: '#cdd7c6' },
+    { id: 'diamond', name: '钻石灯鱼', group: 'school', price: 130, speed: 82, sprite: 46,
+      habits: '在中层缓慢结群，常随同伴转向。', traits: '较高的身躯覆有银紫色反光鳞片。',
+      swim: { depth: 310, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.08, color: '#c7c8d4' },
+    { id: 'hatchet', name: '银燕子鱼', group: 'surface', price: 114, speed: 76, sprite: 47,
+      habits: '沿水面下方结伴游动，活动水层较浅。', traits: '背线平直，腹部向下突出，轮廓像小斧头。',
+      swim: { depth: 113, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.93, color: '#d3dbcb' },
+    { id: 'pencil', name: '红铅笔鱼', group: 'surface', price: 86, speed: 74, sprite: 48,
+      habits: '在中上层草边短程巡游，常停下来悬游。', traits: '鱼身细似铅笔，黑色纵带边缘透红。',
+      swim: { depth: 166, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2 },
+      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 0.86, color: '#dfc291' },
+    { id: 'neonrainbow', name: '电光美人鱼', group: 'school', price: 154, speed: 104, sprite: 49,
+      habits: '在中上层成群游弋，常以相近速度并行。', traits: '蓝银体侧闪光，红色鳍缘与身体对比分明。',
+      swim: { depth: 238, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.04, color: '#81cef0' },
+    { id: 'honey', name: '蜜丽丽鱼', group: 'surface', price: 96, speed: 54, sprite: 50,
+      habits: '在上层缓游，间歇浮近水面换气。', traits: '体色蜜黄，腹部有一对细丝状腹鳍。',
+      swim: { depth: 155, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2, air: true },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.93, color: '#e4b65b' },
+    { id: 'paradise', name: '中国斗鱼', group: 'territory', price: 138, speed: 67, sprite: 51,
+      habits: '多在中上层守住一片区域，也会上浮换气。', traits: '体侧有蓝红相间的竖纹，尾鳍分叉延长。',
+      swim: { depth: 158, spread: 55, attraction: 0, alignment: 0, burst: 0.22, habitat: 'territory', air: true },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.14, color: '#99a8a0' },
+    { id: 'krib', name: '红肚凤凰鱼', group: 'territory', price: 147, speed: 66, sprite: 52,
+      habits: '常在下层洞穴附近往返，与同类保持距离。', traits: '乳黄色侧面有深色横带，腹部呈紫红色。',
+      swim: { depth: 425, spread: 55, attraction: 0, alignment: 0, burst: 0.22, habitat: 'territory' },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.05, color: '#bfaf7f' },
+    { id: 'ram', name: '荷兰凤凰鱼', group: 'cover', price: 125, speed: 62, sprite: 53,
+      habits: '在下层草边缓游，会停在遮蔽处附近。', traits: '眼部有黑色纵带，体侧点缀蓝色亮斑。',
+      swim: { depth: 401, spread: 50, attraction: 0.46, alignment: 0.34, burst: 0.22, habitat: 'cover' },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.98, color: '#e6bb6d' },
+    { id: 'peppercory', name: '花鼠鱼', group: 'bottom', price: 80, speed: 65, sprite: 54,
+      habits: '常结伴贴着底砂游动，间歇停下翻找食物。', traits: '体侧布有不规则灰黑斑，嘴边有短须。',
+      swim: { depth: 520, spread: 17, attraction: 0.45, alignment: 0.32, burst: 0.27, habitat: 'bottom' },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.99, color: '#aeaba0' },
+    { id: 'glasscat', name: '玻璃猫鱼', group: 'school', price: 164, speed: 73, sprite: 55,
+      habits: '喜欢在中层与同伴并排悬游。', traits: '细长身体近乎透明，脊线和两根长须很醒目。',
+      swim: { depth: 324, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 1.11, color: '#c4d7ce' },
+    { id: 'hillstream', name: '虎纹吸鳅', group: 'graze', price: 165, speed: 56, sprite: 56,
+      habits: '在底部石面间短距离换位，停下刮食附着物。', traits: '身形低平，展开的胸鳍宽大，背上有网状细纹。',
+      swim: { depth: 483, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.9, color: '#b9af75' },
+    { id: 'clownpleco', name: '小丑异型鱼', group: 'graze', price: 192, speed: 51, sprite: 57,
+      habits: '贴近沉木和底部活动，常停在附着面上。', traits: '褐色身体与尾鳍上有奶黄色窄环。',
+      swim: { depth: 478, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
+      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.02, color: '#9d7854' },
+    { id: 'koi', name: '锦鲤', group: 'school', large: true, price: 160, speed: 68, sprite: 58,
+      habits: '在开阔水域成群缓游，靠近同伴时会调整航向。', traits: '宽厚背部有红白斑块，口角带短须。',
+      swim: { depth: 329, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.85, color: '#eee2cc' },
+    { id: 'bala', name: '银鲨', group: 'school', large: true, price: 210, speed: 104, sprite: 59,
+      habits: '在中层开阔水道结群巡游，能随同伴一起变向。', traits: '银色长身配高三角背鳍，各鳍有宽黑边。',
+      swim: { depth: 264, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.72, color: '#cbd6d0' },
+    { id: 'tinfoil', name: '红尾锡箔鲃', group: 'school', large: true, price: 245, speed: 91, sprite: 60,
+      habits: '常在中层与同种鱼列队巡游。', traits: '宽阔的银色体侧衬着红尾，尾叶有深色边线。',
+      swim: { depth: 290, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.85, color: '#dddccc' },
+    { id: 'flagtail', name: '飞凤鱼', group: 'graze', large: true, price: 295, speed: 82, sprite: 61,
+      habits: '在中下层巡游，也会靠近石面刮食。', traits: '银色体侧过渡到黑橙相间的条纹尾鳍。',
+      swim: { depth: 410, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.68, color: '#c3c8ac' },
+    { id: 'clownloach', name: '三间鼠鱼', group: 'bottom', large: true, price: 230, speed: 83, sprite: 62,
+      habits: '在底层成群来往，常在砂面短暂停留。', traits: '金橙色身体横跨三道黑色粗带。',
+      swim: { depth: 497, spread: 17, attraction: 0.9, alignment: 0.75, burst: 0.27, habitat: 'bottom' },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.69, color: '#f4b655' },
+    { id: 'oscar', name: '地图鱼', group: 'territory', large: true, price: 310, speed: 61, sprite: 63,
+      habits: '在中下层巡视熟悉的区域，同类靠近时会拉开距离。', traits: '暗色身躯带橙色不规则纹，尾柄有眼斑。',
+      swim: { depth: 345, spread: 55, attraction: 0, alignment: 0, burst: 0.22, habitat: 'territory' },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.85, color: '#786c50' },
+    { id: 'arowana', name: '银龙鱼', group: 'surface', large: true, price: 450, speed: 76, sprite: 64,
+      habits: '沿上层水面下方作长距离巡游。', traits: '上翘的嘴端伸出一对短须，背鳍和臀鳍沿尾部延伸。',
+      swim: { depth: 116, spread: 42, attraction: 0.07, alignment: 0.04, burst: 0.2 },
+      tailRoot: -21, tailSwing: 0.19, flex: 4.1, size: 2.12, color: '#cbd8c1' },
+    { id: 'arapaima', name: '巨骨舌鱼', group: 'surface', large: true, price: 720, speed: 59, sprite: 65,
+      habits: '在中上层宽幅巡游，并定期浮向水面换气。', traits: '身体粗长，后半身的大鳞片带红色边缘。',
+      swim: { depth: 180, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2, air: true },
+      tailRoot: -21, tailSwing: 0.19, flex: 4.1, size: 2.42, color: '#859987' },
+    { id: 'redtailcat', name: '红尾鲶', group: 'bottom', large: true, price: 490, speed: 62, sprite: 66,
+      habits: '多沿底层缓慢搜索，靠近缸边时宽幅转向。', traits: '宽头两侧伸出长须，白色侧带延伸到鲜红尾鳍。',
+      swim: { depth: 480, spread: 17, attraction: 0.45, alignment: 0.32, burst: 0.27, habitat: 'bottom' },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 2.15, color: '#84938a' },
+    { id: 'sailfinpleco', name: '豹纹翼甲鲶', group: 'graze', large: true, price: 340, speed: 54, sprite: 67,
+      habits: '在沉木与底层石面间移动，常停下来刮食。', traits: '高背鳍像展开的帆，身体有深色豹纹。',
+      swim: { depth: 474, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.82, color: '#b49b73' },
+    { id: 'alligatorgar', name: '鳄雀鳝', group: 'surface', large: true, price: 585, speed: 57, sprite: 68,
+      habits: '常在上层缓慢悬游，偶尔浮向水面。', traits: '身体长而近圆筒形，宽扁长吻向前伸出。',
+      swim: { depth: 172, spread: 42, attraction: 0.07, alignment: 0.04, burst: 0.2, air: true },
+      tailRoot: -21, tailSwing: 0.19, flex: 1.8, size: 2.25, color: '#a9aa81' },
+    { id: 'giantgourami', name: '大丝足鲈', group: 'surface', large: true, price: 390, speed: 55, sprite: 69,
+      habits: '在中上层从容巡游，会浮到水面换气。', traits: '身体高厚，额头隆起，腹鳍延长成丝。',
+      swim: { depth: 187, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2, air: true },
+      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.95, color: '#c8bca2' },
   ].sort((left, right) => left.price - right.price);
   const speciesById = new Map(SPECIES.map((species) => [species.id, species]));
   const speciesOrder = [...speciesById.keys()];
+  const habitNames = { school: '结群巡游', surface: '上层巡游', cover: '草间活动', bottom: '底栖觅食', graze: '附着刮食', territory: '领地活动' };
   const photoCategories = {
+    whitecloud: 'Tanichthys_albonubes', goldbarb: 'Barbodes_semifasciolatus', odessabarb: 'Pethia_padamya',
+    silvertip: 'Hasemania_nana', xray: 'Pristella_maxillaris', penguin: 'Thayeria_boehlkei',
+    diamond: 'Moenkhausia_pittieri', hatchet: 'Gasteropelecus_sternicla', pencil: 'Nannostomus_beckfordi',
+    neonrainbow: 'Melanotaenia_praecox', honey: 'Trichogaster_chuna', paradise: 'Macropodus_opercularis',
+    krib: 'Pelvicachromis_pulcher', ram: 'Mikrogeophagus_ramirezi', peppercory: 'Corydoras_paleatus',
+    glasscat: 'Kryptopterus_vitreolus', hillstream: 'Sewellia_lineolata', clownpleco: 'Panaqolus_maccus',
+    koi: 'Koi', bala: 'Balantiocheilos_melanopterus', tinfoil: 'Barbonymus_schwanenfeldii',
+    flagtail: 'Semaprochilodus_insignis', clownloach: 'Chromobotia_macracanthus', oscar: 'Astronotus_ocellatus',
+    arowana: 'Osteoglossum_bicirrhosum', arapaima: 'Arapaima_gigas', redtailcat: 'Phractocephalus_hemioliopterus',
+    sailfinpleco: 'Pterygoplichthys_gibbiceps', alligatorgar: 'Atractosteus_spatula', giantgourami: 'Osphronemus_goramy',
     guppy: 'Poecilia_reticulata', neon: 'Paracheirodon_innesi', zebra: 'Danio_rerio',
     rasbora: 'Trigonostigma_heteromorpha', cherry: 'Puntius_titteya', rummy: 'Petitella_bleheri',
     skirt: 'Gymnocorymbus_ternetzi', panda: 'Corydoras_panda', angel: 'Pterophyllum_scalare',
@@ -332,7 +463,7 @@
       if (validGame(game, version)) {
         if (version === 1) {
           economy.migrate(game, Date.now());
-          loadNotice = '原有鱼群、金币和已解锁鱼种已迁入展馆。';
+          loadNotice = '原有鱼群、金币和育成记录已迁入展馆。';
         }
         game.capacity ??= economy.initialCapacity;
         if (game.tankCount === undefined) {
@@ -442,6 +573,8 @@
     pearl:  glowPalette('月白', '#7583aa', '#b4c7cb', '#d0a1b9', '#ffe4cd', '#fffaf3'),
   };
   const fishImage = new Image();
+  const pelletImage = new Image();
+  pelletImage.src = 'assets/fish-food.svg';
   fishImage.addEventListener('load', () => {
     const layer = document.createElement('canvas');
     layer.width = fishImage.naturalWidth;
@@ -494,8 +627,9 @@
   }
 
   function fishArtwork(sprite, colorVariant = 0, palette) {
-    const atlasX = sprite % 2 * 4 * fishTileSize;
-    const atlasY = Math.floor(sprite / 2) * fishTileSize;
+    // Each bank holds two species per row, with four independently animated tiles per species.
+    const atlasX = (2 * Math.floor(sprite / 40) + sprite % 2) * 4 * fishTileSize;
+    const atlasY = Math.floor(sprite % 40 / 2) * fishTileSize;
     if (!colorVariant && !palette) return { texture: fishTexture, x: atlasX, y: atlasY, atlasX, atlasY };
 
     const key = sprite + '/' + colorVariant + '/' + (palette?.name || '');
@@ -700,6 +834,14 @@
   const capacityUpgradeDetail = document.getElementById('capacity-upgrade-detail');
   const reserveList = document.getElementById('reserve-list');
   const mainBreeding = document.getElementById('main-breeding');
+  const autoNursery = document.getElementById('auto-nursery');
+  const nurseryGlowOnly = document.getElementById('nursery-glow-only');
+  for (const [input, key] of [[autoNursery, 'autoNursery'], [nurseryGlowOnly, 'nurseryGlowOnly']]) {
+    input.addEventListener('change', () => {
+      game[key] = input.checked;
+      commitAction('已更新满缸繁育设置。');
+    });
+  }
   const reserveFeedback = document.getElementById('reserve-feedback');
   const transferDialog = document.getElementById('transfer-dialog');
   const transferTank = document.getElementById('transfer-tank');
@@ -714,12 +856,76 @@
   const saleSelection = new Set();
   let salePool = 'fish';
   const shopPriceOf = id => speciesById.get(id).price;
-  const ui = Object.fromEntries(['income-rate', 'offline-limit', 'care-bonus', 'care-reasons', 'reserve-count',
+  const ui = Object.fromEntries(['income-rate', 'operations-rate', 'operations-coins', 'catalog-progress', 'offline-limit', 'care-bonus', 'care-reasons', 'reserve-count',
     'catalog-count', 'catalog-list', 'exhibit-count', 'theme-list', 'investments', 'return-report', 'return-results',
     'return-next'].map(id => [id, document.getElementById(id)]));
   const investmentRows = new Map();
   const themeRows = {};
   const catalogItems = new Map();
+  const catalogGroups = new Map();
+  const filters = {};
+  for (const area of ['fish', 'reserve', 'shop', 'catalog']) {
+    const bar = document.getElementById(area + '-filter');
+    const select = element('select');
+    const label = element('label', '', '习性 ');
+    const large = element('input');
+    large.type = 'checkbox';
+    const largeLabel = element('label');
+    largeLabel.append(large, '仅大型鱼');
+    for (const [value, text] of Object.entries({ all: '全部习性', ...habitNames })) select.add(new Option(text, value));
+    const status = element('span', 'filter-count');
+    status.setAttribute('role', 'status');
+    label.append(select);
+    bar.append(label, largeLabel, status);
+    const ownedList = area === 'fish' || area === 'reserve';
+    const search = ownedList ? element('input') : null;
+    const stage = ownedList ? element('select') : null;
+    const glow = ownedList ? element('select') : null;
+    let reset;
+    if (ownedList) {
+      bar.classList.add('roster-filter');
+      search.type = 'search';
+      search.placeholder = '搜索鱼种或 #编号';
+      search.setAttribute('aria-label', '搜索鱼种或编号');
+      const options = element('details', 'roster-options');
+      const fields = element('div', 'roster-fields');
+      const stageLabel = element('label', '', '阶段 ');
+      const glowLabel = element('label', '', '外观 ');
+      for (const [value, name] of [['all', '全部阶段'], ['adult', '成鱼'], ['young', '幼鱼']]) stage.add(new Option(name, value));
+      for (const [value, name] of [['all', '全部外观'], ['glow', '发光'], ['plain', '普通']]) glow.add(new Option(name, value));
+      stageLabel.append(stage);
+      glowLabel.append(glow);
+      fields.append(label, stageLabel, glowLabel, largeLabel);
+      options.append(element('summary', '', '筛选条件'), fields);
+      reset = element('button', 'debug-toggle', '清除筛选');
+      reset.type = 'button';
+      bar.replaceChildren(search, status, options, reset);
+      search.addEventListener('input', () => renderPanel());
+      reset.addEventListener('click', () => {
+        search.value = '';
+        select.value = stage.value = glow.value = 'all';
+        large.checked = false;
+        renderPanel();
+        search.focus();
+      });
+    }
+    filters[area] = {
+      matches(species, fish) {
+        if ((select.value !== 'all' && select.value !== species.group) || (large.checked && !species.large)) return false;
+        if (!ownedList) return true;
+        const query = search.value.trim();
+        return (!query || species.name.includes(query) || String(fish.id) === query.replace(/^#/, '')) &&
+          (stage.value === 'all' || (stage.value === 'adult') === Boolean(fish.adult)) &&
+          (glow.value === 'all' || (glow.value === 'glow') === Boolean(fish.glow));
+      },
+      filtered: () => select.value !== 'all' || large.checked || Boolean(ownedList && (search.value.trim() || stage.value !== 'all' || glow.value !== 'all')),
+      count(n) {
+        setText(status, n ? n + (ownedList ? ' 条' : ' 种') : '暂无符合条件的鱼');
+        if (reset) reset.hidden = !this.filtered();
+      },
+    };
+    bar.addEventListener('change', () => renderPanel());
+  }
   const aquariumView = document.getElementById('aquarium');
   const marineView = document.getElementById('marine');
   const marine = MarineAquarium(marineView, { fishIcon, createFishTraits, drawSwimmingFish, drawPellets });
@@ -852,7 +1058,7 @@
   }
 
   function renderSaleControls(currentRate = economy.rate(game)) {
-    const pool = game[salePool];
+    const pool = visibleSalePool();
     const inReserve = salePool === 'reserve';
     saleToggle.disabled = saleOrder.hidden && !pool.length && (inReserve || !game.reserve.length);
     if (saleOrder.hidden) return;
@@ -862,7 +1068,7 @@
     selectSalePool.disabled = !pool.length;
     const selectedHere = pool.filter(fish => saleSelection.has(fish.id)).length;
     const allSelected = pool.length && selectedHere === pool.length;
-    setText(selectSalePool, (allSelected ? '取消全选' : '全选') + (inReserve ? '候展鱼' : '在展鱼'));
+    setText(selectSalePool, (allSelected ? '取消全选' : '全选') + (filters[salePool].filtered() ? '筛选结果' : inReserve ? '候展鱼' : '在展鱼'));
     const selectedElsewhere = offer.count - selectedHere;
     const extra = selectedElsewhere ? ` · 含 ${selectedElsewhere} 条${inReserve ? '在展鱼' : '候展鱼'}` : '';
     const summary = `已选 ${offer.count} 条 · 售价 ${offer.value} 金币${extra} · 出售后收入 ${formatStat(offer.rateAfter)} / 分钟（${signed(offer.rateAfter - currentRate)}）`;
@@ -874,7 +1080,7 @@
     renderPanel();
   });
   selectSalePool.addEventListener('click', () => {
-    const pool = game[salePool];
+    const pool = visibleSalePool();
     const clear = pool.every(fish => saleSelection.has(fish.id));
     for (const fish of pool) {
       if (clear) saleSelection.delete(fish.id);
@@ -907,6 +1113,14 @@
     });
     row.addEventListener('pointerleave', clearFishHover);
     return details;
+  }
+
+  function visibleSalePool() {
+    return game[salePool].filter(fish => filters[salePool].matches(speciesById.get(fish.species), fish));
+  }
+
+  function classification(species) {
+    return element('small', 'species-class', (species.large ? '大型 · ' : '') + habitNames[species.group]);
   }
 
   function appendFish(fish) {
@@ -952,7 +1166,7 @@
       renderSaleControls();
     });
     choice.append(checkbox, priceLabel);
-    row.append(heading, metrics, createFishTraits(row, species), action, choice);
+    row.append(heading, classification(species), metrics, createFishTraits(row, species), action, choice);
     fishRows.set(fish.id, { row, stage, meters, metrics, action, choice, checkbox, priceLabel, species: fish.species, colorVariant, glowColor: fish.glowColor });
   }
 
@@ -961,7 +1175,7 @@
     const name = element('div');
     const detail = element('p', 'shop-detail');
     detail.id = `shop-${species.id}-detail`;
-    name.append(element('h3', '', species.name), detail);
+    name.append(element('h3', '', species.name), classification(species), detail);
 
     const button = element('button', 'buy-button');
     button.type = 'button';
@@ -975,13 +1189,10 @@
     button.addEventListener('click', () => buyFish(species));
     row.append(fishIcon(species, 2), name, button, createFishTraits(row, species));
     shopList.appendChild(row);
-    shopRows.set(species.id, { detail, button });
+    shopRows.set(species.id, { row, detail, button });
   }
 
   function shopRestriction(species) {
-    if (!economy.unlocked(game, species.unlockAt)) {
-      return `首育 ${game.catalog.length} / ${economy.requiredSpecies(species.unlockAt)} 种解锁`;
-    }
     if (game.fish.length >= game.capacity) {
       return game.capacity < economy.maxCapacity ? '鱼缸已满，可扩容' : '鱼缸已满';
     }
@@ -1011,7 +1222,8 @@
       } else {
         const elapsed = game.breeding.find(group => group.tank === tank && group.species === species)?.seconds || 0;
         const remaining = Math.max(0, economy.breedingSeconds - elapsed);
-        const full = residents.length >= (tank ? economy.tankSize : game.capacity);
+        const nurseryAvailable = tank === 0 && game.autoNursery === true && game.reserve.length < game.tankCount * economy.tankSize;
+        const full = residents.length >= (tank ? economy.tankSize : game.capacity) && !nurseryAvailable;
         if (remaining) {
           const percent = Math.floor(elapsed * 100 / economy.breedingSeconds);
           const duration = `${Math.floor(remaining / 60)} 分 ${remaining % 60} 秒`;
@@ -1027,6 +1239,9 @@
   }
 
   function renderPanel() {
+    autoNursery.checked = game.autoNursery === true;
+    nurseryGlowOnly.checked = game.nurseryGlowOnly === true;
+    nurseryGlowOnly.disabled = !autoNursery.checked;
     setText(stats.coins, game.coins);
     setText(stats.water, formatStat(game.water));
     setText(stats.clean, formatStat(game.clean));
@@ -1048,6 +1263,8 @@
     const counts = economy.matureCounts(game.fish);
     const currentRate = economy.rate(game, game.fish, counts);
     setText(ui['income-rate'], formatStat(currentRate));
+    setText(ui['operations-rate'], formatStat(currentRate));
+    setText(ui['operations-coins'], game.coins);
     setText(ui['reserve-count'], game.reserve.length);
     buyTank.disabled = game.coins < economy.tankPrice + (!game.fish.length && !game.reserve.length ? economy.starterPrice : 0);
     setText(buyTank, `购买 · ${economy.tankPrice} 金币`);
@@ -1073,7 +1290,10 @@
     }
     const activeIds = new Set(game.fish.map(fish => fish.id));
     const owned = new Map([...game.fish, ...game.reserve].map(fish => [fish.id, fish]));
-    for (const id of saleSelection) if (!owned.has(id)) saleSelection.delete(id);
+    for (const id of saleSelection) {
+      const fish = owned.get(id);
+      if (!fish || !filters[activeIds.has(id) ? 'fish' : 'reserve'].matches(speciesById.get(fish.species), fish)) saleSelection.delete(id);
+    }
     renderSaleControls(currentRate);
     for (const [id, entry] of fishRows) {
       const fish = owned.get(id);
@@ -1082,10 +1302,17 @@
         fishRows.delete(id);
       }
     }
+    let visibleMain = 0;
+    let visibleReserve = 0;
     for (const fish of owned.values()) {
       if (!fishRows.has(fish.id)) appendFish(fish);
       const { row, stage, meters, metrics, action, choice, checkbox, priceLabel } = fishRows.get(fish.id);
       const active = activeIds.has(fish.id);
+      row.hidden = !filters[active ? 'fish' : 'reserve'].matches(speciesById.get(fish.species), fish);
+      if (!row.hidden) {
+        if (active) visibleMain++;
+        else visibleReserve++;
+      }
       const list = active ? fishList : reserveList.children[Math.floor(fish.slot / economy.tankSize)].lastElementChild;
       if (row.parentElement !== list) list.appendChild(row);
       const school = active && fish.adult && economy.schooling(fish.species, counts);
@@ -1114,8 +1341,13 @@
         meter.fill.style.width = `${fish[key]}%`;
       }
     }
+    filters.fish.count(visibleMain);
+    filters.reserve.count(visibleReserve);
+    let visibleShop = 0;
     for (const species of SPECIES) {
-      const { detail, button } = shopRows.get(species.id);
+      const { row, detail, button } = shopRows.get(species.id);
+      row.hidden = !filters.shop.matches(species);
+      if (!row.hidden) visibleShop++;
       const restriction = shopRestriction(species);
       button.disabled = Boolean(restriction);
       const candidate = { species: species.id, adult: false, hunger: 20, health: 100 };
@@ -1125,6 +1357,7 @@
       const later = economy.rate(game, projected) - currentRate;
       setText(detail, `即时 ${signed(now)} · 成年 ${signed(later)} / 分钟${restriction ? ' · ' + restriction : ''}`);
     }
+    filters.shop.count(visibleShop);
     renderExhibits(counts);
     renderDebugPanel();
   }
@@ -1156,6 +1389,14 @@
       ui['theme-list'].append(row);
       themeRows[key] = { row, status, detail };
     }
+    for (const [group, name] of Object.entries(habitNames)) {
+      const section = element('section', 'catalog-group');
+      const heading = element('h3', '', name);
+      const list = element('ul', 'catalog-list');
+      section.append(heading, list);
+      ui['catalog-list'].append(section);
+      catalogGroups.set(group, { section, list, heading });
+    }
     for (const species of SPECIES) {
       const item = element('li');
       const details = element('div');
@@ -1173,9 +1414,9 @@
         media.append(link);
       }
       traits.append(media);
-      details.append(element('strong', '', species.name), stage);
+      details.append(element('strong', '', species.name), classification(species), stage);
       item.append(fishIcon(species, 2), details, traits);
-      ui['catalog-list'].append(item);
+      catalogGroups.get(species.group).list.append(item);
       catalogItems.set(species.id, { item, stage });
     }
   }
@@ -1183,7 +1424,7 @@
   function renderExhibits(counts) {
     const visibleSchools = economy.schoolSpecies.filter(id => economy.schooling(id, counts));
     schoolTag.hidden = !visibleSchools.length;
-    if (visibleSchools.length) setText(schoolTag, '灯鱼成群 · ' + speciesSummary(visibleSchools));
+    if (visibleSchools.length) setText(schoolTag, '同种成群 · ' + speciesSummary(visibleSchools));
     const limit = economy.offlineLimit(game);
     setText(ui['offline-limit'], '离线上限 ' + (limit === 1800 ? '30 分钟' : (limit / 3600) + ' 小时'));
     const good = game.fish.filter(fish => economy.goodCare(game, fish)).length;
@@ -1214,20 +1455,34 @@
       } else if (key === 'school') {
         const best = Math.max(...economy.schoolSpecies.map(id => counts[id] || 0));
         setText(status, `首育 ${Math.min(game.catalog.length, 3)}/3 种 · 同种群游成鱼 ${Math.min(best, 3)}/3 条`);
-        setText(detail, '霓虹灯鱼、斑马鱼、三角灯鱼或红鼻剪刀鱼。完成后离线经营延长至 2 小时。');
+        setText(detail, economy.schoolSpecies.map(id => speciesById.get(id).name).join('、') + '。完成后离线经营延长至 2 小时。');
       } else {
         setText(status, `首育 ${Math.min(game.catalog.length, 5)}/5 种 · 底栖成鱼 ${Number(!!counts.panda) + Number(!!counts.oto)}/2 种`);
         setText(detail, '同时展出成年熊猫鼠鱼和小精灵鱼。完成两个主题展即可改造展厅。');
       }
     }
     setText(ui['exhibit-count'], Object.values(game.exhibits).filter(Boolean).length + ' / 2');
+    ui['catalog-progress'].max = SPECIES.length;
+    ui['catalog-progress'].value = game.catalog.length;
     setText(ui['catalog-count'], game.catalog.length + ' / ' + SPECIES.length);
+    const visibleGroups = {};
+    let visibleCatalog = 0;
     for (const species of SPECIES) {
       const collected = game.catalog.includes(species.id);
       const { item, stage } = catalogItems.get(species.id);
+      item.hidden = !filters.catalog.matches(species);
+      if (!item.hidden) {
+        visibleGroups[species.group] = (visibleGroups[species.group] || 0) + 1;
+        visibleCatalog++;
+      }
       item.classList.toggle('collected', collected);
       setText(stage, collected ? '已育成' : '待育成');
     }
+    for (const [key, { section, heading }] of catalogGroups) {
+      section.hidden = !visibleGroups[key];
+      setText(heading, habitNames[key] + ' · ' + (visibleGroups[key] || 0) + ' 种');
+    }
+    filters.catalog.count(visibleCatalog);
   }
 
   function showReturn(summary) {
@@ -2319,9 +2574,9 @@
   }
 
   function drawPellets(context, food) {
+    if (!pelletImage.complete || !pelletImage.naturalWidth) return;
     for (const pellet of food) {
-      ellipse(context, pellet.x, pellet.y, 4.35, 3.4, '#d69b45', 0.3);
-      ellipse(context, pellet.x - 0.9, pellet.y - 1.2, 2.1, 1.16, '#ffe1a3');
+      context.drawImage(pelletImage, pellet.x - 5, pellet.y - 4, 10, 8);
     }
   }
 
@@ -2636,7 +2891,7 @@
   const galleryDrawer = document.getElementById('gallery-drawer');
   const galleryMenuToggle = document.getElementById('gallery-menu-toggle');
   const galleryMobileTitle = document.getElementById('gallery-mobile-title');
-  const mobileNavigation = window.matchMedia('(max-width: 68rem)');
+  const mobileNavigation = window.matchMedia('(max-width: 60rem)');
 
   function layoutGalleryNavigation() {
     if (mobileNavigation.matches) {

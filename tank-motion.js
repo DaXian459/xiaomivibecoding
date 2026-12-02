@@ -110,7 +110,7 @@ const TankMotion = (() => {
     }
 
     function steerFish(fish, state, pointer) {
-      const { speed, size, swim } = speciesById.get(fish.species);
+      const { speed, size, swim, large } = speciesById.get(fish.species);
       const tick = state.tick;
       const food = findFishFood(fish, state.food);
       fish.foodTarget = food;
@@ -189,7 +189,7 @@ const TankMotion = (() => {
       y += schoolY / Math.max(0.65, neighbors);
 
       // Look ahead so a turn starts before the fish reaches the glass.
-      const lookAhead = fish.speed * 0.47;
+      const lookAhead = fish.speed * 0.47 + (large ? 17 * body : 0);
       const aheadX = fish.x + fish.dx * lookAhead;
       const aheadY = fish.y + fish.dy * lookAhead;
       const wallX = Math.max(0, 113 - aheadX) - Math.max(0, aheadX - (width - 113));
@@ -206,7 +206,8 @@ const TankMotion = (() => {
         : surfacing ? clamp(distance / 72, 0.32, 0.86)
           : followsPointer ? clamp(distance / 90, 0.14, 1.04)
             : settles ? cruise * clamp(distance / 62, 0.36, 1) : cruise;
-      fish.steerTurn = clamp(turn * 5.4, -turnLimit, turnLimit);
+      const maxTurn = large ? turnLimit * .78 : turnLimit;
+      fish.steerTurn = clamp(turn * 5.4, -maxTurn, maxTurn);
       fish.steerSpeed = speed * fish.pace * pace * (1 - Math.min(0.69, Math.abs(turn) * 0.247));
       fish.steerPitch = resting && surfacing ? -0.46 : resting && habitat === 'bottom'
         ? 0.19 + Math.sin(tick * 0.18) * 0.16 : resting && habitat === 'graze' ? 0.04 + Math.sin(tick * 0.12) * 0.08 : null;

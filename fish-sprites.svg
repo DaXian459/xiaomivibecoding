@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="3840" viewBox="0 0 1536 3840">
+<svg xmlns="http://www.w3.org/2000/svg" width="3072" height="3840" viewBox="0 0 3072 3840">
   <title>鱼缸鱼种图谱</title>
-  <desc>三十六种淡水鱼和三种海水鱼的原创矢量图谱，含两种孔雀鱼配色。每组 192 × 192 的四格依次存放鱼身、尾鳍、背鳍与腹侧鳍，以及胸鳍。</desc>
+  <desc>六十六种淡水鱼和三种海水鱼的原创矢量图谱，含两种孔雀鱼配色。每个鱼种由鱼身、尾鳍、背鳍与腹侧鳍、胸鳍四格组成。</desc>
   <defs>
     <g id="eye">
       <circle r="3.1" fill="#e0cba1" stroke="#43515c" stroke-width=".55"/>
@@ -870,6 +870,304 @@
       <path d="M-13-16Q-5-24 3-22q6 0 9 7m-24 28q13 15 25-1" fill="none" stroke="#fff08d" stroke-width="1.1" opacity=".78"/>
     </g>
     <g id="yellow-tang-pectoral"><use href="#pectoral-round" fill="#f5d65e"/></g>
+    <path id="fresh-slender" d="M-22 -2 C-14 -3 -7 -7 2 -7 Q14 -7 22 -1 L20 2 Q10 7 0 6 Q-13 5 -22 2Z"/>
+    <clipPath id="fresh-slender-clip"><use href="#fresh-slender"/></clipPath>
+    <path id="fresh-tetra" d="M-19 -2 Q-11 -4 -6 -9 Q1 -13 9 -9 Q17 -7 20 -1 L18 2 Q11 7 2 10 Q-6 10 -13 4 L-19 2Z"/>
+    <clipPath id="fresh-tetra-clip"><use href="#fresh-tetra"/></clipPath>
+    <path id="fresh-barb" d="M-19 -3 Q-13 -4 -6 -10 Q2 -15 11 -10 Q18 -6 21 0 L18 3 Q11 11 1 11 Q-8 10 -14 4 L-19 3Z"/>
+    <clipPath id="fresh-barb-clip"><use href="#fresh-barb"/></clipPath>
+    <path id="fresh-hatchet" d="M-19 -3 Q2 -5 18 -6 L22 -5 L20 -1 Q15 5 8 13 Q4 18 -2 15 Q-8 9 -11 4 L-19 2Z"/>
+    <clipPath id="fresh-hatchet-clip"><use href="#fresh-hatchet"/></clipPath>
+    <path id="fresh-gourami" d="M-19 -4 Q-12 -6 -6 -12 Q6 -18 14 -10 Q19 -4 21 -1 L19 1 L20 3 Q13 10 2 12 Q-9 11 -16 5 L-19 3Z"/>
+    <clipPath id="fresh-gourami-clip"><use href="#fresh-gourami"/></clipPath>
+    <path id="fresh-cichlid" d="M-20 -4 Q-14 -6 -7 -11 Q3 -16 12 -10 Q18 -7 22 0 L19 1 L20 3 Q8 15 -3 12 Q-13 9 -17 5 L-20 4Z"/>
+    <clipPath id="fresh-cichlid-clip"><use href="#fresh-cichlid"/></clipPath>
+    <path id="fresh-cat" d="M-20 -2 Q-10 -4 -3 -8 Q7 -11 15 -7 Q20 -5 24 0 L24 2 Q17 6 10 7 Q-2 9 -10 5 L-20 2Z"/>
+    <clipPath id="fresh-cat-clip"><use href="#fresh-cat"/></clipPath>
+    <path id="fresh-glass" d="M-22 -1 Q-10 -2 -4 -6 Q8 -10 18 -5 L23 0 Q19 3 13 4 Q2 11 -9 6 L-22 2Z"/>
+    <clipPath id="fresh-glass-clip"><use href="#fresh-glass"/></clipPath>
+    <path id="fresh-loach" d="M-20 -2 Q-14 -4 -9 -7 Q3 -11 12 -6 Q20 -3 23 3 L21 5 Q6 8 -4 6 Q-12 4 -20 2Z"/>
+    <clipPath id="fresh-loach-clip"><use href="#fresh-loach"/></clipPath>
+    <path id="fresh-pleco" d="M-19 -2 Q-10 -4 -4 -7 Q7 -11 16 -5 L24 3 L23 5 Q4 6 -4 4 L-20 2Z"/>
+    <clipPath id="fresh-pleco-clip"><use href="#fresh-pleco"/></clipPath>
+    <path id="fresh-carp" d="M-20 -3 Q-14 -4 -7 -10 Q4 -14 13 -8 Q19 -4 22 0 L20 2 L21 4 Q12 10 2 10 Q-6 9 -14 4 L-20 3Z"/>
+    <clipPath id="fresh-carp-clip"><use href="#fresh-carp"/></clipPath>
+    <path id="fresh-shark" d="M-20 -2 Q-8 -4 -4 -8 Q5 -10 14 -5 L23 0 L21 2 Q12 7 2 7 Q-9 6 -16 2 L-20 2Z"/>
+    <clipPath id="fresh-shark-clip"><use href="#fresh-shark"/></clipPath>
+    <path id="fresh-arowana" d="M-23 -3 Q-15 -7 -3 -7 Q11 -8 18 -5 L24 -7 L23 -2 Q21 2 16 4 Q7 8 -7 7 Q-18 5 -23 3Z"/>
+    <clipPath id="fresh-arowana-clip"><use href="#fresh-arowana"/></clipPath>
+    <path id="fresh-gar" d="M-23 -2 Q-15 -5 -3 -5 Q6 -6 12 -2 L29 -2 L31 -1 L30 1 L13 2 Q9 5 0 5 Q-12 5 -23 2Z"/>
+    <clipPath id="fresh-gar-clip"><use href="#fresh-gar"/></clipPath>
+    <linearGradient id="whitecloud-pigment" x2="0" y2="1"><stop stop-color="#80998b"/><stop offset=".48" stop-color="#b9daa9"/><stop offset=".76" stop-color="#b9daa9"/><stop offset="1" stop-color="#80998b"/></linearGradient>
+    <g id="whitecloud-body">
+      <use href="#fresh-slender" fill="url(#whitecloud-pigment)" stroke="#80998b" stroke-width=".8"/>
+      <g clip-path="url(#fresh-slender-clip)"><path d="M-20 0 Q-5 -3 13 -2" fill="none" stroke="#51484f" stroke-width="2" opacity="1" stroke-linecap="round"/><path d="M-20 -1 Q-5 -4 13 -3" fill="none" stroke="#ffdf96" stroke-width="1" opacity="1" stroke-linecap="round"/></g>
+      <path d="M12 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(16 -2) scale(0.60)"/>
+    </g>
+    <g id="whitecloud-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#bb5352" stroke="#80998b" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/><path d="M-1 0 L-14 -4 L-10 0 L-14 4Z" fill="#c14b46" stroke="none" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="whitecloud-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#bb5352" stroke="#80998b" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#bb5352" stroke="#80998b" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="whitecloud-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#bb5352" stroke="#80998b" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="goldbarb-pigment" x2="0" y2="1"><stop stop-color="#897b42"/><stop offset=".48" stop-color="#e2b74d"/><stop offset=".76" stop-color="#e2b74d"/><stop offset="1" stop-color="#897b42"/></linearGradient>
+    <g id="goldbarb-body">
+      <use href="#fresh-barb" fill="url(#goldbarb-pigment)" stroke="#897b42" stroke-width=".8"/>
+      <g clip-path="url(#fresh-barb-clip)"><circle cx="-15" cy="-6" r="0.65" fill="#5d684a"/><circle cx="-4" cy="1" r="0.87" fill="#5d684a"/><circle cx="7" cy="-3" r="1.09" fill="#5d684a"/><circle cx="-10" cy="4" r="0.65" fill="#5d684a"/><circle cx="1" cy="0" r="0.87" fill="#5d684a"/><circle cx="12" cy="-4" r="1.09" fill="#5d684a"/><circle cx="-5" cy="3" r="0.65" fill="#5d684a"/><circle cx="6" cy="-1" r="0.87" fill="#5d684a"/><circle cx="-11" cy="-5" r="1.09" fill="#5d684a"/><circle cx="0" cy="2" r="0.65" fill="#5d684a"/><circle cx="11" cy="-2" r="0.87" fill="#5d684a"/><circle cx="-6" cy="-6" r="1.09" fill="#5d684a"/><circle cx="5" cy="1" r="0.65" fill="#5d684a"/><circle cx="-12" cy="-3" r="0.87" fill="#5d684a"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#e3c777" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.66)"/>
+    </g>
+    <g id="goldbarb-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#ba794a" stroke="#897b42" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="goldbarb-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#ba794a" stroke="#897b42" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#ba794a" stroke="#897b42" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="goldbarb-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#ba794a" stroke="#897b42" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="odessabarb-pigment" x2="0" y2="1"><stop stop-color="#615e55"/><stop offset=".48" stop-color="#b3aca1"/><stop offset=".76" stop-color="#b3aca1"/><stop offset="1" stop-color="#615e55"/></linearGradient>
+    <g id="odessabarb-body">
+      <use href="#fresh-barb" fill="url(#odessabarb-pigment)" stroke="#615e55" stroke-width=".8"/>
+      <g clip-path="url(#fresh-barb-clip)"><path d="M-19 0 Q-2 -2 13 0" fill="none" stroke="#bd4a46" stroke-width="3.3" opacity="1" stroke-linecap="round"/><path d="M-16 -12 q5 9 1 23 M5 -12 q5 9 1 23" fill="none" stroke="#524a48" stroke-width="2.8" opacity="0.84" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.66)"/>
+    </g>
+    <g id="odessabarb-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#ad5855" stroke="#615e55" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="odessabarb-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#ad5855" stroke="#615e55" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#ad5855" stroke="#615e55" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="odessabarb-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#ad5855" stroke="#615e55" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="silvertip-pigment" x2="0" y2="1"><stop stop-color="#986a3d"/><stop offset=".48" stop-color="#d6a55c"/><stop offset=".76" stop-color="#d6a55c"/><stop offset="1" stop-color="#986a3d"/></linearGradient>
+    <g id="silvertip-body">
+      <use href="#fresh-tetra" fill="url(#silvertip-pigment)" stroke="#986a3d" stroke-width=".8"/>
+      <g clip-path="url(#fresh-tetra-clip)"><path d="M-20 -1 L-9 -2 L-7 1 L-20 2Z" fill="#634f3b" opacity="1"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#e0b782" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.68)"/>
+    </g>
+    <g id="silvertip-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#b48a55" stroke="#986a3d" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/><path d="M-18 -10 l2.5 2 M-16 9 l2 -2" fill="none" stroke="#fff4d1" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="silvertip-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#b48a55" stroke="#986a3d" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#b48a55" stroke="#986a3d" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="silvertip-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#b48a55" stroke="#986a3d" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="xray-pigment" x2="0" y2="1"><stop stop-color="#849787"/><stop offset=".48" stop-color="#c8cdb0"/><stop offset=".76" stop-color="#c8cdb0"/><stop offset="1" stop-color="#849787"/></linearGradient>
+    <g id="xray-body">
+      <use href="#fresh-tetra" fill="url(#xray-pigment)" stroke="#849787" stroke-width=".8"/>
+      <g clip-path="url(#fresh-tetra-clip)"><path d="M-19 0 Q-3 -1 13 0" fill="none" stroke="#dddac4" stroke-width="0.85" opacity="1" stroke-linecap="round"/><path d="M-2 -4 Q6 -6 9 1 Q5 7 1 5Z" fill="#b8aa85" opacity="0.7"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.68)"/>
+    </g>
+    <g id="xray-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#d89376" stroke="#849787" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="xray-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#d89376" stroke="#849787" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#d89376" stroke="#849787" stroke-width="0.65" stroke-linejoin="round"/><path d="M-10 -12 L-5 -11" fill="none" stroke="#333a36" stroke-width="2.3" stroke-linecap="round"/><path d="M-9 -14 l2 0" fill="none" stroke="#e9c860" stroke-width="1.5" stroke-linecap="round"/></g>
+    <g id="xray-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#d89376" stroke="#849787" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="penguin-pigment" x2="0" y2="1"><stop stop-color="#717e7e"/><stop offset=".48" stop-color="#cdd7c6"/><stop offset=".76" stop-color="#cdd7c6"/><stop offset="1" stop-color="#717e7e"/></linearGradient>
+    <g id="penguin-body">
+      <use href="#fresh-slender" fill="url(#penguin-pigment)" stroke="#717e7e" stroke-width=".8"/>
+      <g clip-path="url(#fresh-slender-clip)"><path d="M-22 0 Q-8 -1 13 -2 L12 0 Q-4 1 -18 3 L-22 3Z" fill="#374243" opacity="1"/></g>
+      <path d="M12 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(16 -2) scale(0.60)"/>
+    </g>
+    <g id="penguin-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#b7b99a" stroke="#717e7e" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/><path d="M1 0 Q-9 3 -16 8" fill="none" stroke="#374243" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g id="penguin-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#b7b99a" stroke="#717e7e" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#b7b99a" stroke="#717e7e" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="penguin-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#b7b99a" stroke="#717e7e" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="diamond-pigment" x2="0" y2="1"><stop stop-color="#87829a"/><stop offset=".48" stop-color="#c7c8d4"/><stop offset=".76" stop-color="#c7c8d4"/><stop offset="1" stop-color="#87829a"/></linearGradient>
+    <g id="diamond-body">
+      <use href="#fresh-tetra" fill="url(#diamond-pigment)" stroke="#87829a" stroke-width=".8"/>
+      <g clip-path="url(#fresh-tetra-clip)"><circle cx="-15" cy="-6" r="0.65" fill="#efede5"/><circle cx="-4" cy="1" r="0.87" fill="#efede5"/><circle cx="7" cy="-3" r="1.09" fill="#efede5"/><circle cx="-10" cy="4" r="0.65" fill="#efede5"/><circle cx="1" cy="0" r="0.87" fill="#efede5"/><circle cx="12" cy="-4" r="1.09" fill="#efede5"/><circle cx="-5" cy="3" r="0.65" fill="#efede5"/><circle cx="6" cy="-1" r="0.87" fill="#efede5"/><circle cx="-11" cy="-5" r="1.09" fill="#efede5"/><circle cx="0" cy="2" r="0.65" fill="#efede5"/><circle cx="11" cy="-2" r="0.87" fill="#efede5"/><circle cx="-6" cy="-6" r="1.09" fill="#efede5"/><circle cx="5" cy="1" r="0.65" fill="#efede5"/><circle cx="-12" cy="-3" r="0.87" fill="#efede5"/><circle cx="-1" cy="4" r="1.09" fill="#efede5"/><circle cx="10" cy="0" r="0.65" fill="#efede5"/><circle cx="-7" cy="-4" r="0.87" fill="#efede5"/><circle cx="4" cy="3" r="1.09" fill="#efede5"/><circle cx="-13" cy="-1" r="0.65" fill="#efede5"/><circle cx="-2" cy="-5" r="0.87" fill="#efede5"/><circle cx="9" cy="2" r="1.09" fill="#efede5"/><circle cx="-8" cy="-2" r="0.65" fill="#efede5"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#b0a7b9" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.68)"/>
+    </g>
+    <g id="diamond-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#a79fb9" stroke="#87829a" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="diamond-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#a79fb9" stroke="#87829a" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#a79fb9" stroke="#87829a" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="diamond-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#a79fb9" stroke="#87829a" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="hatchet-pigment" x2="0" y2="1"><stop stop-color="#7c9698"/><stop offset=".48" stop-color="#d3dbcb"/><stop offset=".76" stop-color="#d3dbcb"/><stop offset="1" stop-color="#7c9698"/></linearGradient>
+    <g id="hatchet-body">
+      <use href="#fresh-hatchet" fill="url(#hatchet-pigment)" stroke="#7c9698" stroke-width=".8"/>
+      <g clip-path="url(#fresh-hatchet-clip)"><path d="M-19 -1 Q-1 -2 12 -1" fill="none" stroke="#656e67" stroke-width="1.4" opacity="1" stroke-linecap="round"/><path d="M-7 2 Q-1 8 3 13 M-3 1 Q3 7 5 11" fill="none" stroke="#e3e6d2" stroke-width="0.8" opacity="1" stroke-linecap="round"/></g>
+      <path d="M11 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(15 -3) scale(0.65)"/>
+    </g>
+    <g id="hatchet-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#95a3a6" stroke="#7c9698" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="hatchet-fins"><path d="M-14 -2 L-12 -8 L-7 -3Z" fill="#95a3a6" stroke="#7c9698" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#95a3a6" stroke="#7c9698" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="hatchet-pectoral" opacity=".8"><path d="M2 -2 Q-2 -3 -14 5 Q-12 11 -3 8Z" fill="#95a3a6" stroke="#7c9698" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="pencil-pigment" x2="0" y2="1"><stop stop-color="#ae9071"/><stop offset=".48" stop-color="#dfc291"/><stop offset=".76" stop-color="#dfc291"/><stop offset="1" stop-color="#ae9071"/></linearGradient>
+    <g id="pencil-body">
+      <use href="#fresh-slender" fill="url(#pencil-pigment)" stroke="#ae9071" stroke-width=".8"/>
+      <g clip-path="url(#fresh-slender-clip)"><path d="M-22 0 Q-7 -1 15 -1" fill="none" stroke="#4e4847" stroke-width="2.1" opacity="1" stroke-linecap="round"/><path d="M-22 2 Q-6 0 11 1" fill="none" stroke="#c85642" stroke-width="1.2" opacity="1" stroke-linecap="round"/></g>
+      <path d="M12 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(16 -2) scale(0.60)"/>
+    </g>
+    <g id="pencil-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#bf8872" stroke="#ae9071" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="pencil-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#bf8872" stroke="#ae9071" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#bf8872" stroke="#ae9071" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="pencil-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#bf8872" stroke="#ae9071" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="neonrainbow-pigment" x2="0" y2="1"><stop stop-color="#558e9d"/><stop offset=".48" stop-color="#81cef0"/><stop offset=".76" stop-color="#81cef0"/><stop offset="1" stop-color="#558e9d"/></linearGradient>
+    <g id="neonrainbow-body">
+      <use href="#fresh-barb" fill="url(#neonrainbow-pigment)" stroke="#558e9d" stroke-width=".8"/>
+      <g clip-path="url(#fresh-barb-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#dcecf4" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><path d="M-18 2 Q-3 3 10 1" fill="none" stroke="#719bbe" stroke-width="1" opacity="1" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.66)"/>
+    </g>
+    <g id="neonrainbow-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#cf6656" stroke="#558e9d" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="neonrainbow-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#cf6656" stroke="#558e9d" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#cf6656" stroke="#558e9d" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="neonrainbow-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#cf6656" stroke="#558e9d" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="honey-pigment" x2="0" y2="1"><stop stop-color="#af8946"/><stop offset=".48" stop-color="#e4b65b"/><stop offset=".76" stop-color="#e4b65b"/><stop offset="1" stop-color="#af8946"/></linearGradient>
+    <g id="honey-body">
+      <use href="#fresh-gourami" fill="url(#honey-pigment)" stroke="#af8946" stroke-width=".8"/>
+      <g clip-path="url(#fresh-gourami-clip)"><path d="M-19 0 Q-3 -2 11 -1" fill="none" stroke="#c7944c" stroke-width="1.4" opacity="1" stroke-linecap="round"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#edc46e" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.65)"/>
+    </g>
+    <g id="honey-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#da9b4e" stroke="#af8946" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="honey-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#da9b4e" stroke="#af8946" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#da9b4e" stroke="#af8946" stroke-width="0.65" stroke-linejoin="round"/><path d="M6 6 Q2 17 -9 24 M9 6 Q6 18 -3 22" fill="none" stroke="#da9b4e" stroke-width="1" stroke-linecap="round"/></g>
+    <g id="honey-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#da9b4e" stroke="#af8946" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="paradise-pigment" x2="0" y2="1"><stop stop-color="#547a7b"/><stop offset=".48" stop-color="#99a8a0"/><stop offset=".76" stop-color="#99a8a0"/><stop offset="1" stop-color="#547a7b"/></linearGradient>
+    <g id="paradise-body">
+      <use href="#fresh-gourami" fill="url(#paradise-pigment)" stroke="#547a7b" stroke-width=".8"/>
+      <g clip-path="url(#fresh-gourami-clip)"><path d="M-16 -12 q5 9 1 23 M-12 -12 q5 9 1 23 M-8 -12 q5 9 1 23 M-4 -12 q5 9 1 23 M0 -12 q5 9 1 23 M4 -12 q5 9 1 23 M8 -12 q5 9 1 23" fill="none" stroke="#ba6b51" stroke-width="1.9" opacity="0.84" stroke-linecap="round"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#a3c6ae" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.65)"/>
+    </g>
+    <g id="paradise-tail"><path d="M2 -2 Q-6 -3 -20 -12 Q-17 -4 -10 0 Q-16 4 -21 12 Q-7 6 2 2Z" fill="#bd7565" stroke="#547a7b" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="paradise-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#bd7565" stroke="#547a7b" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#bd7565" stroke="#547a7b" stroke-width="0.65" stroke-linejoin="round"/><path d="M6 6 Q2 17 -9 24 M9 6 Q6 18 -3 22" fill="none" stroke="#bd7565" stroke-width="1" stroke-linecap="round"/></g>
+    <g id="paradise-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#bd7565" stroke="#547a7b" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="krib-pigment" x2="0" y2="1"><stop stop-color="#79704c"/><stop offset=".48" stop-color="#bfaf7f"/><stop offset=".76" stop-color="#bfaf7f"/><stop offset="1" stop-color="#79704c"/></linearGradient>
+    <g id="krib-body">
+      <use href="#fresh-cichlid" fill="url(#krib-pigment)" stroke="#79704c" stroke-width=".8"/>
+      <g clip-path="url(#fresh-cichlid-clip)"><path d="M-20 -1 Q-6 -4 13 -2" fill="none" stroke="#484f48" stroke-width="2.6" opacity="1" stroke-linecap="round"/><path d="M-10 4 Q-2 0 9 3 Q4 12 -2 12Z" fill="#b4597e" opacity="1"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.73)"/>
+    </g>
+    <g id="krib-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#ae8a7c" stroke="#79704c" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="krib-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#ae8a7c" stroke="#79704c" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#ae8a7c" stroke="#79704c" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="krib-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#ae8a7c" stroke="#79704c" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="ram-pigment" x2="0" y2="1"><stop stop-color="#9f9253"/><stop offset=".48" stop-color="#e6bb6d"/><stop offset=".76" stop-color="#e6bb6d"/><stop offset="1" stop-color="#9f9253"/></linearGradient>
+    <g id="ram-body">
+      <use href="#fresh-cichlid" fill="url(#ram-pigment)" stroke="#9f9253" stroke-width=".8"/>
+      <g clip-path="url(#fresh-cichlid-clip)"><path d="M-16 -12 q5 9 1 23 M-6 -12 q5 9 1 23 M4 -12 q5 9 1 23" fill="none" stroke="#67684e" stroke-width="2" opacity="0.84" stroke-linecap="round"/><circle cx="1" cy="-1" r="2.8" fill="#383e43"/><path d="M11 -11 L17 10" fill="none" stroke="#494848" stroke-width="2.7" opacity="1" stroke-linecap="round"/><circle cx="-15" cy="-6" r="0.65" fill="#66cddd"/><circle cx="-4" cy="1" r="0.87" fill="#66cddd"/><circle cx="7" cy="-3" r="1.09" fill="#66cddd"/><circle cx="-10" cy="4" r="0.65" fill="#66cddd"/><circle cx="1" cy="0" r="0.87" fill="#66cddd"/><circle cx="12" cy="-4" r="1.09" fill="#66cddd"/><circle cx="-5" cy="3" r="0.65" fill="#66cddd"/><circle cx="6" cy="-1" r="0.87" fill="#66cddd"/><circle cx="-11" cy="-5" r="1.09" fill="#66cddd"/><circle cx="0" cy="2" r="0.65" fill="#66cddd"/><circle cx="11" cy="-2" r="0.87" fill="#66cddd"/><circle cx="-6" cy="-6" r="1.09" fill="#66cddd"/><circle cx="5" cy="1" r="0.65" fill="#66cddd"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.73)"/>
+    </g>
+    <g id="ram-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#69b6bd" stroke="#9f9253" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="ram-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#69b6bd" stroke="#9f9253" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#69b6bd" stroke="#9f9253" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="ram-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#69b6bd" stroke="#9f9253" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="peppercory-pigment" x2="0" y2="1"><stop stop-color="#677770"/><stop offset=".48" stop-color="#aeaba0"/><stop offset=".76" stop-color="#aeaba0"/><stop offset="1" stop-color="#677770"/></linearGradient>
+    <g id="peppercory-body">
+      <use href="#fresh-cat" fill="url(#peppercory-pigment)" stroke="#677770" stroke-width=".8"/>
+      <g clip-path="url(#fresh-cat-clip)"><circle cx="-15" cy="-6" r="0.65" fill="#566254"/><circle cx="-4" cy="1" r="0.87" fill="#566254"/><circle cx="7" cy="-3" r="1.09" fill="#566254"/><circle cx="-10" cy="4" r="0.65" fill="#566254"/><circle cx="1" cy="0" r="0.87" fill="#566254"/><circle cx="12" cy="-4" r="1.09" fill="#566254"/><circle cx="-5" cy="3" r="0.65" fill="#566254"/><circle cx="6" cy="-1" r="0.87" fill="#566254"/><circle cx="-11" cy="-5" r="1.09" fill="#566254"/><circle cx="0" cy="2" r="0.65" fill="#566254"/><circle cx="11" cy="-2" r="0.87" fill="#566254"/><circle cx="-6" cy="-6" r="1.09" fill="#566254"/><circle cx="5" cy="1" r="0.65" fill="#566254"/><circle cx="-12" cy="-3" r="0.87" fill="#566254"/><circle cx="-1" cy="4" r="1.09" fill="#566254"/><circle cx="10" cy="0" r="0.65" fill="#566254"/><circle cx="-7" cy="-4" r="0.87" fill="#566254"/><circle cx="4" cy="3" r="1.09" fill="#566254"/><circle cx="-13" cy="-1" r="0.65" fill="#566254"/><circle cx="-2" cy="-5" r="0.87" fill="#566254"/><circle cx="9" cy="2" r="1.09" fill="#566254"/><circle cx="-8" cy="-2" r="0.65" fill="#566254"/><circle cx="3" cy="-6" r="0.87" fill="#566254"/><path d="M-8 -4 l6 -2 4 3 -5 3Z M2 0 l6 -1 4 3 -7 2Z" fill="#5b625b" opacity="1"/></g>
+      <path d="M11 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(15 -3) scale(0.50)"/><path d="M20 2 q5 2 5 5 M19 3 q3 3 2 6" fill="none" stroke="#bdac91" stroke-width="0.8" stroke-linecap="round"/>
+    </g>
+    <g id="peppercory-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#8b9185" stroke="#677770" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="peppercory-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#8b9185" stroke="#677770" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#8b9185" stroke="#677770" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="peppercory-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#8b9185" stroke="#677770" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="glasscat-pigment" x2="0" y2="1"><stop stop-color="#8bafae"/><stop offset=".48" stop-color="#c4d7ce"/><stop offset=".76" stop-color="#c4d7ce"/><stop offset="1" stop-color="#8bafae"/></linearGradient>
+    <g id="glasscat-body" opacity=".77">
+      <use href="#fresh-glass" fill="url(#glasscat-pigment)" stroke="#8bafae" stroke-width=".8"/>
+      <g clip-path="url(#fresh-glass-clip)"><path d="M-21 0 L13 -1" fill="none" stroke="#d2e4dc" stroke-width="1.1" opacity="1" stroke-linecap="round"/><path d="M-15 0 l3 4 M-12 0 l3 4 M-9 0 l3 4 M-6 0 l3 4 M-3 0 l3 4 M0 0 l3 4 M3 0 l3 4 M6 0 l3 4" fill="none" stroke="#d7e3d6" stroke-width="0.55" opacity="1" stroke-linecap="round"/><path d="M4 -3 Q12 -6 13 1 Q9 5 5 4Z" fill="#a7a684" opacity="1"/></g>
+      <path d="M11 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(15 -2) scale(0.61)"/><path d="M20 1 Q27 1 32 4 M20 2 Q25 6 28 10 M21 1 Q27 -2 31 -3" fill="none" stroke="#c6c5af" stroke-width="0.8" stroke-linecap="round"/>
+    </g>
+    <g id="glasscat-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#a6c8c0" stroke="#8bafae" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="glasscat-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#a6c8c0" stroke="#8bafae" stroke-width="0.7" stroke-linejoin="round"/><path d="M-21 2 Q-20 12 -12 11 L6 6Z" fill="#a6c8c0" stroke="#8bafae" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="glasscat-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#a6c8c0" stroke="#8bafae" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="hillstream-pigment" x2="0" y2="1"><stop stop-color="#716d47"/><stop offset=".48" stop-color="#b9af75"/><stop offset=".76" stop-color="#b9af75"/><stop offset="1" stop-color="#716d47"/></linearGradient>
+    <g id="hillstream-body">
+      <use href="#fresh-loach" fill="url(#hillstream-pigment)" stroke="#716d47" stroke-width=".8"/>
+      <g clip-path="url(#fresh-loach-clip)"><path d="M-16 -12 q5 9 1 23 M-12.3 -12 q5 9 1 23 M-8.6 -12 q5 9 1 23 M-4.899999999999999 -12 q5 9 1 23 M-1.1999999999999993 -12 q5 9 1 23 M2.5 -12 q5 9 1 23 M6.200000000000003 -12 q5 9 1 23 M9.900000000000002 -12 q5 9 1 23" fill="none" stroke="#625d3e" stroke-width="1.1" opacity="0.84" stroke-linecap="round"/><path d="M-16 1 Q-6 -3 1 0 T17 2" fill="none" stroke="#ead59a" stroke-width="1" opacity="1" stroke-linecap="round"/></g>
+      <path d="M9 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(13 -2) scale(0.58)"/>
+    </g>
+    <g id="hillstream-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#998f5a" stroke="#716d47" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="hillstream-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#998f5a" stroke="#716d47" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#998f5a" stroke="#716d47" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="hillstream-pectoral" opacity=".8"><path d="M2 -2 Q-2 -3 -14 5 Q-12 11 -3 8Z" fill="#998f5a" stroke="#716d47" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="clownpleco-pigment" x2="0" y2="1"><stop stop-color="#5e5148"/><stop offset=".48" stop-color="#9d7854"/><stop offset=".76" stop-color="#9d7854"/><stop offset="1" stop-color="#5e5148"/></linearGradient>
+    <g id="clownpleco-body">
+      <use href="#fresh-pleco" fill="url(#clownpleco-pigment)" stroke="#5e5148" stroke-width=".8"/>
+      <g clip-path="url(#fresh-pleco-clip)"><path d="M-16 -12 q5 9 1 23 M-10.8 -12 q5 9 1 23 M-5.6 -12 q5 9 1 23 M-0.3999999999999986 -12 q5 9 1 23 M4.800000000000001 -12 q5 9 1 23 M10 -12 q5 9 1 23" fill="none" stroke="#dfbd87" stroke-width="2.2" opacity="0.84" stroke-linecap="round"/></g>
+      <path d="M8 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(12 -3) scale(0.48)"/>
+    </g>
+    <g id="clownpleco-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#a48462" stroke="#5e5148" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/><path d="M-6 -3 q2 3 0 6 M-11 -5 q3 5 0 10 M-15 -7 q3 7 0 14" fill="none" stroke="#574a41" stroke-width="1.65" stroke-linecap="round"/></g>
+    <g id="clownpleco-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#a48462" stroke="#5e5148" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#a48462" stroke="#5e5148" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="clownpleco-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#a48462" stroke="#5e5148" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="koi-pigment" x2="0" y2="1"><stop stop-color="#9d9a91"/><stop offset=".48" stop-color="#eee2cc"/><stop offset=".76" stop-color="#eee2cc"/><stop offset="1" stop-color="#9d9a91"/></linearGradient>
+    <g id="koi-body">
+      <use href="#fresh-carp" fill="url(#koi-pigment)" stroke="#9d9a91" stroke-width=".8"/>
+      <g clip-path="url(#fresh-carp-clip)"><path d="M-19 -3 Q-17 -8 -10 -9 Q-5 -8 -7 -3 Q-10 0 -12 4 Q-16 4 -19 1Z M-3 -12 Q10 -14 10 -7 Q9 -4 4 -3 Q0 1 -3 -1 Q-6 -6 -3 -12Z M11 -7 Q18 -9 20 -3 L18 -1 Q13 -1 11 -4Z" fill="#c75741" opacity="1"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#bcafa1" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M11 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(15 -2) scale(0.60)"/><path d="M20 2 q5 2 5 5 M19 3 q3 3 2 6" fill="none" stroke="#bdac91" stroke-width="0.8" stroke-linecap="round"/>
+    </g>
+    <g id="koi-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#d8c7ad" stroke="#9d9a91" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="koi-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#d8c7ad" stroke="#9d9a91" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#d8c7ad" stroke="#9d9a91" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="koi-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#d8c7ad" stroke="#9d9a91" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="bala-pigment" x2="0" y2="1"><stop stop-color="#788e94"/><stop offset=".48" stop-color="#cbd6d0"/><stop offset=".76" stop-color="#cbd6d0"/><stop offset="1" stop-color="#788e94"/></linearGradient>
+    <g id="bala-body">
+      <use href="#fresh-shark" fill="url(#bala-pigment)" stroke="#788e94" stroke-width=".8"/>
+      <g clip-path="url(#fresh-shark-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#ecede5" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><path d="M-15 2 Q0 2 12 0" fill="none" stroke="#9ca9aa" stroke-width="0.85" opacity="1" stroke-linecap="round"/></g>
+      <path d="M12 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(16 -2) scale(0.60)"/>
+    </g>
+    <g id="bala-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#d3ad6a" stroke="#3e4846" stroke-width="1.6" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="bala-fins"><path d="M-12 -4 Q-7 -11 -2 -22 Q1 -14 4 -7Z" fill="#d3ad6a" stroke="#394544" stroke-width="1.5" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#d3ad6a" stroke="#788e94" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="bala-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#d3ad6a" stroke="#788e94" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="tinfoil-pigment" x2="0" y2="1"><stop stop-color="#84918c"/><stop offset=".48" stop-color="#dddccc"/><stop offset=".76" stop-color="#dddccc"/><stop offset="1" stop-color="#84918c"/></linearGradient>
+    <g id="tinfoil-body">
+      <use href="#fresh-barb" fill="url(#tinfoil-pigment)" stroke="#84918c" stroke-width=".8"/>
+      <g clip-path="url(#fresh-barb-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#f2ecdb" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><path d="M-12 3 Q-3 4 9 2" fill="none" stroke="#a9a596" stroke-width="0.7" opacity="1" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.66)"/>
+    </g>
+    <g id="tinfoil-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#d66552" stroke="#84918c" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/><path d="M-16 -9 L-10 -3 M-10 3 L-15 8" fill="none" stroke="#39454b" stroke-width="1.5" stroke-linecap="round"/></g>
+    <g id="tinfoil-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#d66552" stroke="#84918c" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#d66552" stroke="#84918c" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="tinfoil-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#d66552" stroke="#84918c" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="flagtail-pigment" x2="0" y2="1"><stop stop-color="#7e8880"/><stop offset=".48" stop-color="#c3c8ac"/><stop offset=".76" stop-color="#c3c8ac"/><stop offset="1" stop-color="#7e8880"/></linearGradient>
+    <g id="flagtail-body">
+      <use href="#fresh-carp" fill="url(#flagtail-pigment)" stroke="#7e8880" stroke-width=".8"/>
+      <g clip-path="url(#fresh-carp-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#dee3c2" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><path d="M-16 -12 q5 9 1 23 M-11 -12 q5 9 1 23 M-6 -12 q5 9 1 23 M-1 -12 q5 9 1 23" fill="none" stroke="#a6ac93" stroke-width="0.9" opacity="0.84" stroke-linecap="round"/></g>
+      <path d="M11 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(15 -2) scale(0.60)"/>
+    </g>
+    <g id="flagtail-tail"><path d="M2 -2 Q-8 -3 -18 -11 L-15 -2 L-11 0 L-17 10 Q-7 5 2 2Z" fill="#d4945a" stroke="#7e8880" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/><path d="M-6 -3 q2 3 0 6 M-11 -5 q3 5 0 10 M-15 -7 q3 7 0 14" fill="none" stroke="#574a41" stroke-width="1.65" stroke-linecap="round"/></g>
+    <g id="flagtail-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#d4945a" stroke="#7e8880" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#d4945a" stroke="#7e8880" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="flagtail-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#d4945a" stroke="#7e8880" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="clownloach-pigment" x2="0" y2="1"><stop stop-color="#c88a3e"/><stop offset=".48" stop-color="#f4b655"/><stop offset=".76" stop-color="#f4b655"/><stop offset="1" stop-color="#c88a3e"/></linearGradient>
+    <g id="clownloach-body">
+      <use href="#fresh-loach" fill="url(#clownloach-pigment)" stroke="#c88a3e" stroke-width=".8"/>
+      <g clip-path="url(#fresh-loach-clip)"><path d="M-20 -9 L-13 -7 L-10 6 L-15 5Z M-9 -10 L-3 -12 L3 11 L-3 10Z M7 -11 L13 -8 L18 9 L13 8Z" fill="#333d3e" opacity="1"/></g>
+      <path d="M9 -3 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(13 -2) scale(0.58)"/><path d="M20 2 q5 2 5 5 M19 3 q3 3 2 6" fill="none" stroke="#bdac91" stroke-width="0.8" stroke-linecap="round"/>
+    </g>
+    <g id="clownloach-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#d46e41" stroke="#c88a3e" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="clownloach-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#d46e41" stroke="#c88a3e" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#d46e41" stroke="#c88a3e" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="clownloach-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#d46e41" stroke="#c88a3e" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="oscar-pigment" x2="0" y2="1"><stop stop-color="#444a45"/><stop offset=".48" stop-color="#786c50"/><stop offset=".76" stop-color="#786c50"/><stop offset="1" stop-color="#444a45"/></linearGradient>
+    <g id="oscar-body">
+      <use href="#fresh-cichlid" fill="url(#oscar-pigment)" stroke="#444a45" stroke-width=".8"/>
+      <g clip-path="url(#fresh-cichlid-clip)"><path d="M-16 -6 q6 1 5 6 t7 5 M-7 -11 q-1 6 5 7 t2 9 M4 -9 q-2 5 4 7 t3 6" fill="none" stroke="#d88245" stroke-width="2.1" opacity="1" stroke-linecap="round"/><circle cx="-16" cy="1" r="2.9" fill="#d38649"/><circle cx="-16" cy="1" r="1.7" fill="#393e3a"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.73)"/>
+    </g>
+    <g id="oscar-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#6e6253" stroke="#444a45" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="oscar-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#6e6253" stroke="#444a45" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#6e6253" stroke="#444a45" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="oscar-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#6e6253" stroke="#444a45" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="arowana-pigment" x2="0" y2="1"><stop stop-color="#76918d"/><stop offset=".48" stop-color="#cbd8c1"/><stop offset=".76" stop-color="#cbd8c1"/><stop offset="1" stop-color="#76918d"/></linearGradient>
+    <g id="arowana-body">
+      <use href="#fresh-arowana" fill="url(#arowana-pigment)" stroke="#76918d" stroke-width=".8"/>
+      <g clip-path="url(#fresh-arowana-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#e4dfbd" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><path d="M7 -4 Q16 -4 22 -6" fill="none" stroke="#b5b99e" stroke-width="0.8" opacity="1" stroke-linecap="round"/></g>
+      <path d="M12 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(16 -3) scale(0.56)"/><path d="M22 -5 l6 -4 M22 -5 l7 -2" fill="none" stroke="#c8c9b0" stroke-width="0.85" stroke-linecap="round"/>
+    </g>
+    <g id="arowana-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#adb9ad" stroke="#76918d" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="arowana-fins"><path d="M-22 -2 Q-22 -9 -16 -10 Q-10 -9 -4 -5Z" fill="#adb9ad" stroke="#76918d" stroke-width="0.7" stroke-linejoin="round"/><path d="M-21 2 Q-20 12 -12 11 L6 6Z" fill="#adb9ad" stroke="#76918d" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="arowana-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#adb9ad" stroke="#76918d" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="arapaima-pigment" x2="0" y2="1"><stop stop-color="#4e6e60"/><stop offset=".48" stop-color="#859987"/><stop offset=".76" stop-color="#859987"/><stop offset="1" stop-color="#4e6e60"/></linearGradient>
+    <g id="arapaima-body">
+      <use href="#fresh-arowana" fill="url(#arapaima-pigment)" stroke="#4e6e60" stroke-width=".8"/>
+      <g clip-path="url(#fresh-arowana-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#bf7d58" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><path d="M-16 -12 q5 9 1 23 M-12.2 -12 q5 9 1 23 M-8.4 -12 q5 9 1 23 M-4.600000000000001 -12 q5 9 1 23" fill="none" stroke="#b26450" stroke-width="1.4" opacity="0.84" stroke-linecap="round"/></g>
+      <path d="M12 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(16 -3) scale(0.56)"/>
+    </g>
+    <g id="arapaima-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#aa6755" stroke="#4e6e60" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="arapaima-fins"><path d="M-22 -2 Q-22 -9 -16 -10 Q-10 -9 -4 -5Z" fill="#aa6755" stroke="#4e6e60" stroke-width="0.7" stroke-linejoin="round"/><path d="M-21 2 Q-20 12 -12 11 L6 6Z" fill="#aa6755" stroke="#4e6e60" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="arapaima-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#aa6755" stroke="#4e6e60" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="redtailcat-pigment" x2="0" y2="1"><stop stop-color="#455b5c"/><stop offset=".48" stop-color="#84938a"/><stop offset=".76" stop-color="#84938a"/><stop offset="1" stop-color="#455b5c"/></linearGradient>
+    <g id="redtailcat-body">
+      <use href="#fresh-cat" fill="url(#redtailcat-pigment)" stroke="#455b5c" stroke-width=".8"/>
+      <g clip-path="url(#fresh-cat-clip)"><path d="M-20 0 Q-6 -1 5 0 Q17 2 23 0 L24 5 Q7 9 -20 3Z" fill="#eee3c8" opacity="1"/><circle cx="-15" cy="-6" r="0.65" fill="#3e4945"/><circle cx="-4" cy="1" r="0.87" fill="#3e4945"/><circle cx="7" cy="-3" r="1.09" fill="#3e4945"/><circle cx="-10" cy="4" r="0.65" fill="#3e4945"/><circle cx="1" cy="0" r="0.87" fill="#3e4945"/><circle cx="12" cy="-4" r="1.09" fill="#3e4945"/><circle cx="-5" cy="3" r="0.65" fill="#3e4945"/><circle cx="6" cy="-1" r="0.87" fill="#3e4945"/><circle cx="-11" cy="-5" r="1.09" fill="#3e4945"/><circle cx="0" cy="2" r="0.65" fill="#3e4945"/><circle cx="11" cy="-2" r="0.87" fill="#3e4945"/><circle cx="-6" cy="-6" r="1.09" fill="#3e4945"/><circle cx="5" cy="1" r="0.65" fill="#3e4945"/><circle cx="-12" cy="-3" r="0.87" fill="#3e4945"/></g>
+      <path d="M11 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(15 -3) scale(0.50)"/><path d="M20 1 Q27 1 32 4 M20 2 Q25 6 28 10 M21 1 Q27 -2 31 -3" fill="none" stroke="#c6c5af" stroke-width="0.8" stroke-linecap="round"/>
+    </g>
+    <g id="redtailcat-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#dd6542" stroke="#455b5c" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="redtailcat-fins"><path d="M-13 -5 Q-10 -9 -9 -16 Q-4 -15 2 -7Z" fill="#dd6542" stroke="#455b5c" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#dd6542" stroke="#455b5c" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="redtailcat-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#dd6542" stroke="#455b5c" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="sailfinpleco-pigment" x2="0" y2="1"><stop stop-color="#64594d"/><stop offset=".48" stop-color="#b49b73"/><stop offset=".76" stop-color="#b49b73"/><stop offset="1" stop-color="#64594d"/></linearGradient>
+    <g id="sailfinpleco-body">
+      <use href="#fresh-pleco" fill="url(#sailfinpleco-pigment)" stroke="#64594d" stroke-width=".8"/>
+      <g clip-path="url(#fresh-pleco-clip)"><circle cx="-15" cy="-6" r="0.65" fill="#574b3d"/><circle cx="-4" cy="1" r="0.87" fill="#574b3d"/><circle cx="7" cy="-3" r="1.09" fill="#574b3d"/><circle cx="-10" cy="4" r="0.65" fill="#574b3d"/><circle cx="1" cy="0" r="0.87" fill="#574b3d"/><circle cx="12" cy="-4" r="1.09" fill="#574b3d"/><circle cx="-5" cy="3" r="0.65" fill="#574b3d"/><circle cx="6" cy="-1" r="0.87" fill="#574b3d"/><circle cx="-11" cy="-5" r="1.09" fill="#574b3d"/><circle cx="0" cy="2" r="0.65" fill="#574b3d"/><circle cx="11" cy="-2" r="0.87" fill="#574b3d"/><circle cx="-6" cy="-6" r="1.09" fill="#574b3d"/><circle cx="5" cy="1" r="0.65" fill="#574b3d"/><circle cx="-12" cy="-3" r="0.87" fill="#574b3d"/><circle cx="-1" cy="4" r="1.09" fill="#574b3d"/><circle cx="10" cy="0" r="0.65" fill="#574b3d"/><circle cx="-7" cy="-4" r="0.87" fill="#574b3d"/><circle cx="4" cy="3" r="1.09" fill="#574b3d"/><circle cx="-13" cy="-1" r="0.65" fill="#574b3d"/><circle cx="-2" cy="-5" r="0.87" fill="#574b3d"/><circle cx="9" cy="2" r="1.09" fill="#574b3d"/><circle cx="-8" cy="-2" r="0.65" fill="#574b3d"/><circle cx="3" cy="-6" r="0.87" fill="#574b3d"/><circle cx="-14" cy="1" r="1.09" fill="#574b3d"/><circle cx="-3" cy="-3" r="0.65" fill="#574b3d"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#b79468" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M8 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(12 -3) scale(0.48)"/>
+    </g>
+    <g id="sailfinpleco-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#978460" stroke="#64594d" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="sailfinpleco-fins"><path d="M-17 -4 Q-17 -11 -14 -20 L-11 -17 L-7 -24 L-5 -20 L2 -26 Q2 -14 9 -5Z" fill="#978460" stroke="#64594d" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#978460" stroke="#64594d" stroke-width="0.65" stroke-linejoin="round"/><path d="M-14 -6 l2 -11 M-11 -7 l6 -13 M-7 -8 l7 -14" fill="none" stroke="#66533c" stroke-width="0.85" stroke-linecap="round"/></g>
+    <g id="sailfinpleco-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#978460" stroke="#64594d" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="alligatorgar-pigment" x2="0" y2="1"><stop stop-color="#69755c"/><stop offset=".48" stop-color="#a9aa81"/><stop offset=".76" stop-color="#a9aa81"/><stop offset="1" stop-color="#69755c"/></linearGradient>
+    <g id="alligatorgar-body">
+      <use href="#fresh-gar" fill="url(#alligatorgar-pigment)" stroke="#69755c" stroke-width=".8"/>
+      <g clip-path="url(#fresh-gar-clip)"><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#c4bd91" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/><circle cx="-15" cy="-6" r="0.65" fill="#5a5d43"/><circle cx="-4" cy="1" r="0.87" fill="#5a5d43"/><circle cx="7" cy="-3" r="1.09" fill="#5a5d43"/><circle cx="-10" cy="4" r="0.65" fill="#5a5d43"/><circle cx="1" cy="0" r="0.87" fill="#5a5d43"/><circle cx="12" cy="-4" r="1.09" fill="#5a5d43"/><circle cx="-5" cy="3" r="0.65" fill="#5a5d43"/><circle cx="6" cy="-1" r="0.87" fill="#5a5d43"/><circle cx="-11" cy="-5" r="1.09" fill="#5a5d43"/><circle cx="0" cy="2" r="0.65" fill="#5a5d43"/><circle cx="11" cy="-2" r="0.87" fill="#5a5d43"/><circle cx="-6" cy="-6" r="1.09" fill="#5a5d43"/><circle cx="5" cy="1" r="0.65" fill="#5a5d43"/><circle cx="-12" cy="-3" r="0.87" fill="#5a5d43"/><circle cx="-1" cy="4" r="1.09" fill="#5a5d43"/><circle cx="10" cy="0" r="0.65" fill="#5a5d43"/><circle cx="-7" cy="-4" r="0.87" fill="#5a5d43"/><circle cx="4" cy="3" r="1.09" fill="#5a5d43"/><path d="M12 .7 L29 0" fill="none" stroke="#655a46" stroke-width="0.6" opacity="1" stroke-linecap="round"/></g>
+      <path d="M7 -2.7 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(11 -1.7) scale(0.45)"/>
+    </g>
+    <g id="alligatorgar-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#969575" stroke="#69755c" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="alligatorgar-fins"><path d="M-22 -2 Q-22 -9 -16 -10 Q-10 -9 -4 -5Z" fill="#969575" stroke="#69755c" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#969575" stroke="#69755c" stroke-width="0.65" stroke-linejoin="round"/></g>
+    <g id="alligatorgar-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#969575" stroke="#69755c" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
+    <linearGradient id="giantgourami-pigment" x2="0" y2="1"><stop stop-color="#8e8a77"/><stop offset=".48" stop-color="#c8bca2"/><stop offset=".76" stop-color="#c8bca2"/><stop offset="1" stop-color="#8e8a77"/></linearGradient>
+    <g id="giantgourami-body">
+      <use href="#fresh-gourami" fill="url(#giantgourami-pigment)" stroke="#8e8a77" stroke-width=".8"/>
+      <g clip-path="url(#fresh-gourami-clip)"><path d="M-16 -12 q5 9 1 23 M-11.2 -12 q5 9 1 23 M-6.4 -12 q5 9 1 23 M-1.6000000000000014 -12 q5 9 1 23 M3.1999999999999993 -12 q5 9 1 23 M8 -12 q5 9 1 23" fill="none" stroke="#998e7e" stroke-width="1" opacity="0.84" stroke-linecap="round"/><path d="M-16 -6 q2 1.8 -.2 3 M-12.5 -6 q2 1.8 -.2 3 M-9 -6 q2 1.8 -.2 3 M-5.5 -6 q2 1.8 -.2 3 M-2 -6 q2 1.8 -.2 3 M1.5 -6 q2 1.8 -.2 3 M5 -6 q2 1.8 -.2 3 M8.5 -6 q2 1.8 -.2 3 M-14.5 -2.5 q2 1.8 -.2 3 M-11 -2.5 q2 1.8 -.2 3 M-7.5 -2.5 q2 1.8 -.2 3 M-4 -2.5 q2 1.8 -.2 3 M-0.5 -2.5 q2 1.8 -.2 3 M3 -2.5 q2 1.8 -.2 3 M6.5 -2.5 q2 1.8 -.2 3 M10 -2.5 q2 1.8 -.2 3 M-16 1 q2 1.8 -.2 3 M-12.5 1 q2 1.8 -.2 3 M-9 1 q2 1.8 -.2 3 M-5.5 1 q2 1.8 -.2 3 M-2 1 q2 1.8 -.2 3 M1.5 1 q2 1.8 -.2 3" fill="none" stroke="#dad1b6" stroke-width="0.65" opacity="0.7" stroke-linecap="round"/></g>
+      <path d="M10 -4 q-2 4 0 7" fill="none" stroke="#776f6380" stroke-width="0.65" stroke-linecap="round"/><use href="#eye" transform="translate(14 -3) scale(0.65)"/>
+    </g>
+    <g id="giantgourami-tail"><path d="M2 -2 Q-8 -4 -16 -8 Q-20 0 -15 8 Q-6 4 2 2Z" fill="#a99a83" stroke="#8e8a77" stroke-width="0.65" stroke-linejoin="round"/><use href="#fork-rays" opacity=".7"/></g>
+    <g id="giantgourami-fins"><path d="M-16 -4 Q-18 -8 -16 -12 L-15 -10 L-13 -15 L-11 -12 L-8 -17 L-6 -14 Q0 -19 7 -10 L10 -6Z" fill="#a99a83" stroke="#8e8a77" stroke-width="0.7" stroke-linejoin="round"/><path d="M-11 5 L-13 13 Q-5 12 0 7Z" fill="#a99a83" stroke="#8e8a77" stroke-width="0.65" stroke-linejoin="round"/><path d="M6 6 Q2 17 -9 24 M9 6 Q6 18 -3 22" fill="none" stroke="#a99a83" stroke-width="1" stroke-linecap="round"/></g>
+    <g id="giantgourami-pectoral" opacity=".8"><path d="M2 -2 Q-3 -1 -10 6 Q-6 9 -1 5Z" fill="#a99a83" stroke="#8e8a77" stroke-width="0.5" stroke-linejoin="round"/><path d="M0 0 l-6 5" fill="none" stroke="#f4e7c7" stroke-width="0.55" stroke-linecap="round"/></g>
   </defs>
 
   <use href="#guppy-mint-body" transform="translate(96 96) scale(2.4)"/>
@@ -1032,4 +1330,124 @@
   <use href="#yellow-tang-tail" transform="translate(1056 3744) scale(2.4)"/>
   <use href="#yellow-tang-fins" transform="translate(1248 3744) scale(2.4)"/>
   <use href="#yellow-tang-pectoral" transform="translate(1440 3744) scale(2.4)"/>
+  <use href="#whitecloud-body" transform="translate(1632 96) scale(2.4)"/>
+  <use href="#whitecloud-tail" transform="translate(1824 96) scale(2.4)"/>
+  <use href="#whitecloud-fins" transform="translate(2016 96) scale(2.4)"/>
+  <use href="#whitecloud-pectoral" transform="translate(2208 96) scale(2.4)"/>
+  <use href="#goldbarb-body" transform="translate(2400 96) scale(2.4)"/>
+  <use href="#goldbarb-tail" transform="translate(2592 96) scale(2.4)"/>
+  <use href="#goldbarb-fins" transform="translate(2784 96) scale(2.4)"/>
+  <use href="#goldbarb-pectoral" transform="translate(2976 96) scale(2.4)"/>
+  <use href="#odessabarb-body" transform="translate(1632 288) scale(2.4)"/>
+  <use href="#odessabarb-tail" transform="translate(1824 288) scale(2.4)"/>
+  <use href="#odessabarb-fins" transform="translate(2016 288) scale(2.4)"/>
+  <use href="#odessabarb-pectoral" transform="translate(2208 288) scale(2.4)"/>
+  <use href="#silvertip-body" transform="translate(2400 288) scale(2.4)"/>
+  <use href="#silvertip-tail" transform="translate(2592 288) scale(2.4)"/>
+  <use href="#silvertip-fins" transform="translate(2784 288) scale(2.4)"/>
+  <use href="#silvertip-pectoral" transform="translate(2976 288) scale(2.4)"/>
+  <use href="#xray-body" transform="translate(1632 480) scale(2.4)"/>
+  <use href="#xray-tail" transform="translate(1824 480) scale(2.4)"/>
+  <use href="#xray-fins" transform="translate(2016 480) scale(2.4)"/>
+  <use href="#xray-pectoral" transform="translate(2208 480) scale(2.4)"/>
+  <use href="#penguin-body" transform="translate(2400 480) scale(2.4)"/>
+  <use href="#penguin-tail" transform="translate(2592 480) scale(2.4)"/>
+  <use href="#penguin-fins" transform="translate(2784 480) scale(2.4)"/>
+  <use href="#penguin-pectoral" transform="translate(2976 480) scale(2.4)"/>
+  <use href="#diamond-body" transform="translate(1632 672) scale(2.4)"/>
+  <use href="#diamond-tail" transform="translate(1824 672) scale(2.4)"/>
+  <use href="#diamond-fins" transform="translate(2016 672) scale(2.4)"/>
+  <use href="#diamond-pectoral" transform="translate(2208 672) scale(2.4)"/>
+  <use href="#hatchet-body" transform="translate(2400 672) scale(2.4)"/>
+  <use href="#hatchet-tail" transform="translate(2592 672) scale(2.4)"/>
+  <use href="#hatchet-fins" transform="translate(2784 672) scale(2.4)"/>
+  <use href="#hatchet-pectoral" transform="translate(2976 672) scale(2.4)"/>
+  <use href="#pencil-body" transform="translate(1632 864) scale(2.4)"/>
+  <use href="#pencil-tail" transform="translate(1824 864) scale(2.4)"/>
+  <use href="#pencil-fins" transform="translate(2016 864) scale(2.4)"/>
+  <use href="#pencil-pectoral" transform="translate(2208 864) scale(2.4)"/>
+  <use href="#neonrainbow-body" transform="translate(2400 864) scale(2.4)"/>
+  <use href="#neonrainbow-tail" transform="translate(2592 864) scale(2.4)"/>
+  <use href="#neonrainbow-fins" transform="translate(2784 864) scale(2.4)"/>
+  <use href="#neonrainbow-pectoral" transform="translate(2976 864) scale(2.4)"/>
+  <use href="#honey-body" transform="translate(1632 1056) scale(2.4)"/>
+  <use href="#honey-tail" transform="translate(1824 1056) scale(2.4)"/>
+  <use href="#honey-fins" transform="translate(2016 1056) scale(2.4)"/>
+  <use href="#honey-pectoral" transform="translate(2208 1056) scale(2.4)"/>
+  <use href="#paradise-body" transform="translate(2400 1056) scale(2.4)"/>
+  <use href="#paradise-tail" transform="translate(2592 1056) scale(2.4)"/>
+  <use href="#paradise-fins" transform="translate(2784 1056) scale(2.4)"/>
+  <use href="#paradise-pectoral" transform="translate(2976 1056) scale(2.4)"/>
+  <use href="#krib-body" transform="translate(1632 1248) scale(2.4)"/>
+  <use href="#krib-tail" transform="translate(1824 1248) scale(2.4)"/>
+  <use href="#krib-fins" transform="translate(2016 1248) scale(2.4)"/>
+  <use href="#krib-pectoral" transform="translate(2208 1248) scale(2.4)"/>
+  <use href="#ram-body" transform="translate(2400 1248) scale(2.4)"/>
+  <use href="#ram-tail" transform="translate(2592 1248) scale(2.4)"/>
+  <use href="#ram-fins" transform="translate(2784 1248) scale(2.4)"/>
+  <use href="#ram-pectoral" transform="translate(2976 1248) scale(2.4)"/>
+  <use href="#peppercory-body" transform="translate(1632 1440) scale(2.4)"/>
+  <use href="#peppercory-tail" transform="translate(1824 1440) scale(2.4)"/>
+  <use href="#peppercory-fins" transform="translate(2016 1440) scale(2.4)"/>
+  <use href="#peppercory-pectoral" transform="translate(2208 1440) scale(2.4)"/>
+  <use href="#glasscat-body" transform="translate(2400 1440) scale(2.4)"/>
+  <use href="#glasscat-tail" transform="translate(2592 1440) scale(2.4)"/>
+  <use href="#glasscat-fins" transform="translate(2784 1440) scale(2.4)"/>
+  <use href="#glasscat-pectoral" transform="translate(2976 1440) scale(2.4)"/>
+  <use href="#hillstream-body" transform="translate(1632 1632) scale(2.4)"/>
+  <use href="#hillstream-tail" transform="translate(1824 1632) scale(2.4)"/>
+  <use href="#hillstream-fins" transform="translate(2016 1632) scale(2.4)"/>
+  <use href="#hillstream-pectoral" transform="translate(2208 1632) scale(2.4)"/>
+  <use href="#clownpleco-body" transform="translate(2400 1632) scale(2.4)"/>
+  <use href="#clownpleco-tail" transform="translate(2592 1632) scale(2.4)"/>
+  <use href="#clownpleco-fins" transform="translate(2784 1632) scale(2.4)"/>
+  <use href="#clownpleco-pectoral" transform="translate(2976 1632) scale(2.4)"/>
+  <use href="#koi-body" transform="translate(1632 1824) scale(2.4)"/>
+  <use href="#koi-tail" transform="translate(1824 1824) scale(2.4)"/>
+  <use href="#koi-fins" transform="translate(2016 1824) scale(2.4)"/>
+  <use href="#koi-pectoral" transform="translate(2208 1824) scale(2.4)"/>
+  <use href="#bala-body" transform="translate(2400 1824) scale(2.4)"/>
+  <use href="#bala-tail" transform="translate(2592 1824) scale(2.4)"/>
+  <use href="#bala-fins" transform="translate(2784 1824) scale(2.4)"/>
+  <use href="#bala-pectoral" transform="translate(2976 1824) scale(2.4)"/>
+  <use href="#tinfoil-body" transform="translate(1632 2016) scale(2.4)"/>
+  <use href="#tinfoil-tail" transform="translate(1824 2016) scale(2.4)"/>
+  <use href="#tinfoil-fins" transform="translate(2016 2016) scale(2.4)"/>
+  <use href="#tinfoil-pectoral" transform="translate(2208 2016) scale(2.4)"/>
+  <use href="#flagtail-body" transform="translate(2400 2016) scale(2.4)"/>
+  <use href="#flagtail-tail" transform="translate(2592 2016) scale(2.4)"/>
+  <use href="#flagtail-fins" transform="translate(2784 2016) scale(2.4)"/>
+  <use href="#flagtail-pectoral" transform="translate(2976 2016) scale(2.4)"/>
+  <use href="#clownloach-body" transform="translate(1632 2208) scale(2.4)"/>
+  <use href="#clownloach-tail" transform="translate(1824 2208) scale(2.4)"/>
+  <use href="#clownloach-fins" transform="translate(2016 2208) scale(2.4)"/>
+  <use href="#clownloach-pectoral" transform="translate(2208 2208) scale(2.4)"/>
+  <use href="#oscar-body" transform="translate(2400 2208) scale(2.4)"/>
+  <use href="#oscar-tail" transform="translate(2592 2208) scale(2.4)"/>
+  <use href="#oscar-fins" transform="translate(2784 2208) scale(2.4)"/>
+  <use href="#oscar-pectoral" transform="translate(2976 2208) scale(2.4)"/>
+  <use href="#arowana-body" transform="translate(1632 2400) scale(2.4)"/>
+  <use href="#arowana-tail" transform="translate(1824 2400) scale(2.4)"/>
+  <use href="#arowana-fins" transform="translate(2016 2400) scale(2.4)"/>
+  <use href="#arowana-pectoral" transform="translate(2208 2400) scale(2.4)"/>
+  <use href="#arapaima-body" transform="translate(2400 2400) scale(2.4)"/>
+  <use href="#arapaima-tail" transform="translate(2592 2400) scale(2.4)"/>
+  <use href="#arapaima-fins" transform="translate(2784 2400) scale(2.4)"/>
+  <use href="#arapaima-pectoral" transform="translate(2976 2400) scale(2.4)"/>
+  <use href="#redtailcat-body" transform="translate(1632 2592) scale(2.4)"/>
+  <use href="#redtailcat-tail" transform="translate(1824 2592) scale(2.4)"/>
+  <use href="#redtailcat-fins" transform="translate(2016 2592) scale(2.4)"/>
+  <use href="#redtailcat-pectoral" transform="translate(2208 2592) scale(2.4)"/>
+  <use href="#sailfinpleco-body" transform="translate(2400 2592) scale(2.4)"/>
+  <use href="#sailfinpleco-tail" transform="translate(2592 2592) scale(2.4)"/>
+  <use href="#sailfinpleco-fins" transform="translate(2784 2592) scale(2.4)"/>
+  <use href="#sailfinpleco-pectoral" transform="translate(2976 2592) scale(2.4)"/>
+  <use href="#alligatorgar-body" transform="translate(1632 2784) scale(2.4)"/>
+  <use href="#alligatorgar-tail" transform="translate(1824 2784) scale(2.4)"/>
+  <use href="#alligatorgar-fins" transform="translate(2016 2784) scale(2.4)"/>
+  <use href="#alligatorgar-pectoral" transform="translate(2208 2784) scale(2.4)"/>
+  <use href="#giantgourami-body" transform="translate(2400 2784) scale(2.4)"/>
+  <use href="#giantgourami-tail" transform="translate(2592 2784) scale(2.4)"/>
+  <use href="#giantgourami-fins" transform="translate(2784 2784) scale(2.4)"/>
+  <use href="#giantgourami-pectoral" transform="translate(2976 2784) scale(2.4)"/>
 </svg>

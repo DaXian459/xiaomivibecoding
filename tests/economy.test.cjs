@@ -219,7 +219,7 @@ test('offline cap locked at departure, partial seconds, clock rollback and repea
   assert.equal(E.catchUp(g, now * 4).seconds, 28800);
 });
 
-test('v1 migration keeps legacy unlocks, IDs and partial payouts without paying first rewards twice', () => {
+test('v1 migration keeps IDs, catalog and partial payouts without paying first rewards twice', () => {
   const g = tank(Array(12).fill('guppy'));
   g.adultCount = 3;
   g.fish.forEach((item, i) => Object.assign(item, { adult: i < 3, growth: i < 3 ? 100 : 99.5, healthySteps: 90 }));
@@ -229,15 +229,11 @@ test('v1 migration keeps legacy unlocks, IDs and partial payouts without paying 
   assert.equal(g.coinUnits, 0);
   assert.deepEqual(g.catalog, ['guppy']);
   assert.equal(g.nextId, 13);
-  assert.equal(E.unlocked(g, 3), true);
-  assert.equal(E.unlocked(g, 4), false);
   g.tankCount = 1;
   assert.ok(E.moveExhibitFish(g, 1, true));
   E.advance(g, 1);
   assert.equal(g.coins, 34); // 65 coins/minute for this second, with no new species reward.
   assert.deepEqual(g.catalog, ['guppy']);
-  g.catalog.push('panda', 'oto', 'neon');
-  assert.equal(E.unlocked(g, 4), true);
 });
 
 test('purchased tanks hold five adults each and reuse vacant slots', () => {
@@ -265,6 +261,21 @@ function breedingTank(kinds = ['guppy', 'guppy']) {
   game.tankCount = 2;
   return game;
 }
+
+test('large freshwater schools earn their exhibition bonus and breed through offline settlement', () => {
+  assert.equal(Object.keys(E.baseRates).length, 66);
+  for (const species of ['bala', 'tinfoil']) {
+    const g = breedingTank([species, species, species]);
+    g.catalog.push('guppy', 'neon');
+    E.registerExhibits(g);
+    assert.ok(g.exhibits.school);
+    assert.ok(Math.abs(E.rate(g) - 3 * E.baseRates[species] * 1.25 * 1.4) < 1e-9);
+    const { born } = E.catchUp(g, 300000);
+    assert.equal(born.length, 1);
+    assert.equal(born[0].fish.species, species);
+    assert.equal(born[0].fish.adult, false);
+  }
+});
 
 test('forced glow affects only births while enabled and leaves the natural draw sequence intact', () => {
   const g = breedingTank();
@@ -382,6 +393,27 @@ test('full tanks keep one pending birth, serve longest wait first, and discard i
   assert.ok(E.moveExhibitFish(tie, 5, false));
   E.advance(tie, 1, [], options);
   assert.equal(tie.reserve.at(-1).species, 'guppy');
+});
+
+test('overflow settings only filter routed births and preserve blocked rolls', () => {
+  const g = breedingTank();
+  Object.assign(g, { capacity: 2, autoNursery: true, nurseryGlowOnly: true, birthSeed: 0, tankCount: 0 });
+  E.advance(g, 350);
+  assert.equal(g.birthSeed, 0);
+  g.tankCount = 1;
+  E.advance(g, 1);
+  assert.equal(g.reserve.length, 0);
+  assert.equal(g.breeding[0].seconds, 0);
+  const born = [];
+  E.advance(g, 300, [], { born, forceGlow: true });
+  assert.equal(born[0].tank, 1);
+  assert.equal(g.reserve[0].slot, 0);
+  assert.equal(g.reserve[0].glow, true);
+  g.capacity = 3;
+  g.birthSeed = 0;
+  E.advance(g, 300);
+  assert.equal(g.fish.length, 3);
+  assert.equal(g.fish[2].glow, false);
 });
 
 test('offline births preserve queue, random outcomes, maturation and repeat-resume balance', () => {

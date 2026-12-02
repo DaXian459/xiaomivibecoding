@@ -14,18 +14,23 @@ const AquariumEconomy = (() => {
   const foodLife = 720;
   const waterUnitsPerPoint = 1000;
   const baseRates = { guppy: 8, neon: 10, zebra: 10, rasbora: 10, cherry: 12, rummy: 12,
+    whitecloud: 11, goldbarb: 14, odessabarb: 16, silvertip: 12, xray: 14, penguin: 16,
+    diamond: 19, hatchet: 17, pencil: 15, neonrainbow: 22, honey: 16, paradise: 19,
+    krib: 21, ram: 19, peppercory: 15, glasscat: 23, hillstream: 22, clownpleco: 25,
+    koi: 22, bala: 27, tinfoil: 30, flagtail: 32, clownloach: 28, oscar: 34,
+    arowana: 43, arapaima: 58, redtailcat: 46, sailfinpleco: 36, alligatorgar: 51, giantgourami: 39,
     skirt: 12, panda: 14, angel: 16, oto: 14, gourami: 16, betta: 16, discus: 22,
     cardinal: 15, glowlight: 11, ember: 9, lemon: 13, blackneon: 13, serpae: 14, bleedingheart: 18, congo: 28,
     pearldanio: 11, celestial: 17, chili: 13, scissortail: 16, tigerbarb: 14, denison: 25, rosybarb: 15,
     platy: 9, swordtail: 14, molly: 15, pearlgourami: 22, bronzecory: 16, kuhli: 19, bristlenose: 20, boesemani: 32 };
-  const schoolSpecies = ['neon', 'zebra', 'rasbora', 'rummy'];
+  const schoolSpecies = ['neon', 'zebra', 'rasbora', 'rummy', 'bala', 'tinfoil'];
   const bottomSpecies = ['panda', 'oto'];
   const breedingSeconds = 300;
   const glowColors = ['jade', 'amber', 'rose', 'violet', 'azure', 'pearl'];
   const defaultSpeciesOrder = Object.keys(baseRates);
 
   function breedingFields() {
-    return { breeding: [], birthSeed: Math.floor(Math.random() * 0x100000000) };
+    return { breeding: [], birthSeed: Math.floor(Math.random() * 0x100000000), autoNursery: false, nurseryGlowOnly: false };
   }
 
   function fields(now) {
@@ -134,10 +139,6 @@ const AquariumEconomy = (() => {
     return true;
   }
 
-  function requiredSpecies(tier) {
-    return tier === 3 ? 4 : tier;
-  }
-
   function salePrice(fish, shopPrice) {
     return fish.adult ? shopPrice : Math.floor(shopPrice / 2);
   }
@@ -161,10 +162,6 @@ const AquariumEconomy = (() => {
     resetUnpaired(game, resets);
     game.coins += offer.value;
     return offer;
-  }
-
-  function unlocked(game, tier) {
-    return game.legacyTier >= tier || game.catalog.length >= requiredSpecies(tier);
   }
 
   function offlineLimit(game) {
@@ -237,7 +234,8 @@ const AquariumEconomy = (() => {
           game.breeding.push(group);
         }
         if (group.seconds < breedingSeconds) seconds = Math.min(seconds, breedingSeconds - group.seconds);
-        else if (residents.length < (tank === 0 ? game.capacity : tankSize)) seconds = 1;
+        else if (residents.length < (tank === 0 ? game.capacity : tankSize) ||
+          (tank === 0 && game.autoNursery === true && game.reserve.length < game.tankCount * tankSize)) seconds = 1;
       }
     }
     return seconds;
@@ -251,21 +249,30 @@ const AquariumEconomy = (() => {
       speciesOrder.indexOf(a.species) - speciesOrder.indexOf(b.species));
     for (const group of ready) {
       const residents = tanks.get(group.tank);
-      if (residents.length >= (group.tank === 0 ? game.capacity : tankSize)) continue;
+      let destination = group.tank;
+      if (residents.length >= (group.tank === 0 ? game.capacity : tankSize)) {
+        if (group.tank !== 0 || game.autoNursery !== true) continue;
+        const slot = freeSlot(game);
+        if (slot < 0) continue;
+        destination = 1 + Math.floor(slot / tankSize);
+      }
       const parent = residents.find(f => f.adult && f.species === group.species);
       // Persist the random stream so segmented offline settlement makes the same draws.
       game.birthSeed = (Math.imul(game.birthSeed, 1664525) + 1013904223) >>> 0;
+      const glow = forceGlow || game.birthSeed / 0x100000000 < 0.1;
+      group.seconds = 0;
+      if (destination !== group.tank && game.nurseryGlowOnly === true && !glow) continue;
       const fish = { id: game.nextId++, species: group.species, x: parent.x, y: parent.y, angle: parent.angle,
-        health: 100, hunger: 20, growth: 0, adult: false, glow: forceGlow || game.birthSeed / 0x100000000 < 0.1 };
+        health: 100, hunger: 20, growth: 0, adult: false, glow };
       // Low bits distribute the colors across the entire range of successful glow rolls.
       if (fish.glow) fish.glowColor = glowColors[(game.birthSeed >>> 8) % glowColors.length];
-      if (group.tank > 0) {
-        fish.slot = freeSlot(game, group.tank);
+      if (destination > 0) {
+        fish.slot = freeSlot(game, destination);
         game.reserve.push(fish);
       }
-      residents.push(fish);
-      born?.push({ tank: group.tank, fish });
-      group.seconds = 0;
+      if (!tanks.has(destination)) tanks.set(destination, []);
+      tanks.get(destination).push(fish);
+      born?.push({ tank: destination, fish });
     }
   }
 
@@ -378,7 +385,7 @@ const AquariumEconomy = (() => {
 
   return { fields, breedingFields, breedingSeconds, tankResidents, tankSize, tankPrice, buyTank, unitsPerCoin, baseRates, capacityLevels, initialCapacity, maxCapacity,
     stepsPerSecond, foodLife, schoolSpecies, bottomSpecies, glowColors,
-    rate, goodCare, schooling, matureCounts, requiredSpecies, unlocked, registerExhibits, offlineLimit,
+    rate, goodCare, schooling, matureCounts, registerExhibits, offlineLimit,
     investment, invest, moveExhibitFish, salePrice, quoteSale, sellFish, starterPrice, advance, polluteWater, catchUp, migrate };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AquariumEconomy;
