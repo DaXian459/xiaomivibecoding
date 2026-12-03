@@ -1450,15 +1450,9 @@
       const stage = element('small');
       const traits = createFishTraits(item, species);
       const media = element('div', 'catalog-media');
-      const references = [['实拍图片', 'Category:', photoCategories[species.id]]];
-      if (Object.hasOwn(speciesVideos, species.id)) references.push(['游动视频', 'File:', speciesVideos[species.id]]);
-      for (const [label, namespace, title] of references) {
-        const link = element('a', '', label);
-        link.href = 'https://commons.wikimedia.org/wiki/' + namespace + encodeURIComponent(title.replaceAll(' ', '_'));
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', `${species.name}的${label}（在新标签打开）`);
-        media.append(link);
+      media.append(element('small', '', '图片参考 · Wikimedia Commons Category:' + photoCategories[species.id]));
+      if (Object.hasOwn(speciesVideos, species.id)) {
+        media.append(element('small', '', '视频参考 · Wikimedia Commons File:' + speciesVideos[species.id]));
       }
       traits.append(media);
       details.append(element('strong', '', species.name), classification(species), stage);
@@ -2997,30 +2991,30 @@
   for (const [action, control] of Object.entries(controls)) {
     control.button.addEventListener('click', () => performCare(action));
   }
-  debugControls.toggle.addEventListener('click', toggleDebug);
-  debugControls.pause.addEventListener('click', () => {
+  debugControls.toggle?.addEventListener('click', toggleDebug);
+  debugControls.pause?.addEventListener('click', () => {
     if (!debugSession) return;
     debugSession.paused = !debugSession.paused;
     lastFrame = null;
     renderDebugPanel();
   });
-  debugControls.step.addEventListener('click', () => {
+  debugControls.step?.addEventListener('click', () => {
     if (!debugSession?.paused) return;
     for (let step = 0; step < STEPS_PER_SECOND; step++) stepGame();
     flushGameChanges();
   });
-  debugControls.speed.addEventListener('change', () => {
+  debugControls.speed?.addEventListener('change', () => {
     if (!debugSession) return;
     debugSession.speed = Number(debugControls.speed.value);
     lastFrame = null;
   });
-  debugControls.coins.addEventListener('click', () => {
+  debugControls.coins?.addEventListener('click', () => {
     if (!debugSession) return;
     game.coins += 100;
     setText(feedback, '调试进度已增加 100 金币。');
     renderPanel();
   });
-  debugControls.growth.addEventListener('click', () => {
+  debugControls.growth?.addEventListener('click', () => {
     if (!debugSession) return;
     for (const fish of game.fish) {
       if (fish.adult) continue;
@@ -3031,7 +3025,7 @@
     setText(feedback, '幼鱼已接近长成，良好照料下再过一秒即可育成。');
     renderPanel();
   });
-  debugControls.dirty.addEventListener('click', () => {
+  debugControls.dirty?.addEventListener('click', () => {
     if (!debugSession) return;
     game.water = 25;
     game.clean = 25;

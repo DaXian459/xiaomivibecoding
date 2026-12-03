@@ -429,14 +429,14 @@ async function run(browser) {
     await visitView('collection');
     const catalog = await evaluate(`Array.from(document.querySelectorAll('#catalog-list li'), card => ({
       notes: Array.from(card.querySelectorAll('.fish-traits > p'), note => note.textContent),
-      references: Array.from(card.querySelectorAll('.catalog-media a'), link => new URL(link.href).pathname),
+      references: Array.from(card.querySelectorAll('.catalog-media small'), note => note.textContent),
     }))`);
     assert.equal(catalog.length, 66);
-    assert.equal(catalog.filter(card => card.references.some(path => path.startsWith('/wiki/File:'))).length, 6);
+    assert.equal(catalog.filter(card => card.references.some(note => note.startsWith('视频参考 · Wikimedia Commons File:'))).length, 6);
     for (const { notes, references } of catalog) {
       assert.match(notes[0], /^习性 · .+/);
       assert.match(notes[1], /^特点 · .+/);
-      assert.match(references[0], /^\/wiki\/Category:[^/]+$/);
+      assert.match(references[0], /^图片参考 · Wikimedia Commons Category:.+$/);
     }
 
     assert.equal(await evaluate('document.querySelector("#marine").hidden'), true);

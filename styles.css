@@ -453,8 +453,6 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .catalog-list .fish-icon { width: 4rem; height: 2.8rem; }
 .catalog-list .fish-traits { grid-column: 1 / -1; }
 .catalog-media { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin-top: .45rem; }
-.catalog-media a { color: var(--mint); }
-.catalog-media a:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .catalog-list li:not(.collected) .fish-icon { filter: saturate(.75); }
 .catalog-list .collected { border-color: #548d78; }
 @media (max-width: 60rem) {
@@ -666,4 +664,22 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
   .tank-stats dt { gap: .15rem; font-size: clamp(10px, 2.9vw, 13px); white-space: nowrap; }
   .tank-stats dd { font-size: clamp(13px, 3.6vw, 19px); white-space: nowrap; }
   .tank-stats small { font-size: .7em; }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --host-top-inset: calc(7.2px + env(safe-area-inset-top, 0px));
+    scroll-padding-top: calc(4rem + var(--host-top-inset));
+  }
+  :root[data-xiaomi-host] {
+    --host-top-inset: calc(clamp(64px, 16.5vw, 76px) + env(safe-area-inset-top, 0px));
+  }
+  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .gallery-mobile-bar { padding-top: var(--host-top-inset); }
+  #sound-toggle { top: var(--host-top-inset); }
+  .gallery-drawer .gallery-nav {
+    padding-top: calc(1rem + var(--host-top-inset));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  #gallery-menu-close { top: calc(1rem + var(--host-top-inset)); }
 }
