@@ -725,6 +725,12 @@ async function run(browser) {
     assert.equal(await evaluate(node('#sound-toggle') + ".getAttribute('aria-pressed')"), 'false');
     for (const width of [320, 390]) {
       await layout(width, true);
+      await visitView('reserve');
+      assert.equal(await text('#gallery-mobile-title'), '候展区');
+      const [title, menu, sound] = await evaluate(`['#gallery-mobile-title', '#gallery-menu-toggle', '#sound-toggle']
+        .map(selector => document.querySelector(selector).getBoundingClientRect().toJSON())`);
+      assert.ok(title.right <= menu.left && menu.right < sound.left);
+      assert.ok(Math.abs(menu.top - sound.top) < 1);
       await visitView('aquarium');
       assert.ok(await evaluate("getComputedStyle(document.querySelector('#aquarium .tank-stats')).gridTemplateColumns.split(' ').length === 4"));
     }

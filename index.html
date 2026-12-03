@@ -7,6 +7,11 @@
   <title>我的鱼缸</title>
   <link rel="icon" href="assets/favicon.ico" sizes="16x16 32x32">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+  <script>
+    if (new URLSearchParams(location.search).get('preview') === 'standalone') {
+      document.documentElement.setAttribute('data-standalone-preview', '');
+    }
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script src="economy.js" defer></script>
   <script src="tank-motion.js" defer></script>
@@ -24,7 +29,6 @@
     <button type="button" id="gallery-menu-toggle" class="gallery-menu-button" aria-label="打开导航" aria-haspopup="dialog" aria-controls="gallery-drawer" aria-expanded="false">
       <span class="gallery-menu-icon" aria-hidden="true"></span>
     </button>
-  </div>
   <button type="button" id="sound-toggle" aria-label="声音" aria-pressed="false" title="开启声音">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
       <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -32,6 +36,7 @@
       <path class="volume-off" d="m16 9 6 6m0-6-6 6"/>
     </svg>
   </button>
+  </div>
   <dialog id="gallery-drawer" class="gallery-drawer" aria-label="展馆菜单">
     <button type="button" id="gallery-menu-close" class="gallery-menu-button" aria-label="关闭导航" autofocus>×</button>
   </dialog>

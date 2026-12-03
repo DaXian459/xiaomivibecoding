@@ -303,7 +303,7 @@ h3 { font-size: 1rem; line-height: 1.4; }
 
 .shop-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: .55rem;
   padding: .52rem .58rem;
@@ -382,7 +382,7 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 
 /* A quiet navigation rail keeps the aquarium and its working controls in view. */
 .gallery-shell { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); min-height: 100vh; }
-.gallery-mobile-bar { display: none; }
+.gallery-mobile-bar { display: contents; }
 .sound-settings { border-top: 1px solid var(--line); margin-top: 1rem; padding: .4rem .65rem; font-size: .875rem; }
 .sound-settings summary { color: var(--mint); }
 .sound-settings label { display: flex; align-items: center; gap: .45rem; min-height: 44px; }
@@ -456,13 +456,14 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .catalog-list li:not(.collected) .fish-icon { filter: saturate(.75); }
 .catalog-list .collected { border-color: #548d78; }
 @media (max-width: 60rem) {
-  .gallery-shell { grid-template-columns: minmax(0, 1fr); }
+  .gallery-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .gallery-shell > .gallery-nav { display: none; }
   .gallery-mobile-bar {
     position: sticky;
     top: 0;
     z-index: 4;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: .75rem;
     padding: .45rem 1rem;
@@ -603,8 +604,8 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 #reserve > #sale-controls { margin-top: .8rem; }
 #shop-panel > .shop-card { display: flex; justify-content: space-between; align-items: center; }
 
-.gallery-mobile-bar h1 { margin: 0; font-size: 1.1rem; }
-#gallery-menu-toggle { margin-left: auto; }
+.gallery-mobile-bar h1 { margin: 0; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .gallery-mobile-bar .brand-mark { width: 2rem; height: 2rem; }
 .panel, .tank { border-radius: .75rem; }
 .tank-stats, .fish-icon { background: var(--inset); }
@@ -656,8 +657,8 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 #sound-toggle svg { width: 22px; height: 22px; }
 #sound-toggle[aria-pressed="false"] .volume-on,
 #sound-toggle[aria-pressed="true"] .volume-off { display: none; }
-@media (min-width: 60.01rem) { .page { padding-top: 3.6rem; } }
-@media (max-width: 60rem) { .gallery-mobile-bar { padding-right: 4.5rem; } }
+@media (width > 60rem) { .page { padding-top: 3.6rem; } .gallery-mobile-bar > :not(#sound-toggle) { display: none; } }
+@media (max-width: 60rem) { #sound-toggle { position: static; } }
 @media (max-width: 40rem) {
   .care .tank-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tank-stats .stat { padding-inline: .2rem; }
@@ -668,15 +669,13 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 
 @media (max-width: 760px) {
   :root {
-    --host-top-inset: calc(7.2px + env(safe-area-inset-top, 0px));
+    --host-top-inset: calc(clamp(64px, 16.5vw, 76px) + env(safe-area-inset-top, 0px));
     scroll-padding-top: calc(4rem + var(--host-top-inset));
   }
-  :root[data-xiaomi-host] {
-    --host-top-inset: calc(clamp(64px, 16.5vw, 76px) + env(safe-area-inset-top, 0px));
-  }
+  :root[data-standalone-preview] { --host-top-inset: env(safe-area-inset-top, 0px); }
   body { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .gallery-mobile-bar { padding-top: var(--host-top-inset); }
-  #sound-toggle { top: var(--host-top-inset); }
+  .gallery-mobile-bar { padding-top: calc(var(--host-top-inset) + .45rem); }
+
   .gallery-drawer .gallery-nav {
     padding-top: calc(1rem + var(--host-top-inset));
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
