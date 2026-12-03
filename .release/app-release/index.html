@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-xiaomi-host lang="zh-CN">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,8 +10,10 @@
   <link rel="stylesheet" href="styles.css">
   <script src="economy.js" defer></script>
   <script src="tank-motion.js" defer></script>
+  <script src="motion-runtime.js" defer></script>
   <script src="sound.js" defer></script>
   <script src="marine.js" defer></script>
+  <script src="freshwater-gl.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -48,6 +50,7 @@
         <div class="care-heading">
           <h2 id="care-title">照料</h2><span id="care-bonus" class="capacity"></span>
           <p id="care-reasons" class="panel-detail"></p>
+          <button type="button" id="debug-toggle" class="debug-toggle" aria-controls="debug-panel" aria-expanded="false">调试模式</button>
         </div>
         <div class="care-tools">
           <dl class="tank-stats" aria-label="鱼缸状态">
@@ -87,6 +90,31 @@
         </div>
         <p id="storage-notice" class="storage-notice" role="status" hidden></p>
 
+        <section id="debug-panel" class="debug-panel" aria-label="调试模式" hidden>
+          <p class="debug-note">调试使用临时进度。随时退出可恢复正常游玩。</p>
+          <dl class="debug-stats">
+            <div><dt>模拟时间</dt><dd id="debug-time"></dd></div>
+            <div><dt>缸内鱼食</dt><dd id="debug-food"></dd></div>
+            <div><dt>成鱼数</dt><dd id="debug-adults"></dd></div>
+          </dl>
+          <div class="debug-actions">
+            <button type="button" id="debug-pause">暂停模拟</button>
+            <button type="button" id="debug-step" disabled>前进 1 秒</button>
+            <label class="debug-speed" for="debug-speed">模拟速度
+              <select id="debug-speed">
+                <option value="1">1×</option>
+                <option value="5">5×</option>
+                <option value="20">20×</option>
+              </select>
+            </label>
+          </div>
+          <div class="debug-actions">
+            <button type="button" id="debug-coins">金币 +100</button>
+            <button type="button" id="debug-growth">让幼鱼接近长成</button>
+            <button type="button" id="debug-dirty">水质、清洁度设为 25%</button>
+            <label class="debug-glow"><input type="checkbox" id="debug-force-glow">新生幼鱼必定发光</label>
+          </div>
+        </section>
       </section>
       <section class="aquarium" aria-label="观赏鱼缸">
         <div class="tank">

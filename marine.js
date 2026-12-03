@@ -99,15 +99,20 @@ const MarineAquarium = (() => {
     }
     feedButton.addEventListener('click', () => feed());
 
+    const swimRunner = MotionRuntime.runner(motion, 'marine');
     function render(timestamp, pointer) {
       if (!art || !canvas.clientWidth) return;
       if (lastFrame !== null) remainder += Math.min(50, timestamp - lastFrame);
       lastFrame = timestamp;
       while (remainder >= stepMs) {
-        motion.step(state, pointer);
+        if (!swimRunner.advance(state, pointer, remainder < 2 * stepMs)) break;
         remainder -= stepMs;
       }
 
+      MotionRuntime.draw(drawScene);
+    }
+
+    function drawScene() {
       const time = state.tick / stepsPerSecond;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const pixelsWide = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -138,6 +143,7 @@ const MarineAquarium = (() => {
     }
 
     function pause() {
+      swimRunner.cancel();
       lastFrame = null;
       remainder = 0;
     }

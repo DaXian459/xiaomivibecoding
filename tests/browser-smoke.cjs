@@ -16,8 +16,9 @@ async function run(browser) {
   const executable = executables[browser];
   assert.ok(executable && fs.existsSync(executable), 'Expected an installed Chrome or Edge');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'aquarium-qa-'));
+  const gpuFlags = process.argv.includes('--webgl') ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--disable-gpu'];
   const child = spawn(executable, ['--headless=new', '--no-first-run', '--disable-background-networking',
-    '--disable-sync', '--disable-gpu', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'],
+    '--disable-sync', ...gpuFlags, '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'],
     { windowsHide: true, stdio: 'ignore' });
   const watchdog = setTimeout(() => { child.kill(); process.exit(2); }, 60000);
   let ws;
@@ -140,7 +141,76 @@ async function run(browser) {
     await send('Runtime.enable');
     await send('Page.bringToFront');
     await layout(390, true);
+    const server = require('node:http').createServer((req, res) => {
+      if (['/motion-runtime.js', '/motion-worker.js', '/tank-motion.js', '/freshwater-gl.js'].includes(req.url)) {
+        res.setHeader('Content-Type', 'text/javascript');
+        res.end(fs.readFileSync(path.join(__dirname, '..', req.url)));
+      } else {
+        res.setHeader('Content-Type', 'text/html');
+        res.end('<script src="/freshwater-gl.js"></script><script src="/tank-motion.js"></script><script src="/motion-runtime.js"></script>');
+      }
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    try {
+      await navigate('http://127.0.0.1:' + server.address().port + '/?motion=worker');
+      if (process.argv.includes('--webgl')) {
+        const pixels = await evaluate(`(() => {
+          const target = document.body.appendChild(document.createElement('canvas'));
+          const renderer = FreshwaterGL.create(target);
+          const surface = target.nextElementSibling;
+          const gl = surface.getContext(surface.dataset.renderer);
+          const tile = document.createElement('canvas');
+          tile.width = tile.height = 1;
+          const art = tile.getContext('2d');
+          art.fillStyle = '#ff0000';
+          art.fillRect(0, 0, 1, 1);
+          renderer.begin(32, 32, 0, 1);
+          renderer.drawImage(tile, 0, 0, 960, 600);
+          renderer.flush();
+          const rgba = new Uint8Array(4);
+          gl.readPixels(16, 16, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+          return Array.from(rgba);
+        })()`);
+        assert.deepEqual(pixels, [255, 0, 0, 255]);
+      }
+      const response = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+        const motion = TankMotion.create({ width: 960, bed: 530, stepsPerSecond: 60, foodLife: 600,
+          speciesById: new Map([['a', { speed: 60, size: 1, swim: { depth: 200, spread: 20, attraction: .5, alignment: .3, burst: .3 } }]]) });
+        const runner = MotionRuntime.runner(motion);
+        const fish = [1,2].map(id => motion.addMotion({ id, species: 'a', x: 300, y: 220, angle: 0, growth: 50, hunger: 70 }, 0));
+        const state = { fish, tick: 0, food: [{ x: 318, y: 220, born: 0, speed: 0, phase: 0 }] };
+        const poll = () => runner.advance(state, { x: 330, y: 275 }, true);
+        const measure = MotionRuntime.measure(250);
+        const started = !poll();
+        while (!poll()) await new Promise(r => setTimeout(r, 5));
+        const measured = await measure;
+        const hunger = fish.map(f => f.hunger);
+        const expected = structuredClone(state);
+        motion.step(expected, { x: 330, y: 275 });
+        while (!poll()) await new Promise(r => setTimeout(r, 5));
+        const followed = fish.every((f,i) => Math.abs(f.steerTurn - expected.fish[i].steerTurn) < 1e-9);
+        poll();
+        fish.shift();
+        poll();
+        fish.push(motion.addMotion({ ...fish[0], id: 3 }, state.tick));
+        poll();
+        runner.cancel();
+        await new Promise(r => setTimeout(r, 15));
+        const previous = state.tick;
+        Worker.prototype.postMessage = () => { throw Error('worker unavailable'); };
+        return [started, measured.workerSteps, followed, hunger, previous, poll(), state.tick, state.food.length];
+      })()` });
+      assert.deepEqual(response.result.value, [true, 1, true, [50,70], 3, true, 4, 0]);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
     await navigate(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    if (process.env.AQUARIUM_PROFILE) {
+      await delay(1000);
+      const sample = await send('Runtime.evaluate', { expression: 'MotionRuntime.measure(3000)', awaitPromise: true, returnByValue: true });
+      console.log('Headless baseline', sample.result.value);
+    }
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     await expectDrawer(false);
     const menuPoint = await evaluate("const menu = document.querySelector('#gallery-menu-toggle').getBoundingClientRect();" +
@@ -346,16 +416,19 @@ async function run(browser) {
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await navigate();
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hoverSeed.identifier });
-    await click('#debug-toggle');
-    await click('#debug-pause');
+    // Freeze the pose in the same task that snapshots it, including on slow software GPUs.
+    await evaluate("document.querySelector('#debug-toggle').click(); document.querySelector('#debug-pause').click()");
+    const hoverFish = (await save()).fish[0];
     async function expectFishHover(selector, name, description) {
+      await evaluate(`${node(selector)}.scrollIntoView({ block: 'center' })`);
+      await send('Runtime.evaluate', { awaitPromise: true,
+        expression: 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))' });
       const point = await evaluate(`(() => {
         const target = ${node(selector)};
-        target.scrollIntoView({ block: 'center' });
         const rect = target.getBoundingClientRect();
-        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        return { x: rect.left + rect.width * ${selector === '#tank' ? hoverFish.x / 960 : .5},
+          y: rect.top + rect.height * ${selector === '#tank' ? hoverFish.y / 600 : .5} };
       })()`);
-      await delay(50);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
       assert.equal(await evaluate(node('#fish-tooltip') + '.hidden'), false);
       assert.equal(await text('#fish-tooltip strong'), name);

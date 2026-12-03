@@ -244,10 +244,26 @@ const TankMotion = (() => {
       return false;
     }
 
+    function steerBatch(state, pointer, start, end) {
+      const results = [];
+      for (let i = start; i < end; i++) {
+        const fish = state.fish[i];
+        steerFish(fish, state, pointer);
+        const { goal, restUntil, breatheAt, surfaceRipple, sandPuff, steerTurn, steerSpeed, steerPitch } = fish;
+        results.push({ goal, restUntil, breatheAt, surfaceRipple, sandPuff, steerTurn, steerSpeed, steerPitch,
+          targetIndex: state.food.indexOf(fish.foodTarget) });
+      }
+      return results;
+    }
+
     function step(state, pointer = null) {
       state.tick++;
       const expired = moveFood(state);
       for (const fish of state.fish) steerFish(fish, state, pointer);
+      return finish(state, expired);
+    }
+
+    function finish(state, expired) {
       let ate = false;
       for (const fish of state.fish) {
         if (moveFish(fish, state.food)) ate = true;
@@ -255,7 +271,8 @@ const TankMotion = (() => {
       return { expired, ate };
     }
 
-    return { addMotion, dropFood, step };
+    return { addMotion, dropFood, step, steerBatch, moveFood, finish,
+      config: { width, bed, speciesById, grazingSpots, stepsPerSecond, foodLife } };
   }
 
   return { create, fishScale, pelletsPerFeed };

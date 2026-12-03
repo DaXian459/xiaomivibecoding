@@ -1564,6 +1564,7 @@
   }
 
   function toggleDebug() {
+    swimRunner.cancel();
     setSaleMode(false);
     setText(reserveFeedback, '');
     if (debugSession) {
@@ -1647,8 +1648,12 @@
     }
   }
 
-  function stepGame() {
-    const { expired, ate } = motion.step(game, tankPointer?.surface === canvas ? tankPointer : null);
+  const swimRunner = MotionRuntime.runner(motion, 'freshwater');
+  function stepGame(parallel = false) {
+    return swimRunner.advance(game, tankPointer?.surface === canvas ? tankPointer : null, parallel, finishGameStep);
+  }
+
+  function finishGameStep({ expired, ate }) {
     if (expired) economy.polluteWater(game, expired);
     if (expired || ate) panelDirty = true;
     if (game.tick % STEPS_PER_SECOND === 0) {
@@ -2461,8 +2466,8 @@
     }
   }
 
-  function drawBubbles(time, transmission, rays, front) {
-    ctx.save();
+  function drawBubbles(time, transmission, rays, front, art = ctx) {
+    art.save();
     for (const bubble of bubbles) {
       if (bubble.front !== front) continue;
       const age = (time + bubble.offset) % bubble.cycle;
@@ -2490,7 +2495,8 @@
       const light = waterLightAt(x, y, rays);
       const visibility = (front ? 0.91 : 0.78) * Math.min(1, 0.47 + 0.48 * transmission + 0.27 * light);
       if (popAge >= 0) {
-        drawBubbleRipple(x, surface, bubble.radius, popAge / bubble.pop, visibility);
+        if (art === ctx) drawBubbleRipple(x, surface, bubble.radius, popAge / bubble.pop, visibility);
+        else drawGpuRipple(art, x, surface, bubble.radius, popAge / bubble.pop, visibility);
         continue;
       }
 
@@ -2500,10 +2506,10 @@
       const wobble = 0.10 * Math.sin(bubble.phase + travel * bubble.wobble * 1.54) * forming;
       const width = diameter * (1 + wobble + 0.22 * squeeze);
       const height = diameter * (1 - wobble - 0.29 * squeeze);
-      ctx.globalAlpha = visibility * (0.38 + 0.62 * forming);
-      ctx.drawImage(bubbleSprite, x - width / 2, y - height / 2, width, height);
+      art.globalAlpha = visibility * (0.38 + 0.62 * forming);
+      art.drawImage(bubbleSprite, x - width / 2, y - height / 2, width, height);
     }
-    ctx.restore();
+    art.restore();
   }
 
   function drawGroundShadows(transmission, rays) {
@@ -2577,6 +2583,7 @@
       const r = mote.radius;
       context.globalAlpha = Math.sin(t * Math.PI) ** 1.2 * .85;
       context.drawImage(palette.bloom, x - r * 3.4, y - r * 3.4, r * 6.8, r * 6.8);
+      if (context === tankGpu) continue;
       if (mote.kind === 0) {
         const ray = r * (1.4 + 2.5 * Math.sin(t * Math.PI) ** 4);
         shape(context, palette.core, p => {
@@ -2683,6 +2690,134 @@
     showFishTooltip(null, tankPointer);
   }
 
+  const tankGpu = typeof FreshwaterGL === 'undefined' ? null : FreshwaterGL.create(canvas);
+  let cachedScenery, backdrop, plantLayer, plantedForeground;
+  const effectTiles = new Map();
+
+  function effectTile(name, paint) {
+    if (!effectTiles.has(name)) {
+      const art = makeLightingLayer(64, 64);
+      paint(art);
+      effectTiles.set(name, art.canvas);
+    }
+    return effectTiles.get(name);
+  }
+
+  function drawGpuRipple(gpu, x, y, size, progress, opacity) {
+    const tile = effectTile('ripple', art => {
+      art.strokeStyle = '#d2fff0';
+      art.lineWidth = 2;
+      art.beginPath();
+      art.arc(32, 32, 29, 0, Math.PI * 2);
+      art.stroke();
+    });
+    const radius = size * (1.02 + 3.5 * progress) + 3 * progress;
+    gpu.globalAlpha = opacity * (1 - progress) ** 1.52;
+    gpu.drawImage(tile, x-radius, y-radius*.23, radius*2, radius*.46);
+    gpu.globalAlpha = 1;
+  }
+
+  function drawGpuTank(w, h) {
+    const gpu = tankGpu;
+    const time = game.tick / STEPS_PER_SECOND;
+    const transmission = .14 + .86 * (game.water / 100) ** 1.65;
+    if (!gpu.begin(w, h, time, transmission)) return false;
+    const rays = waterRays(time);
+    if (cachedScenery !== scenery) {
+      const art = makeLightingLayer(WIDTH, HEIGHT);
+      art.drawImage(scenery, 0, 0);
+      for (const stem of movingRotala) drawRotala(art, stem, 0);
+      art.drawImage(hardscape, 0, woodLayerTop);
+      const plants = makeLightingLayer(WIDTH, HEIGHT);
+      drawAttachedPlants(plants, 0, 1, rays);
+      plantLayer = plants.canvas;
+      const sand = makeLightingLayer(foreground.width, foreground.height);
+      sand.drawImage(foreground, 0, 0);
+      sand.translate(0, -foregroundTop);
+      sand.clip(sandOutline);
+      sand.globalAlpha = .27;
+      sand.transform(1, 0, -.28, .13, .28 * BED, 577 - .13 * BED);
+      drawPlantFan(sand, 0, fernPlants, 0, rays, true);
+      drawPlantFan(sand, 0, bucePlants, 0, rays, true);
+      plantedForeground = sand.canvas;
+      backdrop = art.canvas;
+      cachedScenery = scenery;
+    }
+    gpu.landscape(backdrop, 1);
+    gpu.landscape(plantLayer, 2);
+    gpu.landscape(plantedForeground, 3, foregroundTop);
+    const mote = effectTile('particle', art => ellipse(art, 32, 32, 28, 21, '#b4f0d9'));
+    for (const p of particles) {
+      const x = (p.x + time*p.speed + Math.sin(time*.33+p.phase)*11 + WIDTH) % WIDTH;
+      const y = p.y + Math.cos(time*.42+p.phase)*(4+p.speed);
+      gpu.globalAlpha = (.13+.17*transmission)*(.64+.36*Math.sin(p.phase+time*.68));
+      gpu.drawImage(mote, x-p.radius, y-p.radius, 2*p.radius, 2*p.radius);
+    }
+    for (const fish of game.fish) {
+      const altitude = BED - fish.y, proximity = clamp(1-altitude/183, 0, 1);
+      if (!proximity) continue;
+      const width = (50+altitude*.23)*fishScale(fish)*speciesById.get(fish.species).size;
+      const depth = 11+altitude*.12;
+      gpu.globalAlpha = transmission * proximity**1.55 * .52;
+      gpu.drawImage(fishShadow.canvas, fish.x+altitude*.24-width/2, 574-depth/2, width, depth);
+    }
+    gpu.globalAlpha = 1;
+    drawBubbles(time, transmission, rays, false, gpu);
+    for (const fish of game.fish) {
+      const species = speciesById.get(fish.species);
+      if (species.large && fish.adult) requestAdultAtlas();
+      if (!fishTexture) continue;
+      const size = fishScale(fish)*species.size;
+      const palette = glowPalettes[fish.glowColor];
+      const sprite = species.id === 'guppy' && fish.id % 2 ? 1 : species.sprite;
+      const artwork = fishArtwork(sprite, fish.colorVariant, palette, Boolean(species.large && fish.adult && adultAtlas));
+      if (fish.surfaceRipple) {
+        const age = game.tick-fish.surfaceRipple.tick;
+        if (age < 48) drawGpuRipple(gpu, fish.surfaceRipple.x, waterSurfaceY(fish.surfaceRipple.x, time), 3.2, age/48, transmission);
+      }
+      if (fish.sandPuff) {
+        const age = (game.tick-fish.sandPuff.tick)/48;
+        if (age < 1) {
+          gpu.globalAlpha = (1-age)*transmission*.4;
+          for (let i=0;i<5;i++) gpu.drawImage(mote, fish.sandPuff.x+Math.cos(i*2.4+fish.id)*(3+11*age), fish.sandPuff.y-(3+i)*age*2, 2, 1.4);
+          gpu.globalAlpha = 1;
+        }
+      }
+      if (palette && !reducedMotion.matches) drawGlowWake(gpu, fish, species, size, time, palette);
+      gpu.save();
+      const facing = fish.facing < 0 ? -1 : 1;
+      gpu.translate(fish.x, fish.y);
+      gpu.rotate(fish.pitch*facing);
+      gpu.scale(Math.max(.13, Math.abs(fish.facing))*size*facing, size);
+      if (palette) gpu.drawImage(palette.bloom, -37, -17, 70, 34);
+      gpu.highlight = transmission*(.2+.6*waterLightAt(fish.x, fish.y, rays))*(.55+.45*Math.sin(time+fish.x*.05));
+      drawFishPose(gpu, artwork, species, { phase:fish.tail, strength:species.flex*fish.swimEffort, tailRoot:species.tailRoot }, Math.sin(fish.tail-2.45));
+      gpu.restore();
+    }
+    drawBubbles(time, transmission, rays, true, gpu);
+    drawPellets(gpu, game.food);
+    const murk = (100-game.water)/100;
+    if (murk) {
+      const tint = effectTile('water', art => { art.fillStyle='#646c42'; art.fillRect(0, 0, 64, 64); });
+      gpu.globalAlpha = murk*.76;
+      gpu.drawImage(tint, 0, 0, WIDTH, HEIGHT);
+    }
+    const dirt = (100-game.clean)/100;
+    if (dirt) {
+      const stain = effectTile('stain', art => {
+        const gradient = art.createRadialGradient(32, 32, 3, 32, 32, 32);
+        gradient.addColorStop(0, '#3f4523ed'); gradient.addColorStop(.44, '#73723f76'); gradient.addColorStop(1, '#73723f00');
+        art.fillStyle=gradient; art.fillRect(0, 0, 64, 64);
+      });
+      gpu.globalAlpha = dirt*.92;
+      for (const {x, y, radius} of stains.slice(0, Math.ceil(stains.length*dirt)))
+        gpu.drawImage(stain, x-radius, y-radius*.61, radius*2, radius*1.22);
+    }
+    gpu.globalAlpha = 1;
+    gpu.flush();
+    return true;
+  }
+
   function drawTank() {
     const { width, height } = canvasSize;
     const ratio = window.devicePixelRatio || 1;
@@ -2691,6 +2826,10 @@
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
       canvas.width = pixelWidth;
       canvas.height = pixelHeight;
+    }
+    if (tankGpu) {
+      try { if (drawGpuTank(pixelWidth,pixelHeight)) return; }
+      catch (error) { tankGpu.fail(error); }
     }
     ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
     ctx.drawImage(scenery, 0, 0);
@@ -2790,7 +2929,10 @@
     surface.addEventListener('pointercancel', clearFishHover);
   }
   window.addEventListener('scroll', cancelTap, { capture: true, passive: true });
-  window.addEventListener('scroll', clearFishHover, { capture: true, passive: true });
+  window.addEventListener('scroll', event => {
+    // Updating the shop can scroll its own list while the pointer stays over the tank.
+    if (!tankPointer || event.target === window || event.target.contains?.(tankPointer.surface)) clearFishHover();
+  }, { capture: true, passive: true });
   window.addEventListener('resize', clearFishHover);
   window.addEventListener('blur', clearFishHover);
   window.addEventListener('keydown', event => {
@@ -2825,6 +2967,7 @@
   function frame(timestamp) {
     frameId = null;
     if (document.hidden || pageSuspended) return;
+    MotionRuntime.frame(timestamp);
     const now = Date.now();
     if (!debugSession && lastFrame !== null && now - game.savedAt > 2000) {
       // A suspended computer may wake without a browser visibility event.
@@ -2836,12 +2979,12 @@
     if (!debugSession) game.savedAt = Math.max(game.savedAt, now);
     lastFrame = timestamp;
     while (timeRemainder >= STEP_MS) {
-      stepGame();
+      if (!stepGame(!aquariumView.hidden && timeRemainder < 2 * STEP_MS)) break;
       timeRemainder -= STEP_MS;
     }
     flushGameChanges();
     if (!aquariumView.hidden) {
-      drawTank();
+      MotionRuntime.draw(drawTank);
     } else if (!marineView.hidden) {
       marine.render(timestamp, tankPointer?.surface === marine.canvas ? tankPointer : null);
     }
@@ -2868,6 +3011,7 @@
     lastFrame = null;
     cancelTap();
     clearFishHover();
+    swimRunner.cancel();
     marine.pause();
     saveGame();
   }
@@ -2964,6 +3108,7 @@
   function showGalleryView() {
     clearFishHover();
     cancelTap();
+    swimRunner.cancel();
     marine.pause();
     const selected = galleryLinks.find(link => link.hash === location.hash) || galleryLinks[0];
     AquariumSound.visit(selected.hash);
@@ -2994,6 +3139,7 @@
   debugControls.toggle?.addEventListener('click', toggleDebug);
   debugControls.pause?.addEventListener('click', () => {
     if (!debugSession) return;
+    swimRunner.cancel();
     debugSession.paused = !debugSession.paused;
     lastFrame = null;
     renderDebugPanel();
