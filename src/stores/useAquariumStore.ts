@@ -616,11 +616,13 @@ export function useAquariumStore() {
   }
 
   function navigateTo(view: ViewId) {
+    const changed = currentView.value !== view;
     clearHover();
     swimRunner.cancel();
     marineEngine.pause();
     currentView.value = view;
     visitAudioTheme(view);
+    if (changed) playEffect('ui');
     if (typeof location !== 'undefined' && location.hash !== `#${view}`) {
       history.replaceState(null, '', `#${view}`);
     }
@@ -745,7 +747,7 @@ export function useAquariumStore() {
       motion.dropFood(game, x, y);
       freshwaterRenderer.addFeedSplash(x, y, game.tick);
       feedbackMessage.value = '已投下 3 粒鱼食。';
-      playEffect('feed');
+      playEffect('feed', { pan: (x / TANK_WIDTH - 0.5) * 1.1 });
     } else if (action === 'water') {
       game.water = 100;
       feedbackMessage.value = '换水完成，水质已恢复至 100%。';
@@ -766,7 +768,7 @@ export function useAquariumStore() {
     const ok = marineEngine.feed(normX, normY);
     if (ok) {
       marineUi.feedback = `已投下 ${PELLETS_PER_FEED} 粒鱼食。`;
-      playEffect('feed');
+      playEffect('feed', { pan: (normX - 0.5) * 1.1 });
     }
     syncMarineUi();
     return ok;
@@ -817,6 +819,7 @@ export function useAquariumStore() {
 
   function setNurseryOption(key: 'autoNursery' | 'nurseryGlowOnly', checked: boolean) {
     game[key] = checked;
+    playEffect('ui');
     commitAction('已更新满缸繁育设置。');
   }
 
@@ -849,7 +852,7 @@ export function useAquariumStore() {
         ? `已转入${tankLabel(destination!)}。`
         : '已调回主缸，开始计收展览收入。') + resetNotice(resets);
     reserveFeedback.value = message;
-    playEffect('transfer');
+    playEffect('transfer', { pan: toReserve ? 0.25 : -0.25 });
     commitAction(message);
     return true;
   }

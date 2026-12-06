@@ -48,7 +48,7 @@ const FRAGMENT_SHADER = `
     c.rgb += rayTint * transmission * beamLight * c.a;
 
     // Subtle mid-ground rock/wood caustics
-    if (layer > 0.5 && layer < 2.5 && depth > 0.48) {
+    if (layer > 1.5 && layer < 2.5 && depth > 0.48) {
       float rockCaustic = causticWave(world * 0.85, clock) * smoothstep(0.48, 0.88, depth);
       c.rgb += causticTint * (0.42 * transmission * rockCaustic) * c.a;
     }

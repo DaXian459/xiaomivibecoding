@@ -169,7 +169,7 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
       env.drawRotala(gpu, stem, plantTime, true, false);
     }
     gpu.globalAlpha = 1;
-    gpu.landscape(env.hardscape, 1, env.woodLayerTop, TANK_HEIGHT - env.woodLayerTop);
+    gpu.landscape(env.hardscape, 2, env.woodLayerTop, TANK_HEIGHT - env.woodLayerTop);
     env.drawAttachedPlants(gpu, plantTime, transmission, rays);
     gpu.globalAlpha = 1;
     gpu.landscape(env.foreground, 3, env.foregroundTop, TANK_HEIGHT - env.foregroundTop);

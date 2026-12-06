@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import type { LightingPreset } from '@/domain/types';
 import { LIGHTING_THEMES } from '@/engine/canvasUtils';
+import { playEffect } from '@/services/audioService';
 
 const VISUAL_STORAGE_KEY = 'my-aquarium.visual';
 const VALID_PRESETS = Object.keys(LIGHTING_THEMES) as LightingPreset[];
@@ -31,7 +32,9 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
 
 export function useVisualPrefs() {
   function setLighting(preset: LightingPreset) {
+    const changed = lightingPreset.value !== preset;
     lightingPreset.value = preset;
+    if (changed) playEffect('light');
     try {
       localStorage.setItem(VISUAL_STORAGE_KEY, JSON.stringify({ lighting: preset }));
     } catch {
@@ -46,6 +49,7 @@ export function useVisualPrefs() {
 
   function toggleZenMode() {
     zenMode.value = !zenMode.value;
+    playEffect('ui');
   }
 
   return {
