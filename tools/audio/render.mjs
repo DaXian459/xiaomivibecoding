@@ -14,7 +14,7 @@ const rate = ZZFX.sampleRate = 22050;
 const sample = ZZFX.buildSamples.bind(ZZFX);
 const tracker = vm.runInNewContext(readFileSync(new URL('./vendor/zzfxm/zzfxm.js', import.meta.url), 'utf8'),
   { zzfxR: rate, zzfxG: sample });
-const out = new URL('../../assets/audio/', import.meta.url);
+const out = new URL('../../public/assets/audio/', import.meta.url);
 mkdirSync(out, { recursive: true });
 
 function writeAudio(name, channels, peak, encode = false) {

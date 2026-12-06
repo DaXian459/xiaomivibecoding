@@ -1,0 +1,74 @@
+:root {
+  color-scheme: dark;
+  --font-sans: "Inter", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+
+  /* Deep-Sea Bioluminescent Palette */
+  --bg-abyss: #07131d;
+  --bg-deep: #0b1d2a;
+  --bg-surface: #102838;
+
+  /* Frosted Glass Surfaces */
+  --glass-panel: rgba(16, 36, 49, 0.72);
+  --glass-panel-strong: rgba(13, 30, 42, 0.88);
+  --glass-inset: rgba(8, 21, 30, 0.62);
+  --glass-hover: rgba(32, 68, 78, 0.56);
+  --glass-active: rgba(42, 92, 90, 0.68);
+
+  /* Specular Borders & Dividers */
+  --border-subtle: rgba(128, 198, 204, 0.16);
+  --border-bright: rgba(140, 238, 218, 0.36);
+  --specular-top: inset 0 1px 0 rgba(226, 255, 248, 0.12);
+
+  /* Typography & Accent Tokens */
+  --text-primary: #ecf7f9;
+  --text-secondary: #a2c2ca;
+  --text-muted: #7598a3;
+
+  --accent-mint: #5ce1c6;
+  --accent-mint-soft: rgba(92, 225, 198, 0.16);
+  --accent-aqua: #7fd8f7;
+  --accent-gold: #f6c56f;
+  --accent-coral: #f58d7e;
+
+  /* Dynamic Tank Aura (overridden per lighting preset) */
+  --tank-aura: rgba(64, 196, 178, 0.20);
+  --ambient-top: rgba(28, 98, 108, 0.34);
+
+  /* Radii & Shadows */
+  --radius-xl: 1.25rem;
+  --radius-lg: 1rem;
+  --radius-md: 0.75rem;
+  --radius-sm: 0.5rem;
+  --shadow-glass: 0 16px 40px rgba(2, 9, 15, 0.46);
+  --shadow-tank: 0 22px 56px rgba(2, 8, 14, 0.64), 0 0 64px var(--tank-aura);
+
+  /* Host Safe Areas */
+  --host-top-safe: 0px;
+  --safe-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  --mobile-dock-height: 4.35rem;
+}
+
+:root[data-lighting="planted"] {
+  --tank-aura: rgba(52, 218, 158, 0.24);
+  --ambient-top: rgba(24, 108, 88, 0.34);
+}
+
+:root[data-lighting="sunset"] {
+  --tank-aura: rgba(244, 168, 76, 0.22);
+  --ambient-top: rgba(112, 74, 48, 0.30);
+}
+
+:root[data-lighting="moonlight"] {
+  --tank-aura: rgba(84, 148, 245, 0.26);
+  --ambient-top: rgba(22, 54, 110, 0.38);
+}
+
+/* Xiaomi Browser Mobile Host Top-Bar Avoidance (<= 760px) */
+@media (max-width: 760px) {
+  :root {
+    --host-top-safe: calc(clamp(64px, 16.5vw, 76px) + env(safe-area-inset-top, 0px));
+  }
+  :root[data-standalone-preview] {
+    --host-top-safe: env(safe-area-inset-top, 0px);
+  }
+}

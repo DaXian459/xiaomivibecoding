@@ -1,15 +1,27 @@
 {
-  "name": "aquarium",
+  "name": "aquarium-gallery",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "build": "vue-tsc --noEmit && vite build",
+    "build:release": "vue-tsc --noEmit && vite build --mode release",
     "preview": "vite preview",
-    "test": "node --test tests/economy.test.cjs",
+    "test": "vitest run",
+    "release:zip": "npm run build:release && node tools/pack-release.mjs",
     "test:smoke": "node tests/browser-smoke.cjs Edge",
     "test:smoke:webgl": "node tests/browser-smoke.cjs Edge --webgl"
   },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
   "devDependencies": {
-    "vite": "^8.4.1"
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^8.4.1",
+    "vitest": "^4.0.0",
+    "vue-tsc": "^2.2.8"
   }
 }
