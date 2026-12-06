@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  let tankGpu, gpuAttempted = false;
   const WIDTH = 960;
   const HEIGHT = 600;
   const BED = 563;
@@ -15,308 +16,10 @@
   const SAVE_VERSION = 3;
   const COOLDOWN = { feed: STEPS_PER_SECOND, water: 5 * STEPS_PER_SECOND, clean: 5 * STEPS_PER_SECOND };
   const fishColorTints = [null, '#ffbf805e', '#80ddf65c', '#80599758'];
-  const SPECIES = [
-    { id: 'guppy', name: '孔雀鱼', group: 'surface', price: economy.starterPrice, speed: 78, sprite: 0,
-      habits: '多在上层水域活动，会松散结伴游动。', traits: '扇形尾鳍宽大，缸内可见不同配色。',
-      swim: { depth: 153, spread: 68, attraction: 0.37, alignment: 0.22, burst: 0.26 },
-      tailRoot: -16, tailSwing: 0.26, flex: 4.6, size: 0.99, color: '#74c9b3' },
-    { id: 'neon', name: '霓虹灯鱼', group: 'school', price: 25, speed: 100, sprite: 4,
-      habits: '偏好中层水域，常随同类一起转向。', traits: '身体有醒目的蓝色亮带和红色尾段。',
-      swim: { depth: 286, spread: 51, attraction: 0.96, alignment: 0.98, burst: 0.32 },
-      tailRoot: -17, tailSwing: 0.22, flex: 4.35, size: 0.84, color: '#61d5f3' },
-    { id: 'zebra', name: '斑马鱼', group: 'school', price: 30, speed: 119, sprite: 2,
-      habits: '常在中上层快速穿梭，喜欢随同类游动。', traits: '细长的鱼身上有多道纵向条纹。',
-      swim: { depth: 187, spread: 70, attraction: 0.83, alignment: 1.12, burst: 0.46 },
-      tailRoot: -20, tailSwing: 0.24, flex: 5.1, size: 0.97, color: '#98c5da' },
-    { id: 'rasbora', name: '三角灯鱼', group: 'school', price: 35, speed: 88, sprite: 6,
-      habits: '常在中上层结队巡游，转向较平缓。', traits: '橙铜色鱼身后半部有深色三角斑。',
-      swim: { depth: 234, spread: 57, attraction: 0.94, alignment: 0.93, burst: 0.27 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.8, size: 0.93, color: '#e5a277' },
-    { id: 'cherry', name: '樱桃鲃', group: 'cover', price: 40, speed: 92, sprite: 7,
-      habits: '多在中下层游动，会在水草附近停留。', traits: '鱼身呈樱桃红色，体侧有较深的细带。',
-      swim: { depth: 370, spread: 61, attraction: 0.5, alignment: 0.35, burst: 0.29, habitat: 'cover' },
-      tailRoot: -18, tailSwing: 0.24, flex: 4.3, size: 0.94, color: '#e67b70' },
-    { id: 'rummy', name: '红鼻剪刀鱼', group: 'school', price: 45, speed: 109, sprite: 5,
-      habits: '多在中层紧密结队，常同步加速和转向。', traits: '红色头部与黑白相间的尾鳍很醒目。',
-      swim: { depth: 319, spread: 44, attraction: 1.13, alignment: 1.35, burst: 0.53 },
-      tailRoot: -19, tailSwing: 0.23, flex: 5, size: 0.91, color: '#d9d8be' },
-    { id: 'skirt', name: '黑裙灯鱼', group: 'school', price: 50, speed: 84, sprite: 8,
-      habits: '常在中层活动，会与同类保持松散队形。', traits: '深色臀鳍向下展开，形似裙摆。',
-      swim: { depth: 267, spread: 82, attraction: 0.71, alignment: 0.57, burst: 0.29 },
-      tailRoot: -18, tailSwing: 0.23, flex: 3, size: 1.02, color: '#98aebc' },
-    { id: 'panda', name: '熊猫鼠鱼', group: 'bottom', price: 55, speed: 68, sprite: 9,
-      habits: '喜欢贴底活动，在沙面附近走走停停。', traits: '浅色鱼身配有黑色眼斑和尾斑。',
-      swim: { depth: 520, spread: 15, attraction: 0.53, alignment: 0.25, burst: 0.37, habitat: 'bottom' },
-      tailRoot: -20, tailSwing: 0.29, flex: 3.7, size: 1, color: '#ddd5b8' },
-    { id: 'angel', name: '神仙鱼', group: 'cover', price: 60, speed: 55, sprite: 3,
-      habits: '在中层缓慢巡游，常在水草附近停留。', traits: '身体侧扁，背鳍与臀鳍高而长。',
-      swim: { depth: 296, spread: 75, attraction: 0.53, alignment: 0.29, burst: 0.15, habitat: 'cover' },
-      tailRoot: -15, tailSwing: 0.22, flex: 1.9, size: 1.09, color: '#e8c486' },
-    { id: 'oto', name: '小精灵鱼', group: 'graze', price: 65, speed: 59, sprite: 10,
-      habits: '常在中下层巡游，会停下来啃食表面。', traits: '身形细小，体侧有深色长带。',
-      swim: { depth: 461, spread: 56, attraction: 0.3, alignment: 0.18, burst: 0.29, habitat: 'graze' },
-      tailRoot: -22, tailSwing: 0.29, flex: 4.6, size: 0.9, color: '#a6aa79' },
-    { id: 'gourami', name: '丽丽鱼', group: 'surface', price: 75, speed: 62, sprite: 11,
-      habits: '多在上层缓游，偶尔浮到水面换气。', traits: '侧扁的鱼身带有彩色条纹。',
-      swim: { depth: 137, spread: 48, attraction: 0.21, alignment: 0.15, burst: 0.14, air: true },
-      tailRoot: -19, tailSwing: 0.22, flex: 2.75, size: 1.13, color: '#7ab9d9' },
-    { id: 'betta', name: '暹罗斗鱼', group: 'territory', price: 85, speed: 49, sprite: 12,
-      habits: '偏好上层，通常单独活动，会与同类保持距离，也会上浮换气。', traits: '尾鳍宽大，游动时像扇面一样展开。',
-      swim: { depth: 126, spread: 55, attraction: 0, alignment: 0, burst: 0.18, habitat: 'territory', air: true },
-      tailRoot: -17, tailSwing: 0.28, flex: 4.2, size: 1.05, color: '#7f9beb' },
-    { id: 'discus', name: '七彩神仙鱼', group: 'cover', price: 120, speed: 50, sprite: 13,
-      habits: '多在中下层缓游，常在水草附近停留或靠近同类。', traits: '鱼身圆而扁，体侧有彩色纹路。',
-      swim: { depth: 351, spread: 63, attraction: 0.89, alignment: 0.35, burst: 0.13, habitat: 'cover' },
-      tailRoot: -21, tailSwing: 0.19, flex: 2.1, size: 1.17, color: '#e8a77c' },
-    { id: 'cardinal', name: '宝莲灯鱼', group: 'school', price: 78, speed: 103, sprite: 14,
-      habits: '喜欢在中层成群巡游，遇到转向时常迅速跟上同伴。', traits: '下半身从头后到尾柄都有红带，上方有明亮的蓝色横纹。',
-      swim: { depth: 294, spread: 47, attraction: 1.05, alignment: 1.13, burst: 0.39 },
-      tailRoot: -18, tailSwing: 0.22, flex: 4.1, size: 0.90, color: '#44c8ef' },
-    { id: 'glowlight', name: '红线灯鱼', group: 'school', price: 36, speed: 81, sprite: 15,
-      habits: '在中层结成小群，常沿水草边缘平缓巡游。', traits: '半透明的银褐色身体上有一条橙红色亮线。',
-      swim: { depth: 318, spread: 50, attraction: 0.84, alignment: 0.72, burst: 0.23 },
-      tailRoot: -18, tailSwing: 0.21, flex: 3.6, size: 0.82, color: '#ed9660' },
-    { id: 'ember', name: '火焰灯鱼', group: 'cover', price: 28, speed: 72, sprite: 16,
-      habits: '常在中层水草间结伴活动，游一小段就放慢速度。', traits: '体形小巧，呈半透明的琥珀橙色。',
-      swim: { depth: 264, spread: 48, attraction: 0.89, alignment: 0.63, burst: 0.26, habitat: 'cover' },
-      tailRoot: -17, tailSwing: 0.24, flex: 3.1, size: 0.67, color: '#f58f48' },
-    { id: 'lemon', name: '柠檬灯鱼', group: 'school', price: 56, speed: 83, sprite: 17,
-      habits: '常在中层成群巡游，也会转向附近的植被。', traits: '浅柠檬色体侧配有红色眼上缘和深边黄鳍。',
-      swim: { depth: 281, spread: 56, attraction: 0.85, alignment: 0.70, burst: 0.29 },
-      tailRoot: -18, tailSwing: 0.22, flex: 3.3, size: 0.93, color: '#e8d777' },
-    { id: 'blackneon', name: '黑霓虹灯鱼', group: 'school', price: 52, speed: 90, sprite: 18,
-      habits: '多在中上层和同伴并行，队形较松散。', traits: '体侧的银白亮线下方有一条宽黑色横带。',
-      swim: { depth: 224, spread: 54, attraction: 0.80, alignment: 0.91, burst: 0.31 },
-      tailRoot: -18, tailSwing: 0.23, flex: 4, size: 0.86, color: '#a5c9bb' },
-    { id: 'serpae', name: '小红莓灯鱼', group: 'school', price: 65, speed: 91, sprite: 19,
-      habits: '常成小群在中下层活动，转向比多数灯鱼急促。', traits: '红橙色体侧有黑色肩斑，背鳍颜色较深。',
-      swim: { depth: 345, spread: 61, attraction: 0.68, alignment: 0.58, burst: 0.44 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.4, size: 0.98, color: '#da6950' },
-    { id: 'bleedingheart', name: '红心灯鱼', group: 'cover', price: 105, speed: 76, sprite: 20,
-      habits: '多在中下层结伴缓游，喜欢在遮蔽处附近停留。', traits: '银粉色身体的鳃盖后方有明显红斑。',
-      swim: { depth: 346, spread: 58, attraction: 0.79, alignment: 0.61, burst: 0.22, habitat: 'cover' },
-      tailRoot: -19, tailSwing: 0.22, flex: 2.9, size: 1.12, color: '#df9397' },
-    { id: 'congo', name: '刚果灯鱼', group: 'school', price: 230, speed: 106, sprite: 21,
-      habits: '喜欢在开阔的中层集体巡游，转向时鳍随水流摆动。', traits: '体侧带有金蓝虹彩，雄鱼的尾鳍中段延伸。',
-      swim: { depth: 252, spread: 67, attraction: 0.95, alignment: 0.91, burst: 0.32 },
-      tailRoot: -17, tailSwing: 0.25, flex: 3.6, size: 1.22, color: '#9bafda' },
-    { id: 'pearldanio', name: '珍珠斑马鱼', group: 'school', price: 38, speed: 112, sprite: 22,
-      habits: '在上层和中上层频繁往返，会与同伴一起加速。', traits: '细长体侧有淡蓝紫光泽，尾柄附近带橙色线。',
-      swim: { depth: 159, spread: 61, attraction: 0.78, alignment: 0.92, burst: 0.47 },
-      tailRoot: -21, tailSwing: 0.24, flex: 4.8, size: 0.94, color: '#acaddb' },
-    { id: 'celestial', name: '银河斑马鱼', group: 'cover', price: 102, speed: 66, sprite: 23,
-      habits: '常在中下层草丛附近短距离穿梭，容易停下来观察周围。', traits: '深蓝灰色体侧散布浅色圆点，鳍带橙红与黑纹。',
-      swim: { depth: 360, spread: 52, attraction: 0.47, alignment: 0.33, burst: 0.29, habitat: 'cover' },
-      tailRoot: -18, tailSwing: 0.25, flex: 3.5, size: 0.72, color: '#819bae' },
-    { id: 'chili', name: '辣椒灯鱼', group: 'cover', price: 65, speed: 72, sprite: 24,
-      habits: '小群多在中上层草边活动，转向快，巡游距离短。', traits: '成体小巧，朱红色体侧有深色细带。',
-      swim: { depth: 227, spread: 43, attraction: 0.89, alignment: 0.74, burst: 0.36, habitat: 'cover' },
-      tailRoot: -18, tailSwing: 0.23, flex: 3.6, size: 0.63, color: '#e85f55' },
-    { id: 'scissortail', name: '剪刀尾波鱼', group: 'school', price: 75, speed: 112, sprite: 25,
-      habits: '在中上层开阔水域成群巡游，停下时也会轻摆尾鳍。', traits: '银白色细长身形，分叉尾鳍上有醒目的黑白斑。',
-      swim: { depth: 211, spread: 64, attraction: 0.88, alignment: 0.98, burst: 0.40 },
-      tailRoot: -21, tailSwing: 0.27, flex: 4.8, size: 1.02, color: '#b3cdd2' },
-    { id: 'tigerbarb', name: '虎皮鱼', group: 'school', price: 58, speed: 108, sprite: 26,
-      habits: '常在中层与同伴追逐，短距离冲刺和变向很明显。', traits: '金黄体侧有四道黑色竖纹，鳍端带橙红色。',
-      swim: { depth: 261, spread: 73, attraction: 0.78, alignment: 0.71, burst: 0.58 },
-      tailRoot: -18, tailSwing: 0.25, flex: 3.9, size: 1, color: '#edaf60' },
-    { id: 'denison', name: '一眉道人鱼', group: 'school', price: 210, speed: 124, sprite: 27,
-      habits: '常在中层同向快速巡游，偏好开阔的游动路线。', traits: '银色长身侧面有黑色长线，吻端至前半身有红线，尾鳍有黑黄斑。',
-      swim: { depth: 267, spread: 58, attraction: 1.04, alignment: 1.08, burst: 0.51 },
-      tailRoot: -21, tailSwing: 0.24, flex: 4.5, size: 1.23, color: '#babfb8' },
-    { id: 'rosybarb', name: '玫瑰鲃', group: 'school', price: 74, speed: 99, sprite: 28,
-      habits: '多在中层群游，会短暂散开后再聚拢。', traits: '雄鱼常呈玫瑰红，尾柄附近有深色圆斑。',
-      swim: { depth: 286, spread: 78, attraction: 0.67, alignment: 0.61, burst: 0.39 },
-      tailRoot: -18, tailSwing: 0.23, flex: 3.5, size: 1.06, color: '#d68975' },
-    { id: 'platy', name: '月光鱼', group: 'surface', price: 34, speed: 77, sprite: 29,
-      habits: '在中上层缓游，常松散结伴并在草叶附近短暂停留。', traits: '身体短而圆，游戏中采用橙红体色与深色尾斑。',
-      swim: { depth: 203, spread: 67, attraction: 0.33, alignment: 0.26, burst: 0.26 },
-      tailRoot: -17, tailSwing: 0.24, flex: 3.5, size: 0.96, color: '#ec884f' },
-    { id: 'swordtail', name: '剑尾鱼', group: 'surface', price: 62, speed: 104, sprite: 30,
-      habits: '多在中上层来回游动，偶尔快速追逐同伴。', traits: '雄鱼尾鳍下缘拉出剑状长条，体侧可见红褐色细线。',
-      swim: { depth: 175, spread: 77, attraction: 0.44, alignment: 0.35, burst: 0.43 },
-      tailRoot: -16, tailSwing: 0.23, flex: 4.4, size: 1.06, color: '#b7c487' },
-    { id: 'molly', name: '短鳍摩利鱼', group: 'surface', price: 76, speed: 76, sprite: 31,
-      habits: '从上层到中层缓慢游动，也会靠近植被和附着面。', traits: '身体厚实，游戏中采用深黑体色与宽圆尾。',
-      swim: { depth: 199, spread: 80, attraction: 0.39, alignment: 0.30, burst: 0.22 },
-      tailRoot: -18, tailSwing: 0.25, flex: 3.2, size: 1.1, color: '#526375' },
-    { id: 'pearlgourami', name: '珍珠马甲鱼', group: 'surface', price: 155, speed: 60, sprite: 32,
-      habits: '常在水草附近缓游，偶尔上浮到水面换气。', traits: '体表布满珠点，长丝状腹鳍伸向鱼身下方。',
-      swim: { depth: 196, spread: 52, attraction: 0.30, alignment: 0.20, burst: 0.16, habitat: 'cover', air: true },
-      tailRoot: -18, tailSwing: 0.21, flex: 2.6, size: 1.20, color: '#c6b998' },
-    { id: 'bronzecory', name: '青铜鼠鱼', group: 'bottom', price: 92, speed: 66, sprite: 33,
-      habits: '常结伴在底砂上翻找食物，往前游一段便停下来。', traits: '身体有青铜色反光，嘴边有短须。',
-      swim: { depth: 527, spread: 14, attraction: 0.61, alignment: 0.33, burst: 0.36, habitat: 'bottom' },
-      tailRoot: -20, tailSwing: 0.27, flex: 3.4, size: 1.08, color: '#b9a376' },
-    { id: 'kuhli', name: '库利鳅', group: 'bottom', price: 138, speed: 73, sprite: 34,
-      habits: '偏好底层，会在砂地与遮蔽物之间扭动穿行。', traits: '身体细长如鳗，金黄底色上有一段段深褐色宽环。',
-      swim: { depth: 533, spread: 13, attraction: 0.41, alignment: 0.23, burst: 0.41, habitat: 'bottom' },
-      tailRoot: -24, tailSwing: 0.32, flex: 6.7, size: 1.07, color: '#d8ad74' },
-    { id: 'bristlenose', name: '胡子异型鱼', group: 'graze', price: 145, speed: 53, sprite: 35,
-      habits: '贴着底部和沉木活动，常停下来刮食附着面。', traits: '身体低平，吻部较宽，成年雄鱼的头部常有须状突起。',
-      swim: { depth: 475, spread: 43, attraction: 0.18, alignment: 0.14, burst: 0.20, habitat: 'graze' },
-      tailRoot: -21, tailSwing: 0.24, flex: 3.45, size: 1.20, color: '#95897a' },
-    { id: 'boesemani', name: '双色虹鱼', group: 'school', price: 320, speed: 113, sprite: 36,
-      habits: '在中上层结伴游弋，喜欢沿开阔水道往返。', traits: '成年雄鱼的前半身偏蓝紫，后半身呈明亮金橙色。',
-      swim: { depth: 213, spread: 67, attraction: 0.92, alignment: 0.94, burst: 0.40 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.8, size: 1.27, color: '#bd9aa4' },
-    { id: 'whitecloud', name: '白云金丝鱼', group: 'school', price: 48, speed: 96, sprite: 40,
-      habits: '喜欢沿中上层水道结伴穿行。', traits: '侧线有浅金色亮带，尾鳍带红斑。',
-      swim: { depth: 185, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 0.84, color: '#b9daa9' },
-    { id: 'goldbarb', name: '金丝鲃', group: 'school', price: 70, speed: 86, sprite: 41,
-      habits: '常在中下层小群巡游，转向时会靠近同伴。', traits: '金黄色的侧腹上散布深色碎斑。',
-      swim: { depth: 325, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.06, color: '#e2b74d' },
-    { id: 'odessabarb', name: '敖德萨鲃', group: 'school', price: 98, speed: 108, sprite: 42,
-      habits: '在中层积极追随同伴，短距离加速明显。', traits: '银灰体侧横贯红带，鳃后和尾柄带黑斑。',
-      swim: { depth: 275, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.02, color: '#b3aca1' },
-    { id: 'silvertip', name: '银尖灯鱼', group: 'school', price: 57, speed: 98, sprite: 43,
-      habits: '在开阔中层结伴游动，转向灵活。', traits: '铜色身躯配有醒目的浅色鳍尖。',
-      swim: { depth: 285, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.84, color: '#d6a55c' },
-    { id: 'xray', name: '玻璃灯鱼', group: 'school', price: 72, speed: 86, sprite: 44,
-      habits: '会在中层跟随同伴，常保持平缓队形。', traits: '鱼身半透明，背鳍有黑黄相间的斑纹。',
-      swim: { depth: 300, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.93, color: '#c8cdb0' },
-    { id: 'penguin', name: '企鹅灯鱼', group: 'school', price: 94, speed: 87, sprite: 45,
-      habits: '在中上层结队，停游时头部略向上。', traits: '黑带从体侧斜延到下尾叶。',
-      swim: { depth: 254, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 0.94, color: '#cdd7c6' },
-    { id: 'diamond', name: '钻石灯鱼', group: 'school', price: 130, speed: 82, sprite: 46,
-      habits: '在中层缓慢结群，常随同伴转向。', traits: '较高的身躯覆有银紫色反光鳞片。',
-      swim: { depth: 310, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.08, color: '#c7c8d4' },
-    { id: 'hatchet', name: '银燕子鱼', group: 'surface', price: 114, speed: 76, sprite: 47,
-      habits: '沿水面下方结伴游动，活动水层较浅。', traits: '背线平直，腹部向下突出，轮廓像小斧头。',
-      swim: { depth: 113, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.93, color: '#d3dbcb' },
-    { id: 'pencil', name: '红铅笔鱼', group: 'surface', price: 86, speed: 74, sprite: 48,
-      habits: '在中上层草边短程巡游，常停下来悬游。', traits: '鱼身细似铅笔，黑色纵带边缘透红。',
-      swim: { depth: 166, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2 },
-      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 0.86, color: '#dfc291' },
-    { id: 'neonrainbow', name: '电光美人鱼', group: 'school', price: 154, speed: 104, sprite: 49,
-      habits: '在中上层成群游弋，常以相近速度并行。', traits: '蓝银体侧闪光，红色鳍缘与身体对比分明。',
-      swim: { depth: 238, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.04, color: '#81cef0' },
-    { id: 'honey', name: '蜜丽丽鱼', group: 'surface', price: 96, speed: 54, sprite: 50,
-      habits: '在上层缓游，间歇浮近水面换气。', traits: '体色蜜黄，腹部有一对细丝状腹鳍。',
-      swim: { depth: 155, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2, air: true },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.93, color: '#e4b65b' },
-    { id: 'paradise', name: '中国斗鱼', group: 'territory', price: 138, speed: 67, sprite: 51,
-      habits: '多在中上层守住一片区域，也会上浮换气。', traits: '体侧有蓝红相间的竖纹，尾鳍分叉延长。',
-      swim: { depth: 158, spread: 55, attraction: 0, alignment: 0, burst: 0.22, habitat: 'territory', air: true },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.14, color: '#99a8a0' },
-    { id: 'krib', name: '红肚凤凰鱼', group: 'territory', price: 147, speed: 66, sprite: 52,
-      habits: '常在下层洞穴附近往返，与同类保持距离。', traits: '乳黄色侧面有深色横带，腹部呈紫红色。',
-      swim: { depth: 425, spread: 55, attraction: 0, alignment: 0, burst: 0.22, habitat: 'territory' },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.05, color: '#bfaf7f' },
-    { id: 'ram', name: '荷兰凤凰鱼', group: 'cover', price: 125, speed: 62, sprite: 53,
-      habits: '在下层草边缓游，会停在遮蔽处附近。', traits: '眼部有黑色纵带，体侧点缀蓝色亮斑。',
-      swim: { depth: 401, spread: 50, attraction: 0.46, alignment: 0.34, burst: 0.22, habitat: 'cover' },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.98, color: '#e6bb6d' },
-    { id: 'peppercory', name: '花鼠鱼', group: 'bottom', price: 80, speed: 65, sprite: 54,
-      habits: '常结伴贴着底砂游动，间歇停下翻找食物。', traits: '体侧布有不规则灰黑斑，嘴边有短须。',
-      swim: { depth: 520, spread: 17, attraction: 0.45, alignment: 0.32, burst: 0.27, habitat: 'bottom' },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.99, color: '#aeaba0' },
-    { id: 'glasscat', name: '玻璃猫鱼', group: 'school', price: 164, speed: 73, sprite: 55,
-      habits: '喜欢在中层与同伴并排悬游。', traits: '细长身体近乎透明，脊线和两根长须很醒目。',
-      swim: { depth: 324, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -21, tailSwing: 0.24, flex: 3.6, size: 1.11, color: '#c4d7ce' },
-    { id: 'hillstream', name: '虎纹吸鳅', group: 'graze', price: 165, speed: 56, sprite: 56,
-      habits: '在底部石面间短距离换位，停下刮食附着物。', traits: '身形低平，展开的胸鳍宽大，背上有网状细纹。',
-      swim: { depth: 483, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 0.9, color: '#b9af75' },
-    { id: 'clownpleco', name: '小丑异型鱼', group: 'graze', price: 192, speed: 51, sprite: 57,
-      habits: '贴近沉木和底部活动，常停在附着面上。', traits: '褐色身体与尾鳍上有奶黄色窄环。',
-      swim: { depth: 478, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
-      tailRoot: -18, tailSwing: 0.24, flex: 3.6, size: 1.02, color: '#9d7854' },
-    { id: 'koi', name: '锦鲤', group: 'school', large: true, price: 160, speed: 68, sprite: 58,
-      habits: '在开阔水域成群缓游，靠近同伴时会调整航向。', traits: '宽厚背部有红白斑块，口角带短须。',
-      swim: { depth: 329, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.85, color: '#eee2cc' },
-    { id: 'bala', name: '银鲨', group: 'school', large: true, price: 210, speed: 104, sprite: 59,
-      habits: '在中层开阔水道结群巡游，能随同伴一起变向。', traits: '银色长身配高三角背鳍，各鳍有宽黑边。',
-      swim: { depth: 264, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.72, color: '#cbd6d0' },
-    { id: 'tinfoil', name: '红尾锡箔鲃', group: 'school', large: true, price: 245, speed: 91, sprite: 60,
-      habits: '常在中层与同种鱼列队巡游。', traits: '宽阔的银色体侧衬着红尾，尾叶有深色边线。',
-      swim: { depth: 290, spread: 65, attraction: 0.93, alignment: 0.97, burst: 0.34 },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.85, color: '#dddccc' },
-    { id: 'flagtail', name: '飞凤鱼', group: 'graze', large: true, price: 295, speed: 82, sprite: 61,
-      habits: '在中下层巡游，也会靠近石面刮食。', traits: '银色体侧过渡到黑橙相间的条纹尾鳍。',
-      swim: { depth: 410, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.68, color: '#c3c8ac' },
-    { id: 'clownloach', name: '三间鼠鱼', group: 'bottom', large: true, price: 230, speed: 83, sprite: 62,
-      habits: '在底层成群来往，常在砂面短暂停留。', traits: '金橙色身体横跨三道黑色粗带。',
-      swim: { depth: 497, spread: 17, attraction: 0.9, alignment: 0.75, burst: 0.27, habitat: 'bottom' },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.69, color: '#f4b655' },
-    { id: 'oscar', name: '地图鱼', group: 'territory', large: true, price: 310, speed: 61, sprite: 63,
-      habits: '在中下层巡视熟悉的区域，同类靠近时会拉开距离。', traits: '暗色身躯带橙色不规则纹，尾柄有眼斑。',
-      swim: { depth: 345, spread: 55, attraction: 0, alignment: 0, burst: 0.22, habitat: 'territory' },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.85, color: '#786c50' },
-    { id: 'arowana', name: '银龙鱼', group: 'surface', large: true, price: 450, speed: 76, sprite: 64,
-      habits: '沿上层水面下方作长距离巡游。', traits: '上翘的嘴端伸出一对短须，背鳍和臀鳍沿尾部延伸。',
-      swim: { depth: 116, spread: 42, attraction: 0.07, alignment: 0.04, burst: 0.2 },
-      tailRoot: -21, tailSwing: 0.19, flex: 4.1, size: 2.12, color: '#cbd8c1' },
-    { id: 'arapaima', name: '巨骨舌鱼', group: 'surface', large: true, price: 720, speed: 59, sprite: 65,
-      habits: '在中上层宽幅巡游，并定期浮向水面换气。', traits: '身体粗长，后半身的大鳞片带红色边缘。',
-      swim: { depth: 180, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2, air: true },
-      tailRoot: -21, tailSwing: 0.19, flex: 4.1, size: 2.42, color: '#859987' },
-    { id: 'redtailcat', name: '红尾鲶', group: 'bottom', large: true, price: 490, speed: 62, sprite: 66,
-      habits: '多沿底层缓慢搜索，靠近缸边时宽幅转向。', traits: '宽头两侧伸出长须，白色侧带延伸到鲜红尾鳍。',
-      swim: { depth: 480, spread: 17, attraction: 0.45, alignment: 0.32, burst: 0.27, habitat: 'bottom' },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 2.15, color: '#84938a' },
-    { id: 'sailfinpleco', name: '豹纹翼甲鲶', group: 'graze', large: true, price: 340, speed: 54, sprite: 67,
-      habits: '在沉木与底层石面间移动，常停下来刮食。', traits: '高背鳍像展开的帆，身体有深色豹纹。',
-      swim: { depth: 474, spread: 41, attraction: 0.22, alignment: 0.16, burst: 0.19, habitat: 'graze' },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.82, color: '#b49b73' },
-    { id: 'alligatorgar', name: '鳄雀鳝', group: 'surface', large: true, price: 585, speed: 57, sprite: 68,
-      habits: '常在上层缓慢悬游，偶尔浮向水面。', traits: '身体长而近圆筒形，宽扁长吻向前伸出。',
-      swim: { depth: 172, spread: 42, attraction: 0.07, alignment: 0.04, burst: 0.2, air: true },
-      tailRoot: -21, tailSwing: 0.19, flex: 1.8, size: 2.25, color: '#a9aa81' },
-    { id: 'giantgourami', name: '大丝足鲈', group: 'surface', large: true, price: 390, speed: 55, sprite: 69,
-      habits: '在中上层从容巡游，会浮到水面换气。', traits: '身体高厚，额头隆起，腹鳍延长成丝。',
-      swim: { depth: 187, spread: 42, attraction: 0.34, alignment: 0.29, burst: 0.2, air: true },
-      tailRoot: -18, tailSwing: 0.19, flex: 2.7, size: 1.95, color: '#c8bca2' },
-  ].sort((left, right) => left.price - right.price);
+  const { SPECIES, habitNames, photoCategories, speciesVideos } = AquariumSpeciesData;
+  const makeLightingLayer = AquariumScenery.makeLightingLayer;
   const speciesById = new Map(SPECIES.map((species) => [species.id, species]));
   const speciesOrder = [...speciesById.keys()];
-  const habitNames = { school: '结群巡游', surface: '上层巡游', cover: '草间活动', bottom: '底栖觅食', graze: '附着刮食', territory: '领地活动' };
-  const photoCategories = {
-    whitecloud: 'Tanichthys_albonubes', goldbarb: 'Barbodes_semifasciolatus', odessabarb: 'Pethia_padamya',
-    silvertip: 'Hasemania_nana', xray: 'Pristella_maxillaris', penguin: 'Thayeria_boehlkei',
-    diamond: 'Moenkhausia_pittieri', hatchet: 'Gasteropelecus_sternicla', pencil: 'Nannostomus_beckfordi',
-    neonrainbow: 'Melanotaenia_praecox', honey: 'Trichogaster_chuna', paradise: 'Macropodus_opercularis',
-    krib: 'Pelvicachromis_pulcher', ram: 'Mikrogeophagus_ramirezi', peppercory: 'Corydoras_paleatus',
-    glasscat: 'Kryptopterus_vitreolus', hillstream: 'Sewellia_lineolata', clownpleco: 'Panaqolus_maccus',
-    koi: 'Koi', bala: 'Balantiocheilos_melanopterus', tinfoil: 'Barbonymus_schwanenfeldii',
-    flagtail: 'Semaprochilodus_insignis', clownloach: 'Chromobotia_macracanthus', oscar: 'Astronotus_ocellatus',
-    arowana: 'Osteoglossum_bicirrhosum', arapaima: 'Arapaima_gigas', redtailcat: 'Phractocephalus_hemioliopterus',
-    sailfinpleco: 'Pterygoplichthys_gibbiceps', alligatorgar: 'Atractosteus_spatula', giantgourami: 'Osphronemus_goramy',
-    guppy: 'Poecilia_reticulata', neon: 'Paracheirodon_innesi', zebra: 'Danio_rerio',
-    rasbora: 'Trigonostigma_heteromorpha', cherry: 'Puntius_titteya', rummy: 'Petitella_bleheri',
-    skirt: 'Gymnocorymbus_ternetzi', panda: 'Corydoras_panda', angel: 'Pterophyllum_scalare',
-    oto: 'Otocinclus', gourami: 'Trichogaster_lalius', betta: 'Betta_splendens', discus: 'Symphysodon',
-    cardinal: 'Paracheirodon_axelrodi', glowlight: 'Hemigrammus_erythrozonus', ember: 'Hyphessobrycon_amandae',
-    lemon: 'Hyphessobrycon_pulchripinnis', blackneon: 'Hyphessobrycon_herbertaxelrodi', serpae: 'Hyphessobrycon_eques',
-    bleedingheart: 'Hyphessobrycon_erythrostigma', congo: 'Phenacogrammus_interruptus',
-    pearldanio: 'Danio_albolineatus', celestial: 'Danio_margaritatus', chili: 'Boraras_brigittae',
-    scissortail: 'Rasbora_trilineata', tigerbarb: 'Puntius_tetrazona', denison: 'Puntius_denisonii',
-    rosybarb: 'Pethia_conchonius', platy: 'Xiphophorus_maculatus', swordtail: 'Xiphophorus_hellerii',
-    molly: 'Poecilia_sphenops', pearlgourami: 'Trichopodus_leerii', bronzecory: 'Corydoras_aeneus',
-    kuhli: 'Pangio_kuhlii', bristlenose: 'Ancistrus_cirrhosus', boesemani: 'Melanotaenia_boesemani',
-  };
-  const denisonAndRasboraVideo = 'Wuppertal - Zoo - Puntius denisonii+Trigonostigma heteromorpha 01 (0) ies.webm';
-  const speciesVideos = {
-    guppy: 'Guppies (Poecilia reticulata) in an aquarium.webm',
-    neon: 'Neon tetra (Paracheirodon innesi) in an aquarium.webm',
-    rasbora: denisonAndRasboraVideo,
-    platy: 'Southern platyfish (Xiphophorus maculatus).webm',
-    denison: denisonAndRasboraVideo,
-    boesemani: 'Wuppertal - Zoo - Melanotaenia boesemani + Melanotaenia maccullochi 02 (0) ies.webm',
-  };
   const canvas = document.getElementById('tank');
   const ctx = canvas.getContext('2d');
   const fishList = document.getElementById('fish-list');
@@ -632,6 +335,25 @@
 
   let adultAtlasFailed = false;
 
+  function shadeFishAtlas(art, tile = fishTileSize) {
+    const strip = makeLightingLayer(1, tile);
+    const gradient = strip.createLinearGradient(0, 0, 0, tile);
+    gradient.addColorStop(0, '#e2ffc34b');
+    gradient.addColorStop(0.4, '#e7ffd737');
+    gradient.addColorStop(0.49, '#e6ffe208');
+    gradient.addColorStop(0.57, '#23607c31');
+    gradient.addColorStop(0.76, '#153b695f');
+    gradient.addColorStop(1, '#263d6974');
+    strip.fillStyle = gradient;
+    strip.fillRect(0, 0, 1, tile);
+    art.save();
+    art.globalCompositeOperation = 'source-atop';
+    for (let row = 0; row < art.canvas.height; row += tile) {
+      art.drawImage(strip.canvas, 0, row, art.canvas.width, tile);
+    }
+    art.restore();
+  }
+
   // Paint into the opaque atlas layers once so each luminous mark bends with its fin or body strip.
   function addLuminousMarkings(art, palette) {
     art.save();
@@ -714,6 +436,7 @@
       while (cachedTextureUnits > maxCachedColorTextures) {
         const oldest = fishColorTextures.keys().next().value;
         cachedTextureUnits -= (fishColorTextures.get(oldest).tile / fishTileSize) ** 2;
+        tankGpu?.release(fishColorTextures.get(oldest).texture);
         fishColorTextures.delete(oldest);
       }
     }
@@ -966,6 +689,7 @@
           (glow.value === 'all' || (glow.value === 'glow') === Boolean(fish.glow));
       },
       filtered: () => select.value !== 'all' || large.checked || Boolean(ownedList && (search.value.trim() || stage.value !== 'all' || glow.value !== 'all')),
+      key: () => `${select.value}|${large.checked}|${ownedList ? `${search.value.trim()}|${stage.value}|${glow.value}` : ''}`,
       count(n) {
         setText(status, n ? n + (ownedList ? ' 条' : ' 种') : '暂无符合条件的鱼');
         if (reset) reset.hidden = !this.filtered();
@@ -975,6 +699,11 @@
   }
   const aquariumView = document.getElementById('aquarium');
   const marineView = document.getElementById('marine');
+  const reserveView = document.getElementById('reserve');
+  const collectionView = document.getElementById('collection');
+  const shopPanel = document.getElementById('shop-panel');
+  let lastShopStateKey = '';
+  let lastCatalogStateKey = '';
   const marine = MarineAquarium(marineView, { fishIcon, createFishTraits, drawSwimmingFish, drawPellets });
   const schoolTag = document.getElementById('school-tag');
 
@@ -1289,7 +1018,7 @@
     autoNursery.checked = game.autoNursery === true;
     nurseryGlowOnly.checked = game.nurseryGlowOnly === true;
     nurseryGlowOnly.disabled = !autoNursery.checked;
-    setText(stats.coins, game.coins.toFixed(1));
+    setText(stats.coins, game.coins);
     setText(stats.water, game.water.toFixed(1));
     setText(stats.clean, game.clean.toFixed(1));
     setText(stats.capacity, `${game.fish.length} / ${game.capacity}`);
@@ -1311,25 +1040,27 @@
     const currentRate = economy.rate(game, game.fish, counts);
     setText(ui['income-rate'], currentRate.toFixed(1));
     setText(ui['operations-rate'], currentRate.toFixed(1));
-    setText(ui['operations-coins'], game.coins.toFixed(1));
+    setText(ui['operations-coins'], game.coins);
     setText(ui['reserve-count'], game.reserve.length);
     buyTank.disabled = game.coins < economy.tankPrice + (!game.fish.length && !game.reserve.length ? economy.starterPrice : 0);
     setText(buyTank, `购买 · ${economy.tankPrice} 金币`);
-    while (reserveList.children.length > game.tankCount) reserveList.lastElementChild.remove();
-    while (reserveList.children.length < game.tankCount) {
-      const tank = element('section', 'holding-tank');
-      const breeding = element('ul', 'breeding-list');
-      breeding.setAttribute('aria-label', '本缸繁育');
-      tank.append(element('h3'), breeding, element('ul', 'fish-list'));
-      reserveList.append(tank);
-    }
     const tanks = economy.tankResidents(game);
     renderBreeding(mainBreeding, 0, game.fish);
-    Array.from(reserveList.children).forEach((tank, i) => {
-      const residents = tanks.get(i + 1) || [];
-      setText(tank.firstElementChild, `小鱼缸 ${i + 1} · ${residents.length} / ${economy.tankSize}`);
-      renderBreeding(tank.querySelector('.breeding-list'), i + 1, residents);
-    });
+    if (!reserveView.hidden) {
+      while (reserveList.children.length > game.tankCount) reserveList.lastElementChild.remove();
+      while (reserveList.children.length < game.tankCount) {
+        const tank = element('section', 'holding-tank');
+        const breeding = element('ul', 'breeding-list');
+        breeding.setAttribute('aria-label', '本缸繁育');
+        tank.append(element('h3'), breeding, element('ul', 'fish-list'));
+        reserveList.append(tank);
+      }
+      Array.from(reserveList.children).forEach((tank, i) => {
+        const residents = tanks.get(i + 1) || [];
+        setText(tank.firstElementChild, `小鱼缸 ${i + 1} · ${residents.length} / ${economy.tankSize}`);
+        renderBreeding(tank.querySelector('.breeding-list'), i + 1, residents);
+      });
+    }
     if (transferDialog.open) {
       const fish = game.fish.find(f => f.id === transferId);
       if (fish) renderTransferChoices(transferOptions(fish, tanks));
@@ -1349,12 +1080,19 @@
         fishRows.delete(id);
       }
     }
+    const fishRateKey = `${game.hall}|${game.water >= 60}|${game.clean >= 60}|${game.fish.map(f => `${f.id}:${f.adult}:${f.health >= 60}:${f.hunger < 60}`).join(',')}`;
     let visibleMain = 0;
     let visibleReserve = 0;
     for (const fish of owned.values()) {
-      if (!fishRows.has(fish.id)) appendFish(fish);
-      const { row, stage, meters, metrics, action, choice, checkbox, priceLabel } = fishRows.get(fish.id);
       const active = activeIds.has(fish.id);
+      if (!active && reserveView.hidden) {
+        const existing = fishRows.get(fish.id);
+        if (existing && existing.row.parentElement === fishList) existing.row.remove();
+        continue;
+      }
+      if (!fishRows.has(fish.id)) appendFish(fish);
+      const entry = fishRows.get(fish.id);
+      const { row, stage, meters, metrics, action, choice, checkbox, priceLabel } = entry;
       row.hidden = !filters[active ? 'fish' : 'reserve'].matches(speciesById.get(fish.species), fish);
       if (!row.hidden) {
         if (active) visibleMain++;
@@ -1375,11 +1113,15 @@
         checkbox.setAttribute('aria-label', `出售${speciesById.get(fish.species).name} #${fish.id}，${price} 金币`);
       }
       if (fish.adult) {
-        const projected = active ? game.fish.filter(item => item.id !== fish.id) : [...game.fish, fish];
-        const delta = economy.rate(game, projected) - currentRate;
+        if (entry.rateKey !== fishRateKey || entry.wasActive !== active) {
+          const projected = active ? game.fish.filter(item => item.id !== fish.id) : [...game.fish, fish];
+          entry.cachedDelta = economy.rate(game, projected) - currentRate;
+          entry.rateKey = fishRateKey;
+          entry.wasActive = active;
+        }
         action.disabled = active ? game.reserve.length >= game.tankCount * economy.tankSize : game.fish.length >= game.capacity;
         setText(action, action.disabled ? (active ? '需购买小鱼缸' : '展位已满') :
-          `${active ? '转为候展' : '调回展出'} · ${signed(delta)} / 分钟`);
+          `${active ? '转为候展' : '调回展出'} · ${signed(entry.cachedDelta)} / 分钟`);
         action.setAttribute('aria-label', `${speciesById.get(fish.species).name} #${fish.id}，${action.textContent}`);
       }
       if (!metrics.hidden) for (const [key, meter] of Object.entries(meters)) {
@@ -1389,22 +1131,28 @@
       }
     }
     filters.fish.count(visibleMain);
-    filters.reserve.count(visibleReserve);
-    let visibleShop = 0;
-    for (const species of SPECIES) {
-      const { row, detail, button } = shopRows.get(species.id);
-      row.hidden = !filters.shop.matches(species);
-      if (!row.hidden) visibleShop++;
-      const restriction = shopRestriction(species);
-      button.disabled = Boolean(restriction);
-      const candidate = { species: species.id, adult: false, hunger: 20, health: 100 };
-      const projected = [...game.fish, candidate];
-      const now = economy.rate(game, projected) - currentRate;
-      candidate.adult = true;
-      const later = economy.rate(game, projected) - currentRate;
-      setText(detail, `即时 ${signed(now)} · 成年 ${signed(later)} / 分钟${restriction ? ' · ' + restriction : ''}`);
+    if (!reserveView.hidden) filters.reserve.count(visibleReserve);
+    if (!shopPanel.hidden) {
+      const shopStateKey = `${fishRateKey}|${game.coins}|${game.capacity}|${filters.shop.key()}`;
+      if (shopStateKey !== lastShopStateKey) {
+        lastShopStateKey = shopStateKey;
+        let visibleShop = 0;
+        for (const species of SPECIES) {
+          const { row, detail, button } = shopRows.get(species.id);
+          row.hidden = !filters.shop.matches(species);
+          if (!row.hidden) visibleShop++;
+          const restriction = shopRestriction(species);
+          button.disabled = Boolean(restriction);
+          const candidate = { species: species.id, adult: false, hunger: 20, health: 100 };
+          const projected = [...game.fish, candidate];
+          const now = economy.rate(game, projected) - currentRate;
+          candidate.adult = true;
+          const later = economy.rate(game, projected) - currentRate;
+          setText(detail, `即时 ${signed(now)} · 成年 ${signed(later)} / 分钟${restriction ? ' · ' + restriction : ''}`);
+        }
+        filters.shop.count(visibleShop);
+      }
     }
-    filters.shop.count(visibleShop);
     renderExhibits(counts);
     renderDebugPanel();
   }
@@ -1506,24 +1254,30 @@
     ui['catalog-progress'].max = SPECIES.length;
     ui['catalog-progress'].value = game.catalog.length;
     setText(ui['catalog-count'], game.catalog.length + ' / ' + SPECIES.length);
-    const visibleGroups = {};
-    let visibleCatalog = 0;
-    for (const species of SPECIES) {
-      const collected = game.catalog.includes(species.id);
-      const { item, stage } = catalogItems.get(species.id);
-      item.hidden = !filters.catalog.matches(species);
-      if (!item.hidden) {
-        visibleGroups[species.group] = (visibleGroups[species.group] || 0) + 1;
-        visibleCatalog++;
+    if (!collectionView.hidden) {
+      const catalogStateKey = `${game.catalog.join(',')}|${filters.catalog.key()}`;
+      if (catalogStateKey !== lastCatalogStateKey) {
+        lastCatalogStateKey = catalogStateKey;
+        const visibleGroups = {};
+        let visibleCatalog = 0;
+        for (const species of SPECIES) {
+          const collected = game.catalog.includes(species.id);
+          const { item, stage } = catalogItems.get(species.id);
+          item.hidden = !filters.catalog.matches(species);
+          if (!item.hidden) {
+            visibleGroups[species.group] = (visibleGroups[species.group] || 0) + 1;
+            visibleCatalog++;
+          }
+          item.classList.toggle('collected', collected);
+          setText(stage, collected ? '已育成' : '待育成');
+        }
+        for (const [key, { section, heading }] of catalogGroups) {
+          section.hidden = !visibleGroups[key];
+          setText(heading, habitNames[key] + ' · ' + (visibleGroups[key] || 0) + ' 种');
+        }
+        filters.catalog.count(visibleCatalog);
       }
-      item.classList.toggle('collected', collected);
-      setText(stage, collected ? '已育成' : '待育成');
     }
-    for (const [key, { section, heading }] of catalogGroups) {
-      section.hidden = !visibleGroups[key];
-      setText(heading, habitNames[key] + ' · ' + (visibleGroups[key] || 0) + ' 种');
-    }
-    filters.catalog.count(visibleCatalog);
   }
 
   function showReturn(summary) {
@@ -1583,6 +1337,8 @@
       debugControls.forceGlow.checked = false;
       setText(feedback, '已进入调试模式。');
     }
+    lastShadowSample = -1;
+    lastShadowPlants = null;
     lastFrame = null;
     debugControls.panel.hidden = !debugSession;
     debugControls.toggle.setAttribute('aria-expanded', String(Boolean(debugSession)));
@@ -1695,857 +1451,27 @@
     saveDue = false;
   }
 
-  const sandOutline = new Path2D();
-  sandOutline.moveTo(0, 526);
-  sandOutline.bezierCurveTo(170, 498, 282, 529, 394, 541);
-  sandOutline.bezierCurveTo(503, 553, 590, 534, 693, 519);
-  sandOutline.quadraticCurveTo(812, 501, WIDTH, 530);
-  sandOutline.lineTo(WIDTH, HEIGHT);
-  sandOutline.lineTo(0, HEIGHT);
-  sandOutline.closePath();
-
-  function sceneryRandom(seed) {
-    return (min, max) => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return min + (max - min) * seed / 2 ** 32;
-    };
-  }
-
-  function drawSubstrate(art, scatter) {
-    const soil = art.createLinearGradient(0, 507, 0, HEIGHT);
-    soil.addColorStop(0, '#72816b');
-    soil.addColorStop(0.46, '#4d6259');
-    soil.addColorStop(1, '#2c4549');
-    art.fillStyle = soil;
-    art.fill(sandOutline);
-
-    const sandPath = new Path2D('M501 523 C468 539 449 543 433 558 C415 574 460 588 411 608 ' +
-      'L734 608 C644 585 572 581 527 565 C493 552 496 543 520 525 Z');
-    const sand = art.createLinearGradient(0, 529, 0, HEIGHT);
-    sand.addColorStop(0, '#c2bd95');
-    sand.addColorStop(0.53, '#aaa27e');
-    sand.addColorStop(1, '#807b61');
-
-    art.save();
-    art.clip(sandOutline);
-    art.strokeStyle = '#87927a';
-    art.lineWidth = 11;
-    art.stroke(sandPath);
-    art.fillStyle = sand;
-    art.fill(sandPath);
-    const sandColors = ['#ddd3a66b', '#f2deae58', '#635e4d85', '#554e41a0'];
-    const soilColors = ['#8c9d819c', '#293d41a1', '#a9ab8390', '#334a51a8'];
-    for (let index = 0; index < 2360; index++) {
-      const x = scatter(0, WIDTH);
-      const y = scatter(513, HEIGHT);
-      const bright = art.isPointInPath(sandPath, x, y);
-      const radius = scatter(0.34, bright ? 1.95 : 2.95);
-      const palette = bright ? sandColors : soilColors;
-      ellipse(art, x, y, radius, radius * scatter(0.42, 0.82), palette[index % palette.length], scatter(-0.5, 0.5));
-    }
-    for (const [x, y, length] of [[474, 552, 27], [497, 564, 41], [552, 581, 55], [471, 587, 35], [603, 588, 57]]) {
-      art.strokeStyle = '#eee0b244';
-      art.lineWidth = 1.2;
-      art.beginPath();
-      art.moveTo(x, y);
-      art.quadraticCurveTo(x + length * 0.48, y - 4, x + length, y + 1.5);
-      art.stroke();
-    }
-    art.restore();
-  }
-
-  function makeScenery() {
-    const scene = document.createElement('canvas');
-    scene.width = WIDTH;
-    scene.height = HEIGHT;
-    const art = scene.getContext('2d');
-    const scatter = sceneryRandom(67431);
-    const water = art.createLinearGradient(0, 0, 0, HEIGHT);
-    water.addColorStop(0, '#57a5a0');
-    water.addColorStop(0.2, '#237681');
-    water.addColorStop(0.67, '#164c60');
-    water.addColorStop(1, '#153944');
-    art.fillStyle = water;
-    art.fillRect(0, 0, WIDTH, HEIGHT);
-
-    const glow = art.createRadialGradient(365, 0, 12, 395, 40, 510);
-    glow.addColorStop(0, '#daf9cf89');
-    glow.addColorStop(0.48, '#9fe6ce32');
-    glow.addColorStop(1, '#98e4be00');
-    art.fillStyle = glow;
-    art.fillRect(0, 0, WIDTH, HEIGHT);
-    const shade = art.createRadialGradient(405, 120, 160, 450, 245, 620);
-    shade.addColorStop(0, '#082d3800');
-    shade.addColorStop(1, '#082d3880');
-    art.fillStyle = shade;
-    art.fillRect(0, 0, WIDTH, HEIGHT);
-    art.save();
-    art.globalAlpha = 0.36;
-    for (const stem of distantRotala) drawRotala(art, stem, 0);
-    art.restore();
-    drawSubstrate(art, scatter);
-    return scene;
-  }
-
-  function makeLightShaft() {
-    const shaft = document.createElement('canvas');
-    shaft.width = 96;
-    shaft.height = 256;
-    const art = shaft.getContext('2d');
-    const across = art.createLinearGradient(0, 0, shaft.width, 0);
-    across.addColorStop(0, '#d4ffd800');
-    across.addColorStop(0.30, '#c4f6d420');
-    across.addColorStop(0.52, '#efffdd95');
-    across.addColorStop(0.72, '#c4f6d434');
-    across.addColorStop(1, '#d4ffd800');
-    art.fillStyle = across;
-    art.fillRect(0, 0, shaft.width, shaft.height);
-    art.globalCompositeOperation = 'destination-in';
-    const down = art.createLinearGradient(0, 0, 0, shaft.height);
-    down.addColorStop(0, '#fff');
-    down.addColorStop(0.32, '#ffffff7f');
-    down.addColorStop(0.72, '#ffffff20');
-    down.addColorStop(1, '#ffffff00');
-    art.fillStyle = down;
-    art.fillRect(0, 0, shaft.width, shaft.height);
-    return shaft;
-  }
-
-  const lightShafts = [[60, 108, 430, -0.33], [171, 72, 502, -0.29], [250, 146, 563, -0.23],
-    [349, 175, 612, -0.14], [434, 64, 535, -0.06], [517, 126, 539, 0.07],
-    [619, 104, 575, 0.14], [749, 118, 484, 0.24], [880, 94, 404, 0.30]];
-
-  function waterRays(time) {
-    return lightShafts.map(([x, width, reach, angle]) => {
-      const ripple = Math.sin(time * 1.32 + x * 0.023);
-      const swell = Math.sin(time * 0.77 - x * 0.010);
-      const direction = angle + 0.048 * ripple;
-      return { x: x + 9 * swell, width, reach, direction, power: 0.51 + 0.16 * ripple + 0.12 * swell,
-        sine: Math.sin(direction), cosine: Math.cos(direction) };
-    });
-  }
-
-  function drawLightRays(art, rays, transmission) {
-    for (const { x, width, reach, direction, power } of rays) {
-      art.save();
-      art.translate(x, -16);
-      art.rotate(direction);
-      art.globalAlpha = Math.min(1, transmission * power);
-      art.drawImage(lightShaft, -width / 2, 0, width, reach);
-      art.restore();
-    }
-  }
-
-  function waterLightAt(x, y, rays) {
-    let light = 0;
-    for (const ray of rays) {
-      const dx = x - ray.x;
-      const dy = y + 16;
-      const across = dx * ray.cosine + dy * ray.sine;
-      const aroundCenter = Math.max(0, 1 - 2 * Math.abs(across) / ray.width);
-      const along = dy * ray.cosine - dx * ray.sine;
-      light += ray.power * aroundCenter ** 2 * Math.max(0, 1 - along / ray.reach);
-    }
-    return clamp(light, 0, 1);
-  }
-
-  function waterSurfaceY(x, time) {
-    return 15 + Math.sin(x * 0.018 + time) * 4;
-  }
-
-  function drawWaterLighting(time, transmission, rays) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    drawLightRays(ctx, rays, transmission);
-
-    ctx.strokeStyle = '#e2ffdd';
-    ctx.lineCap = 'round';
-    for (let index = 0; index < 40; index++) {
-      const row = Math.floor(index / 10);
-      const x = (index * 109 + row * 37) % (WIDTH + 110) - 55;
-      const phase = time * (1.25 + row * 0.17) + index * 1.67;
-      const length = 35 + index * 29 % 82;
-      const rise = Math.sin(phase) * (3 + row);
-      const y = waterSurfaceY(x, time) + (row - 1) * 11;
-      ctx.globalAlpha = (1 - row * 0.16) * (0.09 + 0.14 * transmission) * (0.63 + 0.37 * Math.cos(phase));
-      ctx.lineWidth = row === 0 ? 1.65 : 0.9;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.bezierCurveTo(x + length * 0.28, y + rise - 3, x + length * 0.64, y - rise + 3, x + length, y + rise * 0.44);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  const sandLightEdges = [];
-  const sandLightPoints = new Map();
-
-  function sandLightPoint(x, y) {
-    const key = `${x},${y}`;
-    if (!sandLightPoints.has(key)) sandLightPoints.set(key, { x, y, refractedX: x, refractedY: y });
-    return sandLightPoints.get(key);
-  }
-
-  // Draw each cell's top and right edges once, with vertices shared between cells.
-  for (let column = -1; column <= 16; column++) {
-    for (let row = 0; row < 4; row++) {
-      const x = column * 66;
-      const y = 532 + row * 28 + (Math.abs(column) % 2) * 14;
-      const corners = [[x - 22, y - 14], [x + 22, y - 14], [x + 44, y], [x + 22, y + 14]];
-      for (let edge = 0; edge < corners.length - 1; edge++) {
-        const [x1, y1] = corners[edge];
-        const [x2, y2] = corners[edge + 1];
-        sandLightEdges.push([sandLightPoint(x1, y1), sandLightPoint((x1 + x2) / 2, (y1 + y2) / 2), sandLightPoint(x2, y2)]);
-      }
-    }
-  }
-
-  function drawSandLighting(time, transmission) {
-    // Two moving waves warp the projected pattern while its curved seams stay connected.
-    for (const point of sandLightPoints.values()) {
-      const { x, y } = point;
-      const wave = Math.sin(x * 0.051 + y * 0.126 + time * 1.19);
-      const cross = Math.sin(x * 0.029 - y * 0.16 - time * 0.92);
-      point.refractedX = x + 17 * wave + 11 * cross;
-      point.refractedY = y + 4.5 * cross + 5.3 * Math.cos(x * 0.034 + y * 0.21 - time * 1.34);
-    }
-
-    ctx.save();
-    ctx.clip(sandOutline);
-    ctx.globalCompositeOperation = 'screen';
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (const [start, bend, end] of sandLightEdges) {
-      ctx.moveTo(start.refractedX, start.refractedY);
-      ctx.quadraticCurveTo(bend.refractedX, bend.refractedY, end.refractedX, end.refractedY);
-    }
-    ctx.strokeStyle = '#c6e8ad';
-    ctx.globalAlpha = 0.074 * transmission;
-    ctx.lineWidth = 6.5;
-    ctx.stroke();
-    ctx.strokeStyle = '#edffd2';
-    ctx.globalAlpha = 0.14 * transmission;
-    ctx.lineWidth = 1.45;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  const leafTileWidth = 256;
-  const leafTileHeight = 160;
-  const leafBaseX = 16;
-  const leafBaseY = 80;
-  const leafSpan = 224;
-  const plantTiles = {
-    buce: { column: 0, row: 0, color: '#527f72' },
-    fern: { column: 1, row: 0, color: '#729458' },
-    rotalaGreen: { column: 2, row: 0, top: 54, height: 52, color: '#8caa68' },
-    rotalaHra: { column: 3, row: 0, top: 54, height: 52, color: '#bb8369' },
-    buceYoung: { column: 0, row: 1, color: '#709d83' },
-    fernYoung: { column: 1, row: 1, color: '#8eac70' },
-    hydrocotyle: { column: 2, row: 1, color: '#95b779' },
-    moss: { column: 3, row: 1, color: '#779952' },
-  };
-  const rotalaStyles = {
-    green: { tile: plantTiles.rotalaGreen, stem: '#678e6a', flexibility: 0.115, lean: -6 },
-    hra: { tile: plantTiles.rotalaHra, stem: '#98705c', flexibility: 0.147, lean: 20 },
-  };
-  let plantTexture = null;
-  let plantReflectionTexture = null;
-  let plantShadowTexture = null;
-  const plantImage = new Image();
-  plantImage.addEventListener('load', () => {
-    const atlas = document.createElement('canvas');
-    atlas.width = plantImage.naturalWidth;
-    atlas.height = plantImage.naturalHeight;
-    atlas.getContext('2d').drawImage(plantImage, 0, 0);
-    plantTexture = atlas;
-    plantReflectionTexture = tintSilhouette(atlas, '#d3f5b6');
-    plantShadowTexture = tintSilhouette(atlas, '#142d42');
-    scenery = makeScenery();
-    hardscape = makeHardscape();
-    foreground = makeForeground();
-  }, { once: true });
-  plantImage.src = 'water-plants.svg';
-
-  function drawPlantSprite(art, tile, x, y, dx, dy, width, reflection = 0, shadow = false) {
-    // The first axis runs from the attachment point to the tip.
-    const axisX = dx / leafSpan;
-    const axisY = dy / leafSpan;
-    art.save();
-    art.transform(axisX, axisY, -axisY * width, axisX * width, x, y);
-    const texture = shadow ? plantShadowTexture : plantTexture;
-    if (texture) {
-      const top = tile.top ?? 0;
-      const height = tile.height ?? leafTileHeight;
-      const sourceX = tile.column * leafTileWidth;
-      const sourceY = tile.row * leafTileHeight + top;
-      art.drawImage(texture, sourceX, sourceY, leafTileWidth, height, -leafBaseX, top - leafBaseY, leafTileWidth, height);
-      if (reflection > 0.045) {
-        art.globalAlpha *= reflection;
-        art.drawImage(plantReflectionTexture, sourceX, sourceY, leafTileWidth, height,
-          -leafBaseX, top - leafBaseY, leafTileWidth, height);
-      }
-    } else {
-      shape(art, shadow ? '#142d42' : tile.color, (p) => {
-        p.moveTo(0, 0);
-        p.quadraticCurveTo(109, -58, leafSpan, 0);
-        p.quadraticCurveTo(108, 40, 0, 0);
-      });
-    }
-    art.restore();
-  }
-
-  function makeRotalaBeds(seed, beds) {
-    const scatter = sceneryRandom(seed);
-    return beds.flatMap(([center, bottom, spread, height, count, color]) => {
-      const style = rotalaStyles[color];
-      return Array.from({ length: count }, () => ({
-        x: center + scatter(-spread, spread),
-        y: bottom + scatter(-5, 4),
-        height: height * scatter(0.58, 1),
-        lean: style.lean + scatter(-27, 27),
-        phase: scatter(0, Math.PI * 2),
-        frequency: scatter(0.69, 1.16),
-        style,
-      }));
-    });
-  }
-
-  const distantRotala = makeRotalaBeds(26201, [
-    [43, 544, 71, 230, 15, 'green'], [162, 550, 68, 172, 10, 'green'], [282, 545, 70, 150, 10, 'green'],
-    [365, 546, 28, 88, 4, 'green'], [632, 544, 38, 117, 7, 'green'], [752, 539, 57, 172, 11, 'green'],
-    [861, 541, 66, 216, 16, 'hra'], [934, 548, 54, 191, 8, 'green'],
-  ]);
-  const movingRotala = makeRotalaBeds(19380, [
-    [43, 542, 48, 220, 4, 'green'], [101, 548, 38, 157, 3, 'green'], [281, 548, 55, 148, 4, 'green'],
-    [661, 546, 41, 115, 3, 'green'], [754, 545, 48, 175, 4, 'green'], [876, 542, 74, 219, 7, 'hra'],
-  ]);
-
-  function rotalaSway(x, strength, flow, time) {
-    const shared = time * 0.8 - x * 0.009;
-    return strength * (0.73 * Math.sin(flow - 0.98) + 0.27 * Math.sin(shared - 0.48));
-  }
-
-  function drawRotala(art, { x, y, height, lean, phase, frequency, style }, time) {
-    const flow = time * frequency + phase;
-    const strength = height * style.flexibility;
-    const baseX = x + lean * 0.11 + strength * 0.19 * Math.sin(flow);
-    const baseY = y - height * 0.34;
-    const middleX = x + lean * 0.48 + strength * 0.53 * Math.sin(flow - 0.51);
-    const middleY = y - height * 0.74;
-    const sway = rotalaSway(x, strength, flow, time);
-    const tipX = x + lean + sway;
-    const tipY = y - height + sway ** 2 / height;
-    art.strokeStyle = style.stem;
-    art.lineWidth = 0.74 + height * 0.0039;
-    art.beginPath();
-    art.moveTo(x, y);
-    art.bezierCurveTo(baseX, baseY, middleX, middleY, tipX, tipY);
-    art.stroke();
-
-    const nodeCount = Math.max(4, Math.round(height / 21));
-    for (let node = 0; node < nodeCount; node++) {
-      const offset = 0.15 + node * 0.82 / nodeCount;
-      const root = 1 - offset;
-      const leafX = root ** 3 * x + 3 * root ** 2 * offset * baseX + 3 * root * offset ** 2 * middleX + offset ** 3 * tipX;
-      const leafY = root ** 3 * y + 3 * root ** 2 * offset * baseY + 3 * root * offset ** 2 * middleY + offset ** 3 * tipY;
-      const length = (6 + height * 0.087) * (1 - offset * 0.52);
-      for (const direction of [-1, 1]) {
-        const flutter = Math.sin(flow * 1.36 - offset * 2.1 + direction * 0.81);
-        const spread = direction * length * (0.76 + 0.22 * flutter) + sway * offset * 0.10;
-        const lift = length * (0.39 + offset * 0.26 - direction * flutter * 0.11);
-        drawPlantSprite(art, style.tile, leafX, leafY, spread, -lift, direction * (0.87 + 0.16 * flutter));
-      }
-    }
-    drawPlantSprite(art, style.tile, tipX, tipY + 2, (tipX - middleX) * 0.12, -height * 0.063, 0.9);
-  }
-
-  const fernRoots = [[44, 537, 105, -0.32], [122, 456, 75, -0.47], [182, 517, 129, -0.13],
-    [249, 414, 84, 0.18], [307, 536, 103, 0.26], [375, 547, 52, 0.13], [666, 537, 82, -0.20],
-    [748, 519, 103, -0.24], [797, 476, 77, 0.26], [931, 537, 121, 0.22]];
-  const buceRoots = [[32, 546, 51, -0.43], [80, 520, 46, 0.13], [159, 494, 44, -0.43],
-    [203, 532, 57, 0.22], [255, 424, 36, -0.12], [302, 425, 38, 0.47], [334, 554, 45, 0.17],
-    [605, 548, 41, -0.34], [715, 522, 56, 0.14], [774, 464, 42, 0.25], [835, 501, 57, 0.43],
-    [889, 544, 62, 0.23], [947, 539, 47, 0.38]];
-  const driftwoodMoss = [[102, 441, 29, 10, 0.44], [164, 486, 22, 14, -0.85], [204, 439, 23, 13, -0.55],
-    [249, 424, 26, 11, -0.18], [253, 369, 19, 11, -1.02], [288, 427, 24, 9, 0.08], [330, 421, 17, 7, -0.43],
-    [736, 435, 16, 9, 0.55], [777, 460, 24, 9, 0.51], [813, 473, 22, 10, 0.3], [861, 424, 15, 8, -0.72]];
-  const fernPlants = { roots: fernRoots, mature: plantTiles.fern, young: plantTiles.fernYoung, typicalCount: 5, swing: 0.15 };
-  const bucePlants = { roots: buceRoots, mature: plantTiles.buce, young: plantTiles.buceYoung, typicalCount: 7, swing: 0.075 };
-
-  function drawPlantFan(art, time, { roots, mature, young, typicalCount, swing }, transmission, rays, shadow = false) {
-    const opacity = art.globalAlpha;
-    for (let plant = 0; plant < roots.length; plant++) {
-      const [x, y, size, lean] = roots[plant];
-      const phase = plant * 2.37;
-      const flow = time * (0.86 + plant % 4 * 0.091) + phase;
-      const count = typicalCount + (plant * 5 % 3 - 1) * 2;
-      const rootSpread = mature === plantTiles.buce ? size * 0.42 : 7;
-      const exposure = shadow ? 0 : waterLightAt(x + lean * size * 0.23, y - size * 0.45, rays);
-      if (!shadow) art.globalAlpha = opacity * Math.min(1, 0.75 + (1 - y / HEIGHT) * 0.43 + exposure * 0.24);
-      const leafStep = shadow ? 2 : 1;
-      for (let leaf = 0; leaf < count; leaf += leafStep) {
-        const position = leaf / (count - 1) - 0.5;
-        const fan = position * 2.35;
-        const sway = swing * (Math.sin(flow - leaf * 0.46) + 0.24 * Math.sin(time * 0.77 - x * 0.008));
-        const angle = lean + fan + sway + 0.18 * Math.sin(phase + leaf * 2.2);
-        const length = size * (0.68 + 0.33 * Math.cos(fan * 1.13) + 0.14 * Math.sin(phase + leaf * 1.73));
-        const width = (position < 0 ? -1 : 1) * (0.91 + 0.15 * Math.sin(flow * 1.38 - leaf * 0.82));
-        const dx = Math.sin(angle) * length;
-        const wave = time * 1.19 + (x + dx * 0.45) * 0.051 + (y - length * 0.45) * 0.126;
-        const glint = shadow ? 0 : transmission * (0.18 + 0.29 * exposure) * Math.max(0, Math.sin(wave)) ** 2;
-        drawPlantSprite(art, Math.abs(position) < 0.13 ? young : mature, x + position * rootSpread, y + Math.abs(position) * 2.5,
-          dx, -Math.cos(angle) * length, width, glint, shadow);
-      }
-    }
-    art.globalAlpha = opacity;
-  }
-
-  function drawAttachedPlants(art, time, transmission, rays) {
-    for (const [x, y, width, height, tilt] of driftwoodMoss) {
-      const shift = Math.sin(time * 1.06 + x * 0.078);
-      const direction = tilt < 0 ? -1 : 1;
-      const glint = transmission * Math.max(0, shift) * (0.1 + 0.21 * waterLightAt(x, y, rays));
-      drawPlantSprite(art, plantTiles.moss, x + direction * width * 0.22, y - 1,
-        direction * height * (0.43 + shift * 0.14), height * (1.05 + shift * 0.12), direction * 1.15, glint);
-    }
-    drawPlantFan(art, time, fernPlants, transmission, rays);
-    art.strokeStyle = '#577760';
-    art.lineWidth = 2.1;
-    for (const [x, y, size] of buceRoots) {
-      art.beginPath();
-      art.moveTo(x - size * 0.22, y + 3);
-      art.quadraticCurveTo(x, y - 3, x + size * 0.24, y + 2);
-      art.stroke();
-    }
-    drawPlantFan(art, time, bucePlants, transmission, rays);
-  }
-
-  function drawRock(art, scatter, x, y, halfWidth, height) {
-    const outline = [[-1, -0.05], [-0.88, -0.49], [-0.59, -0.74], [-0.32, -1], [0.09, -0.9],
-      [0.51, -0.79], [0.79, -0.42], [1, -0.03], [0.69, 0.08], [-0.63, 0.1]]
-      .map(([px, py]) => [x + (px + scatter(-0.07, 0.07)) * halfWidth, y + (py + scatter(-0.09, 0.09)) * height]);
-    const rock = new Path2D();
-    rock.moveTo(...outline[0]);
-    for (const point of outline.slice(1)) rock.lineTo(...point);
-    rock.closePath();
-    ellipse(art, x + halfWidth * 0.07, y + 2, halfWidth * 1.11, height * 0.25, '#18303980', 0.025);
-
-    const stone = art.createLinearGradient(x - halfWidth * 0.4, y - height, x + halfWidth * 0.35, y);
-    stone.addColorStop(0, '#959b8c');
-    stone.addColorStop(0.42, '#697e7d');
-    stone.addColorStop(0.76, '#4c6570');
-    stone.addColorStop(1, '#344c56');
-    art.fillStyle = stone;
-    art.fill(rock);
-
-    art.save();
-    art.clip(rock);
-    const ridge = [x + scatter(-0.31, 0.06) * halfWidth, y - 0.42 * height];
-    const facets = ['#bfbe9e33', '#9daea236', '#78908241', '#a8b0a029', '#243f584a', '#203c5359'];
-    for (let index = 0; index < facets.length; index++) {
-      shape(art, facets[index], (p) => {
-        p.moveTo(...ridge);
-        p.lineTo(...outline[index + 1]);
-        p.lineTo(...outline[index + 2]);
-      });
-    }
-    const striationCount = Math.min(7, Math.ceil(height / 6));
-    for (let index = 0; index < striationCount; index++) {
-      const level = y - height * (0.18 + index * 0.097);
-      art.strokeStyle = index % 2 ? '#d6cead5c' : '#223a4f63';
-      art.lineWidth = scatter(0.38, 1.12);
-      art.beginPath();
-      art.moveTo(x - halfWidth * 1.1, level + height * 0.1);
-      art.lineTo(x - halfWidth * 0.3, level - height * 0.12);
-      art.lineTo(x + halfWidth * 0.23, level - height * 0.045);
-      art.lineTo(x + halfWidth * 1.06, level - height * 0.31);
-      art.stroke();
-    }
-    for (let index = 0; index < Math.min(160, halfWidth * height * 0.08); index++) {
-      const radius = scatter(0.32, 1.48);
-      ellipse(art, x + scatter(-halfWidth, halfWidth), y - scatter(0, height), radius, radius * 0.66,
-        index % 3 ? '#d9d2ad37' : '#293f4f77', -0.23);
-    }
-    art.restore();
-  }
-
-  function drawWood(art, scatter, outline, axis, width) {
-    const wood = new Path2D(outline);
-    const [x, y, ax, ay, bx, by, tipX, tipY] = axis;
-    const length = Math.hypot(tipX - x, tipY - y);
-    const sideX = (y - tipY) / length;
-    const sideY = (tipX - x) / length;
-    const bark = art.createLinearGradient(x - sideX * width, y - sideY * width,
-      x + sideX * width, y + sideY * width);
-    bark.addColorStop(0, '#7b6c52');
-    bark.addColorStop(0.41, '#90765c');
-    bark.addColorStop(0.68, '#594f44');
-    bark.addColorStop(1, '#344049');
-    art.fillStyle = bark;
-    art.fill(wood);
-    art.save();
-    art.clip(wood);
-    const grain = ['#262f3b9f', '#bca17e82', '#c5a98150', '#333944a2', '#5d514aa0'];
-    for (let index = 0; index < Math.round(width * 1.6); index++) {
-      const offset = scatter(-width, width);
-      const kink = scatter(-width * 0.37, width * 0.37);
-      art.strokeStyle = grain[index % grain.length];
-      art.lineWidth = scatter(0.44, 2.1);
-      art.beginPath();
-      art.moveTo(x + offset * sideX, y + offset * sideY);
-      art.bezierCurveTo(ax + (offset + kink) * sideX, ay + (offset + kink) * sideY,
-        bx + offset * sideX * 0.63, by + offset * sideY * 0.63,
-        tipX + offset * sideX * 0.08, tipY + offset * sideY * 0.08);
-      art.stroke();
-    }
-    art.restore();
-    art.strokeStyle = '#403f3a9c';
-    art.lineWidth = 1.1;
-    art.stroke(wood);
-  }
-
-  function drawMoss(art, scatter, x, y, halfWidth, height, angle) {
-    art.save();
-    art.translate(x, y);
-    art.rotate(angle);
-    ellipse(art, 0, 1, halfWidth, height * 0.32, '#315447a5');
-    for (let index = 0; index < 12; index++) {
-      const offset = scatter(-0.88, 0.88);
-      const direction = index % 2 ? 1 : -1;
-      const span = halfWidth * scatter(0.32, 0.87);
-      const lift = -height * (1 - offset ** 2) * scatter(0.29, 0.8);
-      drawPlantSprite(art, plantTiles.moss, halfWidth * offset, scatter(-2, 3), span * direction, lift, direction * 1.28);
-    }
-    art.restore();
-  }
-
-  const woodLayerTop = 256;
-  function makeHardscape() {
-    const layer = document.createElement('canvas');
-    layer.width = WIDTH;
-    layer.height = HEIGHT - woodLayerTop;
-    const art = layer.getContext('2d');
-    art.translate(0, -woodLayerTop);
-    const scatter = sceneryRandom(93829);
-    for (const rock of [[62, 541, 61, 62], [227, 551, 73, 62], [316, 546, 38, 34], [380, 554, 32, 16],
-      [611, 547, 34, 21], [708, 544, 58, 50], [796, 541, 59, 69], [924, 540, 72, 50]]) {
-      drawRock(art, scatter, ...rock);
-    }
-
-    ellipse(art, 174, 556, 131, 15, '#20323876');
-    ellipse(art, 829, 550, 94, 13, '#20323866');
-    const branches = [
-      ['M160 501 C130 478 108 462 74 448 Q43 438 23 406 L8 389 L30 399 Q57 416 80 423 ' +
-        'C113 434 144 451 173 478 Z', [164, 494, 117, 451, 48, 436, 12, 393], 17],
-      ['M147 524 Q108 510 73 520 Q45 526 25 552 Q70 533 107 538 Q138 539 160 550 Z',
-        [156, 537, 109, 512, 65, 527, 25, 552], 13],
-      ['M176 465 C203 442 223 432 251 424 C285 413 316 433 353 410 L375 395 L361 421 ' +
-        'C331 452 287 438 259 444 Q217 457 182 494 Z', [182, 479, 227, 422, 314, 451, 373, 396], 22],
-      ['M100 566 Q131 548 144 521 C155 486 161 465 192 437 Q221 408 225 391 C232 367 245 344 264 325 ' +
-        'Q286 305 319 273 L310 310 Q298 324 281 340 C266 361 264 390 253 421 Q246 442 215 471 ' +
-        'C197 491 197 521 231 530 Q265 537 284 550 Q243 547 215 550 Q191 557 173 570 Z',
-        [142, 575, 165, 515, 265, 412, 316, 277], 43],
-      ['M215 444 C249 414 274 391 280 365 L277 335 L291 359 Q292 388 270 420 Q251 446 228 460 Z',
-        [221, 454, 253, 421, 294, 375, 277, 339], 13],
-      ['M845 544 Q846 514 823 502 C792 489 773 470 754 449 Q731 430 709 424 L690 413 Q733 415 760 439 ' +
-        'C792 462 811 468 840 476 Q879 493 891 547 Z', [864, 555, 865, 468, 756, 478, 697, 415], 33],
-      ['M830 502 Q804 473 824 449 Q849 417 877 401 L891 380 L888 405 Q851 443 845 464 Q839 482 854 494 Z',
-        [842, 496, 815, 453, 873, 424, 890, 385], 17],
-      ['M844 518 Q801 505 774 514 Q749 518 719 542 Q798 521 840 541 Z',
-        [839, 531, 795, 507, 759, 523, 720, 541], 12],
-    ];
-    for (const [outline, axis, width] of branches) drawWood(art, scatter, outline, axis, width);
-    for (const [x, y, rx, ry, angle] of [[175, 500, 5.8, 10, 0.64], [232, 444, 5, 9, 0.84], [277, 433, 6, 3.3, -0.22],
-      [259, 354, 3.5, 8, 0.45], [811, 485, 8.5, 4.3, 0.45], [844, 446, 3.8, 7.5, 0.55]]) {
-      ellipse(art, x, y, rx, ry, '#3c3b37b4', angle);
-      ellipse(art, x - 1, y - 0.6, rx * 0.5, ry * 0.64, '#bd98677d', angle);
-      ellipse(art, x - 0.8, y - 0.6, rx * 0.23, ry * 0.33, '#3c3b37b4', angle);
-    }
-    for (const patch of [...driftwoodMoss, [213, 515, 30, 13, 0.12], [710, 514, 29, 13, -0.28]]) {
-      drawMoss(art, scatter, ...patch);
-    }
-    return layer;
-  }
-
-  const foregroundTop = 518;
-  function makeForeground() {
-    const layer = document.createElement('canvas');
-    layer.width = WIDTH;
-    layer.height = HEIGHT - foregroundTop;
-    const art = layer.getContext('2d');
-    art.translate(0, -foregroundTop);
-    const scatter = sceneryRandom(19863);
-    for (const rock of [[28, 581, 40, 26], [88, 573, 41, 24], [144, 584, 53, 31], [205, 573, 32, 19],
-      [271, 582, 44, 25], [354, 579, 28, 14], [413, 580, 12, 8], [679, 582, 18, 11], [739, 581, 36, 29],
-      [806, 581, 42, 24], [862, 574, 34, 22], [917, 587, 53, 36], [953, 574, 27, 24]]) {
-      drawRock(art, scatter, ...rock);
-    }
-    const carpet = [[31, 582, 32, 9], [120, 583, 50, 8], [222, 574, 41, 7], [291, 586, 43, 8],
-      [386, 580, 32, 6], [682, 573, 34, 6], [744, 580, 35, 8], [818, 586, 43, 9], [906, 578, 52, 9], [957, 591, 24, 6]];
-    for (const [center, depth, spread, density] of carpet) {
-      for (let runner = 0; runner < density; runner++) {
-        const x = center + scatter(-spread, spread);
-        const y = depth + scatter(-7, 10);
-        const direction = runner % 2 ? 1 : -1;
-        const growth = scatter(22, 44) * (0.74 + (y - 546) / 98);
-        ellipse(art, x + direction * growth * 0.33, y + 1, growth * 0.44, 2.7, '#27464177');
-        drawPlantSprite(art, plantTiles.hydrocotyle, x, y, growth * direction, scatter(-7, -1), direction * scatter(0.89, 1.31));
-      }
-    }
-    for (const patch of [[82, 557, 27, 10, -0.08], [139, 563, 22, 7, 0.08], [265, 564, 18, 9, -0.12],
-      [348, 571, 16, 8, 0.17], [730, 561, 21, 10, -0.12], [805, 564, 22, 8, -0.04], [920, 564, 26, 10, 0.2]]) {
-      drawMoss(art, scatter, ...patch);
-    }
-    return layer;
-  }
-
-  let scenery = makeScenery();
-  const lightShaft = makeLightShaft();
-  let hardscape = makeHardscape();
-  let foreground = makeForeground();
-
-  function makeLightingLayer(width, height) {
-    const surface = document.createElement('canvas');
-    surface.width = width;
-    surface.height = height;
-    return surface.getContext('2d');
-  }
-
-  function tintSilhouette(texture, color) {
-    // Preserve the SVG alpha once, so each frame can reuse the colored silhouette directly.
-    const art = makeLightingLayer(texture.width, texture.height);
-    art.drawImage(texture, 0, 0);
-    art.globalCompositeOperation = 'source-in';
-    art.fillStyle = color;
-    art.fillRect(0, 0, texture.width, texture.height);
-    return art.canvas;
-  }
-
-  const groundShadowTop = 526;
-  const groundShadowArt = makeLightingLayer(WIDTH / 2, (HEIGHT - groundShadowTop) / 2);
-  let groundShadowTick = -1;
-  let groundShadowTexture = null;
-  const fishShadow = makeLightingLayer(64, 64);
-  const shadowFalloff = fishShadow.createRadialGradient(32, 32, 1, 32, 32, 32);
-  shadowFalloff.addColorStop(0, '#112b3ecf');
-  shadowFalloff.addColorStop(0.48, '#112b3e66');
-  shadowFalloff.addColorStop(1, '#112b3e00');
-  fishShadow.fillStyle = shadowFalloff;
-  fishShadow.fillRect(0, 0, 64, 64);
-
-  function shadeFishAtlas(art, tile = fishTileSize) {
-    const strip = makeLightingLayer(1, tile);
-    const gradient = strip.createLinearGradient(0, 0, 0, tile);
-    gradient.addColorStop(0, '#e2ffc34b');
-    gradient.addColorStop(0.4, '#e7ffd737');
-    gradient.addColorStop(0.49, '#e6ffe208');
-    gradient.addColorStop(0.57, '#23607c31');
-    gradient.addColorStop(0.76, '#153b695f');
-    gradient.addColorStop(1, '#263d6974');
-    strip.fillStyle = gradient;
-    strip.fillRect(0, 0, 1, tile);
-    art.save();
-    art.globalCompositeOperation = 'source-atop';
-    for (let row = 0; row < art.canvas.height; row += tile) {
-      art.drawImage(strip.canvas, 0, row, art.canvas.width, tile);
-    }
-    art.restore();
-  }
-
-  function makeBubbleSprite() {
-    const art = makeLightingLayer(60, 60);
-    const glass = art.createRadialGradient(20, 17, 1, 30, 30, 26);
-    glass.addColorStop(0, '#dbfff425');
-    glass.addColorStop(0.58, '#a3ebe808');
-    glass.addColorStop(0.85, '#559bb528');
-    glass.addColorStop(1, '#9de2df68');
-    ellipse(art, 30, 30, 26, 26, glass);
-
-    const rim = art.createLinearGradient(10, 7, 49, 53);
-    rim.addColorStop(0, '#d2fff0e8');
-    rim.addColorStop(0.43, '#a9e7e296');
-    rim.addColorStop(0.75, '#4279916e');
-    rim.addColorStop(1, '#b7f3e3a1');
-    art.strokeStyle = rim;
-    art.lineWidth = 2.8;
-    art.stroke();
-
-    art.lineCap = 'round';
-    art.strokeStyle = '#effff1d2';
-    art.lineWidth = 3.1;
-    art.beginPath();
-    art.moveTo(11.7, 26);
-    art.bezierCurveTo(13, 22, 18, 14, 25, 12);
-    art.stroke();
-    ellipse(art, 18, 17, 2.9, 1.55, '#f6fff4de', -0.72);
-    art.strokeStyle = '#affff296';
-    art.lineWidth = 1.65;
-    art.beginPath();
-    art.moveTo(35, 49);
-    art.quadraticCurveTo(44, 47, 47, 39);
-    art.stroke();
-    return art.canvas;
-  }
-
-  const bubbleSprite = makeBubbleSprite();
-  const bubbleAcceleration = 0.062;
-  const bubbleRiseScale = 1 + bubbleAcceleration * Math.expm1(-1 / bubbleAcceleration);
-
-  function makeBubbles() {
-    const scatter = sceneryRandom(194117);
-    const outlets = [
-      { x: 206, y: 556, count: 12, spread: 9, drift: 38 },
-      { x: 847, y: 555, count: 9, spread: 10, drift: -32 },
-      { x: 684, y: 554, count: 4, spread: 6, drift: 23 },
-      ...[4, 8, 10, 13, 16, 20].map((index, source) => {
-        const stem = movingRotala[index];
-        return { x: stem.x + stem.lean, y: stem.y - stem.height * 1.05, count: source % 3 === 1 ? 2 : 1,
-          spread: 1.2, drift: source < 3 ? 21 : -19, stem };
-      }),
-    ];
-    return outlets.flatMap(({ x, y, count, spread, drift, stem }, source) =>
-      Array.from({ length: count }, (_, index) => {
-        const radius = stem ? scatter(1.6, 2.9) : 1.7 + 4.6 * scatter(0, 1) ** 1.5;
-        const speed = stem ? 33 + radius * 8 + scatter(-3, 5) : 45 + radius * 13 + scatter(-6, 9);
-        const hold = stem ? scatter(0.48, 1.12) : scatter(0.04, 0.16);
-        const rise = (y - waterSurfaceY(x, 0)) / speed;
-        const pop = 0.36 + radius * 0.051;
-        const cycle = hold + rise + pop + (stem ? scatter(1.9, 5) : scatter(0.34, 1.47));
-        const offset = (((index + scatter(0.12, 0.84)) / count + source * 0.19) % 1) * cycle;
-        const phase = scatter(0, Math.PI * 2);
-        return { x: x + scatter(-spread, spread), y: y + (stem ? 0 : scatter(-3, 3)), radius, hold, rise, pop, cycle, offset, phase,
-          drift: drift + scatter(-13, 13), wobble: scatter(2.2, 4.8), stem, front: index % 4 === 1 };
-      }));
-  }
-
-  const bubbles = makeBubbles();
-  const particles = Array.from({ length: 67 }, () => ({
-    x: random(0, WIDTH),
-    y: random(31, 541),
-    radius: random(0.48, 1.67),
-    speed: random(1.4, 5.7),
-    phase: random(0, Math.PI * 2),
-  }));
-  const stains = Array.from({ length: 33 }, (_, index) => ({
-    x: index % 2 === 0 ? random(0, 122) : random(WIDTH - 122, WIDTH),
-    y: random(17, HEIGHT - 15),
-    radius: random(7, 41),
-  }));
+  const env = AquariumScenery.create({
+    WIDTH, HEIGHT, BED, STEPS_PER_SECOND, clamp, random, shape, ellipse, fishScale, speciesById,
+    getContext: () => ctx, getGame: () => game, drawGpuRipple,
+    onPlantsLoaded: ({ prevScenery, prevHardscape, prevForeground }) => {
+      tankGpu?.release(prevScenery);
+      tankGpu?.release(prevHardscape);
+      tankGpu?.release(prevForeground);
+      lastShadowPlants = null;
+    },
+  });
+  const {
+    woodLayerTop, foregroundTop, groundShadowTop, sandOutline, fishShadow, movingRotala,
+    fernPlants, bucePlants, particles, stains,
+    waterRays, waterLightAt, waterSurfaceY, drawWaterLighting, drawSandLighting,
+    drawRotala, drawPlantFan, drawAttachedPlants, drawGroundShadows, drawWaterParticles, drawBubbleRipple, drawBubbles,
+  } = env;
   let canvasSize = canvas.getBoundingClientRect();
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(([entry]) => { canvasSize = entry.contentRect; }).observe(canvas);
   } else {
     window.addEventListener('resize', () => { canvasSize = canvas.getBoundingClientRect(); });
-  }
-
-  function drawWaterParticles(time, transmission) {
-    ctx.save();
-    for (const { x, y, radius, speed, phase } of particles) {
-      const driftX = (x + time * speed + Math.sin(time * 0.33 + phase) * 11 + WIDTH) % WIDTH;
-      const driftY = y + Math.cos(time * 0.42 + phase) * (4 + speed);
-      ctx.globalAlpha = (0.13 + 0.17 * transmission) * (0.64 + 0.36 * Math.sin(phase + time * 0.68));
-      ellipse(ctx, driftX, driftY, radius, radius * 0.72, '#b4f0d9', 0.22);
-    }
-    ctx.restore();
-  }
-
-  function drawBubbleRipple(x, y, size, progress, visibility) {
-    const radius = size * (1.02 + 3.5 * progress) + 3 * progress;
-    ctx.globalAlpha = visibility * (1 - progress) ** 1.52 * 0.86;
-    ctx.lineWidth = 0.72 + size * 0.055;
-    ctx.strokeStyle = '#d2fff0';
-    ctx.beginPath();
-    ctx.ellipse(x, y, radius, 0.28 + radius * 0.22, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    if (progress > 0.21 && size > 2.4) {
-      ctx.globalAlpha *= 0.45;
-      ctx.beginPath();
-      ctx.ellipse(x, y, radius * 0.66, 0.27 + radius * 0.14, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  }
-
-  function drawBubbles(time, transmission, rays, front, art = ctx) {
-    art.save();
-    for (const bubble of bubbles) {
-      if (bubble.front !== front) continue;
-      const age = (time + bubble.offset) % bubble.cycle;
-      const popAge = age - bubble.hold - bubble.rise;
-      if (popAge >= bubble.pop) continue;
-
-      const travel = clamp(age - bubble.hold, 0, bubble.rise);
-      const progress = travel / bubble.rise;
-      const rise = (progress + bubbleAcceleration * Math.expm1(-progress / bubbleAcceleration)) / bubbleRiseScale;
-      // Keep the takeoff point fixed once the bubble detaches from the leaf.
-      const surfaceTime = time - Math.max(0, popAge);
-      let sourceX = bubble.x;
-      let sourceY = bubble.y;
-      if (bubble.stem) {
-        const { x, height, frequency, phase, style } = bubble.stem;
-        const releaseTime = surfaceTime - travel;
-        const sourceSway = rotalaSway(x, height * style.flexibility, releaseTime * frequency + phase, releaseTime);
-        sourceX += sourceSway;
-        sourceY += sourceSway ** 2 / height;
-      }
-      const sway = Math.sin(bubble.phase + travel * bubble.wobble) - Math.sin(bubble.phase);
-      const x = sourceX + bubble.drift * rise + sway * (1.2 + 12 * rise);
-      const surface = waterSurfaceY(x, surfaceTime);
-      const y = sourceY + (surface - sourceY) * rise;
-      const light = waterLightAt(x, y, rays);
-      const visibility = (front ? 0.91 : 0.78) * Math.min(1, 0.47 + 0.48 * transmission + 0.27 * light);
-      if (popAge >= 0) {
-        if (art === ctx) drawBubbleRipple(x, surface, bubble.radius, popAge / bubble.pop, visibility);
-        else drawGpuRipple(art, x, surface, bubble.radius, popAge / bubble.pop, visibility);
-        continue;
-      }
-
-      const forming = Math.min(1, age / bubble.hold);
-      const diameter = bubble.radius * (0.48 + 0.52 * forming + 0.15 * rise) * (60 / 26);
-      const squeeze = Math.max(0, (rise - 0.95) / 0.05);
-      const wobble = 0.10 * Math.sin(bubble.phase + travel * bubble.wobble * 1.54) * forming;
-      const width = diameter * (1 + wobble + 0.22 * squeeze);
-      const height = diameter * (1 - wobble - 0.29 * squeeze);
-      art.globalAlpha = visibility * (0.38 + 0.62 * forming);
-      art.drawImage(bubbleSprite, x - width / 2, y - height / 2, width, height);
-    }
-    art.restore();
-  }
-
-  function drawGroundShadows(transmission, rays) {
-    // The flattened shadows move slowly enough to reuse between samples of the simulation.
-    const sampledTick = game.tick - game.tick % 3;
-    if (sampledTick !== groundShadowTick || groundShadowTexture !== plantShadowTexture) {
-      const art = groundShadowArt;
-      art.clearRect(0, 0, art.canvas.width, art.canvas.height);
-      art.save();
-      art.scale(0.5, 0.5);
-      art.translate(0, -groundShadowTop);
-      art.transform(1, 0, -0.28, 0.13, 0.28 * BED, 577 - 0.13 * BED);
-      const time = sampledTick / STEPS_PER_SECOND;
-      drawPlantFan(art, time, fernPlants, 0, rays, true);
-      drawPlantFan(art, time, bucePlants, 0, rays, true);
-      art.restore();
-      groundShadowTick = sampledTick;
-      groundShadowTexture = plantShadowTexture;
-    }
-
-    ctx.save();
-    ctx.clip(sandOutline);
-    ctx.globalAlpha = 0.27 * transmission;
-    ctx.drawImage(groundShadowArt.canvas, 0, groundShadowTop, WIDTH, HEIGHT - groundShadowTop);
-    for (const fish of game.fish) {
-      const altitude = BED - fish.y;
-      const proximity = clamp(1 - altitude / 183, 0, 1);
-      if (proximity === 0) continue;
-      const size = fishScale(fish) * speciesById.get(fish.species).size;
-      const width = (50 + altitude * 0.23) * size;
-      const depth = 11 + altitude * 0.12;
-      const x = fish.x + altitude * 0.24;
-      ctx.globalAlpha = transmission * proximity ** 1.55 * 0.52;
-      ctx.drawImage(fishShadow.canvas, x - width / 2, 574 - depth / 2, width, depth);
-    }
-    ctx.restore();
   }
 
   const glowTrails = new WeakMap();
@@ -2583,7 +1509,38 @@
       const r = mote.radius;
       context.globalAlpha = Math.sin(t * Math.PI) ** 1.2 * .85;
       context.drawImage(palette.bloom, x - r * 3.4, y - r * 3.4, r * 6.8, r * 6.8);
-      if (context === tankGpu) continue;
+      if (context === tankGpu) {
+        if (mote.kind === 0) {
+          const ray = r * (1.4 + 2.5 * Math.sin(t * Math.PI) ** 4);
+          const star = effectTile('glow-star-' + palette.name, art => {
+            shape(art, palette.core, p => {
+              p.moveTo(32, 4);
+              p.quadraticCurveTo(32, 32, 55, 32);
+              p.quadraticCurveTo(32, 32, 32, 60);
+              p.quadraticCurveTo(32, 32, 9, 32);
+              p.quadraticCurveTo(32, 32, 32, 4);
+            });
+          });
+          const half = ray * (32 / 28);
+          context.drawImage(star, x - half, y - half, half * 2, half * 2);
+        } else if (mote.kind === 3 || mote.kind === 5) {
+          const arcR = r * (1 + .5 * t);
+          const arc = effectTile('glow-arc-' + palette.name, art => {
+            art.strokeStyle = palette.light;
+            art.lineWidth = 4;
+            art.lineCap = 'round';
+            art.beginPath();
+            art.arc(32, 32, 22, -.9 * Math.PI, .68 * Math.PI);
+            art.stroke();
+          });
+          const half = arcR * (32 / 22);
+          context.drawImage(arc, x - half, y - half, half * 2, half * 2);
+        } else {
+          const dot = effectTile('glow-dot-' + palette.name, art => ellipse(art, 32, 32, 24, 20, palette.core));
+          context.drawImage(dot, x - r, y - r, r * 2, r * 2);
+        }
+        continue;
+      }
       if (mote.kind === 0) {
         const ray = r * (1.4 + 2.5 * Math.sin(t * Math.PI) ** 4);
         shape(context, palette.core, p => {
@@ -2690,8 +1647,8 @@
     showFishTooltip(null, tankPointer);
   }
 
-  const tankGpu = typeof FreshwaterGL === 'undefined' ? null : FreshwaterGL.create(canvas);
-  let cachedScenery, backdrop, plantLayer, plantedForeground;
+
+  const shadow = makeLightingLayer(WIDTH / 2, (HEIGHT - groundShadowTop) / 2);
   const effectTiles = new Map();
 
   function effectTile(name, paint) {
@@ -2717,35 +1674,63 @@
     gpu.globalAlpha = 1;
   }
 
+  let lastShadowSample = -1, lastShadowPlants;
+  function updateProjectedShadows(slope, time, rays) {
+    shadow.resetTransform();
+    shadow.clearRect(0, 0, shadow.canvas.width, shadow.canvas.height);
+    shadow.scale(.5, .5);
+    shadow.translate(0, -groundShadowTop);
+    shadow.save();
+    shadow.clip(sandOutline);
+    shadow.save();
+    shadow.globalAlpha = .34;
+    shadow.transform(1, 0, -slope, .09, slope * BED, 578 - .09 * BED);
+    drawPlantFan(shadow, time, fernPlants, 0, rays, true);
+    drawPlantFan(shadow, time, bucePlants, 0, rays, true);
+    shadow.restore();
+    shadow.globalCompositeOperation = 'source-in';
+    shadow.fillStyle = '#142d42';
+    shadow.fillRect(0, groundShadowTop, WIDTH, HEIGHT - groundShadowTop);
+    shadow.globalCompositeOperation = 'source-over';
+    for (const fish of game.fish) {
+      const altitude = Math.max(0, BED - fish.y);
+      const proximity = clamp(1 - altitude / 183, 0, 1);
+      if (proximity === 0) continue;
+      const size = fishScale(fish) * speciesById.get(fish.species).size;
+      const width = (50 + altitude * 0.23) * size * Math.max(0.28, Math.abs(fish.facing));
+      const depth = 11 + altitude * 0.12;
+      const x = fish.x + slope * altitude;
+      shadow.globalAlpha = proximity ** 1.55 * 0.56;
+      shadow.drawImage(fishShadow.canvas, x - width / 2, 576 - depth / 2, width, depth);
+    }
+    shadow.restore();
+  }
+
   function drawGpuTank(w, h) {
     const gpu = tankGpu;
     const time = game.tick / STEPS_PER_SECOND;
     const transmission = .14 + .86 * (game.water / 100) ** 1.65;
-    if (!gpu.begin(w, h, time, transmission)) return false;
+    const lightTime = reducedMotion.matches ? time * .12 : time;
+    const plantTime = reducedMotion.matches ? 0 : time;
+    const slope = .32 + .045 * Math.sin(lightTime * .17);
+    if (!gpu.begin(w, h, lightTime, transmission, slope)) return false;
     const rays = waterRays(time);
-    if (cachedScenery !== scenery) {
-      const art = makeLightingLayer(WIDTH, HEIGHT);
-      art.drawImage(scenery, 0, 0);
-      for (const stem of movingRotala) drawRotala(art, stem, 0);
-      art.drawImage(hardscape, 0, woodLayerTop);
-      const plants = makeLightingLayer(WIDTH, HEIGHT);
-      drawAttachedPlants(plants, 0, 1, rays);
-      plantLayer = plants.canvas;
-      const sand = makeLightingLayer(foreground.width, foreground.height);
-      sand.drawImage(foreground, 0, 0);
-      sand.translate(0, -foregroundTop);
-      sand.clip(sandOutline);
-      sand.globalAlpha = .27;
-      sand.transform(1, 0, -.28, .13, .28 * BED, 577 - .13 * BED);
-      drawPlantFan(sand, 0, fernPlants, 0, rays, true);
-      drawPlantFan(sand, 0, bucePlants, 0, rays, true);
-      plantedForeground = sand.canvas;
-      backdrop = art.canvas;
-      cachedScenery = scenery;
+    gpu.landscape(env.scenery, 1, 0, HEIGHT);
+    for (const stem of movingRotala) {
+      const light = waterLightAt(stem.x + stem.lean, stem.y - stem.height * 0.67, rays);
+      gpu.globalAlpha = 0.69 + 0.09 * transmission + 0.21 * light * transmission;
+      drawRotala(gpu, stem, plantTime, false, true);
     }
-    gpu.landscape(backdrop, 1);
-    gpu.landscape(plantLayer, 2);
-    gpu.landscape(plantedForeground, 3, foregroundTop);
+    for (const stem of movingRotala) {
+      const light = waterLightAt(stem.x + stem.lean, stem.y - stem.height * 0.67, rays);
+      gpu.globalAlpha = 0.69 + 0.09 * transmission + 0.21 * light * transmission;
+      drawRotala(gpu, stem, plantTime, true, false);
+    }
+    gpu.globalAlpha = 1;
+    gpu.landscape(env.hardscape, 1, woodLayerTop, HEIGHT - woodLayerTop);
+    drawAttachedPlants(gpu, plantTime, transmission, rays);
+    gpu.globalAlpha = 1;
+    gpu.landscape(env.foreground, 3, foregroundTop, HEIGHT - foregroundTop);
     const mote = effectTile('particle', art => ellipse(art, 32, 32, 28, 21, '#b4f0d9'));
     for (const p of particles) {
       const x = (p.x + time*p.speed + Math.sin(time*.33+p.phase)*11 + WIDTH) % WIDTH;
@@ -2753,46 +1738,65 @@
       gpu.globalAlpha = (.13+.17*transmission)*(.64+.36*Math.sin(p.phase+time*.68));
       gpu.drawImage(mote, x-p.radius, y-p.radius, 2*p.radius, 2*p.radius);
     }
-    for (const fish of game.fish) {
-      const altitude = BED - fish.y, proximity = clamp(1-altitude/183, 0, 1);
-      if (!proximity) continue;
-      const width = (50+altitude*.23)*fishScale(fish)*speciesById.get(fish.species).size;
-      const depth = 11+altitude*.12;
-      gpu.globalAlpha = transmission * proximity**1.55 * .52;
-      gpu.drawImage(fishShadow.canvas, fish.x+altitude*.24-width/2, 574-depth/2, width, depth);
+    const shadowSample = Math.floor(game.tick / 3);
+    const updateMask = shadowSample !== lastShadowSample || lastShadowPlants !== env.scenery;
+    if (updateMask) {
+      updateProjectedShadows(slope, reducedMotion.matches ? 0 : shadowSample * 3 / STEPS_PER_SECOND, rays);
+      lastShadowSample = shadowSample;
+      lastShadowPlants = env.scenery;
     }
+    gpu.globalAlpha = transmission;
+    gpu.shadow(shadow.canvas, groundShadowTop, updateMask);
     gpu.globalAlpha = 1;
     drawBubbles(time, transmission, rays, false, gpu);
     for (const fish of game.fish) {
-      const species = speciesById.get(fish.species);
-      if (species.large && fish.adult) requestAdultAtlas();
-      if (!fishTexture) continue;
-      const size = fishScale(fish)*species.size;
-      const palette = glowPalettes[fish.glowColor];
-      const sprite = species.id === 'guppy' && fish.id % 2 ? 1 : species.sprite;
-      const artwork = fishArtwork(sprite, fish.colorVariant, palette, Boolean(species.large && fish.adult && adultAtlas));
       if (fish.surfaceRipple) {
-        const age = game.tick-fish.surfaceRipple.tick;
-        if (age < 48) drawGpuRipple(gpu, fish.surfaceRipple.x, waterSurfaceY(fish.surfaceRipple.x, time), 3.2, age/48, transmission);
+        const age = game.tick - fish.surfaceRipple.tick;
+        if (age < 48) drawGpuRipple(gpu, fish.surfaceRipple.x, waterSurfaceY(fish.surfaceRipple.x, time), 3.2, age / 48, transmission);
       }
       if (fish.sandPuff) {
-        const age = (game.tick-fish.sandPuff.tick)/48;
+        const age = (game.tick - fish.sandPuff.tick) / 48;
         if (age < 1) {
-          gpu.globalAlpha = (1-age)*transmission*.4;
-          for (let i=0;i<5;i++) gpu.drawImage(mote, fish.sandPuff.x+Math.cos(i*2.4+fish.id)*(3+11*age), fish.sandPuff.y-(3+i)*age*2, 2, 1.4);
+          gpu.globalAlpha = (1 - age) * transmission * .4;
+          for (let i = 0; i < 5; i++) gpu.drawImage(mote, fish.sandPuff.x + Math.cos(i * 2.4 + fish.id) * (3 + 11 * age), fish.sandPuff.y - (3 + i) * age * 2, 2, 1.4);
           gpu.globalAlpha = 1;
         }
       }
-      if (palette && !reducedMotion.matches) drawGlowWake(gpu, fish, species, size, time, palette);
-      gpu.save();
-      const facing = fish.facing < 0 ? -1 : 1;
-      gpu.translate(fish.x, fish.y);
-      gpu.rotate(fish.pitch*facing);
-      gpu.scale(Math.max(.13, Math.abs(fish.facing))*size*facing, size);
-      if (palette) gpu.drawImage(palette.bloom, -37, -17, 70, 34);
-      gpu.highlight = transmission*(.2+.6*waterLightAt(fish.x, fish.y, rays))*(.55+.45*Math.sin(time+fish.x*.05));
-      drawFishPose(gpu, artwork, species, { phase:fish.tail, strength:species.flex*fish.swimEffort, tailRoot:species.tailRoot }, Math.sin(fish.tail-2.45));
-      gpu.restore();
+    }
+    if (fishTexture) {
+      gpu.setBlend?.('screen');
+      for (const fish of game.fish) {
+        const palette = glowPalettes[fish.glowColor];
+        if (!palette) continue;
+        const species = speciesById.get(fish.species);
+        const size = fishScale(fish) * species.size;
+        if (!reducedMotion.matches) drawGlowWake(gpu, fish, species, size, time, palette);
+        gpu.save();
+        const facing = fish.facing < 0 ? -1 : 1;
+        gpu.translate(fish.x, fish.y);
+        gpu.rotate(fish.pitch * facing);
+        gpu.scale(Math.max(.13, Math.abs(fish.facing)) * size * facing, size);
+        gpu.globalAlpha = .85;
+        gpu.drawImage(palette.bloom, -37, -17, 70, 34);
+        gpu.restore();
+      }
+      gpu.setBlend?.('normal');
+      for (const fish of game.fish) {
+        const species = speciesById.get(fish.species);
+        if (species.large && fish.adult) requestAdultAtlas();
+        const size = fishScale(fish) * species.size;
+        const palette = glowPalettes[fish.glowColor];
+        const sprite = species.id === 'guppy' && fish.id % 2 ? 1 : species.sprite;
+        const artwork = fishArtwork(sprite, fish.colorVariant, palette, Boolean(species.large && fish.adult && adultAtlas));
+        gpu.save();
+        const facing = fish.facing < 0 ? -1 : 1;
+        gpu.translate(fish.x, fish.y);
+        gpu.rotate(fish.pitch * facing);
+        gpu.scale(Math.max(.13, Math.abs(fish.facing)) * size * facing, size);
+        gpu.highlight = .9;
+        drawFishPose(gpu, artwork, species, { phase: fish.tail, strength: species.flex * fish.swimEffort, tailRoot: species.tailRoot }, Math.sin(fish.tail - 2.45));
+        gpu.restore();
+      }
     }
     drawBubbles(time, transmission, rays, true, gpu);
     drawPellets(gpu, game.food);
@@ -2820,19 +1824,24 @@
 
   function drawTank() {
     const { width, height } = canvasSize;
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const pixelWidth = Math.max(1, Math.round(width * ratio));
     const pixelHeight = Math.max(1, Math.round(height * ratio));
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
       canvas.width = pixelWidth;
       canvas.height = pixelHeight;
     }
+    if (!gpuAttempted && window.FreshwaterGL) {
+      gpuAttempted = true;
+      try { tankGpu = window.FreshwaterGL.create(canvas); }
+      catch (error) { console.warn("Freshwater Canvas fallback", error); }
+    }
     if (tankGpu) {
       try { if (drawGpuTank(pixelWidth,pixelHeight)) return; }
       catch (error) { tankGpu.fail(error); }
     }
     ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
-    ctx.drawImage(scenery, 0, 0);
+    ctx.drawImage(env.scenery, 0, 0, WIDTH, HEIGHT);
     const time = game.tick / STEPS_PER_SECOND;
     const transmission = 0.14 + 0.86 * (game.water / 100) ** 1.65;
     const rays = waterRays(time);
@@ -2845,9 +1854,9 @@
       drawRotala(ctx, stem, time);
     }
     ctx.restore();
-    ctx.drawImage(hardscape, 0, woodLayerTop);
+    ctx.drawImage(env.hardscape, 0, woodLayerTop, WIDTH, HEIGHT - woodLayerTop);
     drawAttachedPlants(ctx, time, transmission, rays);
-    ctx.drawImage(foreground, 0, foregroundTop);
+    ctx.drawImage(env.foreground, 0, foregroundTop, WIDTH, HEIGHT - foregroundTop);
     drawSandLighting(time, transmission);
     drawGroundShadows(transmission, rays);
     drawWaterParticles(time, transmission);
@@ -2958,7 +1967,11 @@
   function refreshSleepingTab() {
     try {
       const latest = window.localStorage.getItem(SAVE_KEY);
-      if (latest !== null && latest !== lastSnapshot) game = loadGame();
+      if (latest !== null && latest !== lastSnapshot) {
+        game = loadGame();
+        lastShadowSample = -1;
+        lastShadowPlants = null;
+      }
     } catch {
       storageAvailable = false;
     }
@@ -3008,6 +2021,8 @@
     away = true;
     if (frameId !== null) cancelAnimationFrame(frameId);
     frameId = null;
+    lastShadowSample = -1;
+    lastShadowPlants = null;
     lastFrame = null;
     cancelTap();
     clearFishHover();
@@ -3043,6 +2058,7 @@
         tab.tabIndex = active ? 0 : -1;
         document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
       }
+      renderPanel();
       selected.focus();
     }
     tabs.forEach((tab, index) => {
@@ -3126,6 +2142,7 @@
     }
     setText(galleryMobileTitle, selected.lastChild.textContent);
     galleryDrawer.close();
+    if (shopRows.size) renderPanel();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', showGalleryView);
@@ -3141,6 +2158,8 @@
     if (!debugSession) return;
     swimRunner.cancel();
     debugSession.paused = !debugSession.paused;
+    lastShadowSample = -1;
+    lastShadowPlants = null;
     lastFrame = null;
     renderDebugPanel();
   });
@@ -3152,6 +2171,8 @@
   debugControls.speed?.addEventListener('change', () => {
     if (!debugSession) return;
     debugSession.speed = Number(debugControls.speed.value);
+    lastShadowSample = -1;
+    lastShadowPlants = null;
     lastFrame = null;
   });
   debugControls.coins?.addEventListener('click', () => {

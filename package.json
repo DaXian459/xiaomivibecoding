@@ -1,0 +1,15 @@
+{
+  "name": "aquarium",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/economy.test.cjs",
+    "test:smoke": "node tests/browser-smoke.cjs Edge",
+    "test:smoke:webgl": "node tests/browser-smoke.cjs Edge --webgl"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

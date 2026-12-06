@@ -160,7 +160,7 @@ const TankMotion = (() => {
       let schoolX = 0;
       let schoolY = 0;
       let neighbors = 0;
-      const body = size * fishScale(fish);
+      const body = fish.bodySize ?? size * fishScale(fish);
       for (const other of state.fish) {
         if (other === fish) continue;
         const dx = other.x - fish.x;
@@ -169,7 +169,8 @@ const TankMotion = (() => {
         if (squared >= 241 ** 2) continue;
         const sameSpecies = other.species === fish.species;
         const territorial = sameSpecies && habitat === 'territory';
-        const space = territorial ? 145 : 19 + 20 * (body + fishScale(other) * speciesById.get(other.species).size);
+        const otherBody = other.bodySize ?? fishScale(other) * speciesById.get(other.species).size;
+        const space = territorial ? 145 : 19 + 20 * (body + otherBody);
         const distance = Math.max(1, Math.sqrt(squared));
         const nx = dx / distance;
         const ny = squared === 0 ? (fish.id < other.id ? 1 : -1) : dy / distance;
@@ -244,7 +245,12 @@ const TankMotion = (() => {
       return false;
     }
 
+    function refreshBodySizes(fishList) {
+      for (const f of fishList) f.bodySize = fishScale(f) * speciesById.get(f.species).size;
+    }
+
     function steerBatch(state, pointer, start, end) {
+      refreshBodySizes(state.fish);
       const results = [];
       for (let i = start; i < end; i++) {
         const fish = state.fish[i];
@@ -259,6 +265,7 @@ const TankMotion = (() => {
     function step(state, pointer = null) {
       state.tick++;
       const expired = moveFood(state);
+      refreshBodySizes(state.fish);
       for (const fish of state.fish) steerFish(fish, state, pointer);
       return finish(state, expired);
     }

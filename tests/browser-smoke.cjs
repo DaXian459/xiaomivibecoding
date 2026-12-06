@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
+
 const { setTimeout: delay } = require('node:timers/promises');
 
 const executables = {
@@ -13,14 +13,15 @@ const executables = {
 };
 
 async function run(browser) {
+  let closeSite;
   const executable = executables[browser];
   assert.ok(executable && fs.existsSync(executable), 'Expected an installed Chrome or Edge');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'aquarium-qa-'));
-  const gpuFlags = process.argv.includes('--webgl') ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--disable-gpu'];
+  const gpuFlags = process.argv.includes('--webgl') ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--disable-gpu', '--disable-webgl'];
   const child = spawn(executable, ['--headless=new', '--no-first-run', '--disable-background-networking',
     '--disable-sync', ...gpuFlags, '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'],
     { windowsHide: true, stdio: 'ignore' });
-  const watchdog = setTimeout(() => { child.kill(); process.exit(2); }, 60000);
+  const watchdog = setTimeout(() => { child.kill(); process.exit(2); }, 180000);
   let ws;
   try {
     const file = path.join(profile, 'DevToolsActivePort');
@@ -142,37 +143,17 @@ async function run(browser) {
     await send('Page.bringToFront');
     await layout(390, true);
     const server = require('node:http').createServer((req, res) => {
-      if (['/motion-runtime.js', '/motion-worker.js', '/tank-motion.js', '/freshwater-gl.js'].includes(req.url)) {
+      if (['/motion-runtime.js', '/motion-worker.js', '/tank-motion.js'].includes(req.url)) {
         res.setHeader('Content-Type', 'text/javascript');
         res.end(fs.readFileSync(path.join(__dirname, '..', req.url)));
       } else {
         res.setHeader('Content-Type', 'text/html');
-        res.end('<script src="/freshwater-gl.js"></script><script src="/tank-motion.js"></script><script src="/motion-runtime.js"></script>');
+        res.end('<script src="/tank-motion.js"></script><script src="/motion-runtime.js"></script>');
       }
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     try {
       await navigate('http://127.0.0.1:' + server.address().port + '/?motion=worker');
-      if (process.argv.includes('--webgl')) {
-        const pixels = await evaluate(`(() => {
-          const target = document.body.appendChild(document.createElement('canvas'));
-          const renderer = FreshwaterGL.create(target);
-          const surface = target.nextElementSibling;
-          const gl = surface.getContext(surface.dataset.renderer);
-          const tile = document.createElement('canvas');
-          tile.width = tile.height = 1;
-          const art = tile.getContext('2d');
-          art.fillStyle = '#ff0000';
-          art.fillRect(0, 0, 1, 1);
-          renderer.begin(32, 32, 0, 1);
-          renderer.drawImage(tile, 0, 0, 960, 600);
-          renderer.flush();
-          const rgba = new Uint8Array(4);
-          gl.readPixels(16, 16, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
-          return Array.from(rgba);
-        })()`);
-        assert.deepEqual(pixels, [255, 0, 0, 255]);
-      }
       const response = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
         const motion = TankMotion.create({ width: 960, bed: 530, stepsPerSecond: 60, foodLife: 600,
           speciesById: new Map([['a', { speed: 60, size: 1, swim: { depth: 200, spread: 20, attraction: .5, alignment: .3, burst: .3 } }]]) });
@@ -205,7 +186,131 @@ async function run(browser) {
       server.closeAllConnections();
       server.close();
     }
-    await navigate(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    const vite = await import('vite');
+    const site = process.argv.includes('--preview')
+      ? await vite.preview({ build: { outDir: process.env.AQUARIUM_DIST || 'dist' }, preview: { host: '127.0.0.1', port: 0 } })
+      : await vite.createServer({ server: { host: '127.0.0.1', port: 0 } });
+    if (site.listen) await site.listen();
+    closeSite = () => site.close();
+    if (process.argv.includes('--renderer-only') && process.argv.includes('--webgl')) {
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+        window.resources = { Texture: 0, Framebuffer: 0 };
+        for (const kind of Object.keys(resources)) {
+          for (const [action, delta] of [['create', 1], ['delete', -1]]) {
+            const proto = WebGL2RenderingContext.prototype;
+            const original = proto[action + kind];
+            proto[action + kind] = function(...args) {
+              resources[kind] += delta;
+              return original.apply(this, args);
+            };
+          }
+        }` });
+    }
+    await navigate(site.resolvedUrls.local[0]);
+    if (process.env.AQUARIUM_VISUAL_DIR) {
+      const snapshot = await evaluate("JSON.parse(localStorage.getItem('my-aquarium.save'))");
+      const [near, high] = snapshot.game.fish;
+      Object.assign(near, {x: 350, y: 532, angle: 0});
+      Object.assign(high, {x: 540, y: 310, angle: 0, glow: true, glowColor: 'jade'});
+      snapshot.game.fish = [near, high];
+      fs.mkdirSync(process.env.AQUARIUM_VISUAL_DIR, { recursive: true });
+      for (const [width, water] of [[1440, 100], [1440, 30], [390, 100]]) {
+        await layout(width, width === 390);
+        snapshot.game.water = water;
+        const hook = await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+          const fixture = ${JSON.stringify(snapshot)};
+          fixture.game.savedAt = Date.now();
+          localStorage.setItem('my-aquarium.save', JSON.stringify(fixture));
+          const raf = window.requestAnimationFrame.bind(window);
+          window.requestAnimationFrame = cb => raf(() => cb(100));
+        ` });
+        await navigate();
+        await send('Page.removeScriptToEvaluateOnNewDocument', {identifier: hook.identifier});
+        await delay(800);
+        const clip = await evaluate(`(() => {
+          const surface = document.querySelector('.tank-gl:not([hidden])');
+          surface.scrollIntoView();
+          const {x,y,width,height} = surface.getBoundingClientRect();
+          return {x:x+scrollX,y:y+scrollY,width,height,scale:1};
+        })()`);
+        const capture = await send('Page.captureScreenshot', { clip, captureBeyondViewport: true });
+        fs.writeFileSync(path.join(process.env.AQUARIUM_VISUAL_DIR, width+'-'+water+'.png'), Buffer.from(capture.data, 'base64'));
+      }
+      await send('Browser.close');
+      return;
+    }
+    if (process.env.AQUARIUM_BENCH_SAVE) {
+      const file = process.env.AQUARIUM_BENCH_SAVE;
+      if (!fs.existsSync(file)) fs.writeFileSync(file, await evaluate("localStorage.getItem('my-aquarium.save')"));
+      await evaluate(`const seed = JSON.parse(${JSON.stringify(fs.readFileSync(file, 'utf8'))});
+        seed.game.savedAt = Date.now(); localStorage.setItem('my-aquarium.save', JSON.stringify(seed));`);
+      await navigate();
+      await delay(1000);
+      const stats = await send('Runtime.evaluate', { expression: 'MotionRuntime.measure(4000)', awaitPromise: true, returnByValue: true });
+      console.log('Frame sample', stats.result.value);
+      assert.ok(await evaluate("document.querySelector('.tank-gl:not([hidden])')"));
+      await send('Browser.close');
+      return;
+    }
+    if (process.argv.includes('--webgl')) {
+      const visible = "document.querySelector('.tank-gl[data-renderer^=webgl]')?.hidden === false";
+      for (let i = 0; i < 100 && !await evaluate(visible); i++) await delay(50);
+      assert.ok(await evaluate(visible), 'WebGL draws the freshwater tank');
+      if (process.argv.includes('--renderer-only')) {
+        await layout(1440, false);
+        await visitView('reserve');
+        await visitView('aquarium');
+        await delay(300);
+        const initial = await evaluate('resources');
+        for (let i = 0; i < 4; i++) {
+          await visitView('reserve');
+          await visitView('aquarium');
+          await delay(100);
+        }
+        assert.deepEqual(await evaluate('resources'), initial);
+        console.log('Stable WebGL resources', initial);
+      }
+      const result = await evaluate(`(() => {
+        const target = document.createElement('canvas');
+        document.body.append(target);
+        const gpu = window.FreshwaterGL.create(target);
+        const surface = target.nextElementSibling;
+        const gl = surface.getContext('webgl2');
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 1;
+        const ctx = tile.getContext('2d');
+        ctx.fillStyle = '#ff0000';
+        ctx.fillRect(0, 0, 1, 1);
+        gpu.begin(32, 32, 0, 1, .32);
+        gpu.drawImage(tile, 0, 0, 960, 600);
+        gpu.flush();
+        const rgba = new Uint8Array(4);
+        gl.readPixels(16, 16, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+        gl.getExtension('WEBGL_lose_context').loseContext();
+        target.remove();
+        surface.remove();
+        return Array.from(rgba);
+      })()`);
+      assert.deepEqual(result, [255, 0, 0, 255]);
+      await evaluate("document.querySelector('.tank-gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");
+      for (let i = 0; i < 40 && await evaluate(visible); i++) await delay(50);
+      assert.equal(await evaluate(visible), false);
+    } else {
+      assert.ok(await evaluate("!document.querySelector('.tank-gl:not([hidden])')"));
+    }
+    if (process.argv.includes('--renderer-only')) {
+      await layout(1440, false);
+      const previousFeed = (await save()).readyAt.feed;
+      await click('#feed');
+      for (let i = 0; i < 40 && (await save()).readyAt.feed <= previousFeed; i++) await delay(50);
+      assert.ok((await save()).readyAt.feed > previousFeed);
+      await visitView('reserve');
+      await visitView('aquarium');
+      assert.deepEqual(errors, []);
+      console.log('Renderer, fallback, feeding and navigation passed.');
+      await send('Browser.close');
+      return;
+    }
     if (process.env.AQUARIUM_PROFILE) {
       await delay(1000);
       const sample = await send('Runtime.evaluate', { expression: 'MotionRuntime.measure(3000)', awaitPromise: true, returnByValue: true });
@@ -650,7 +755,9 @@ async function run(browser) {
     await evaluate(`window.adultTileDrawn = false;
       window.savedDrawImage = CanvasRenderingContext2D.prototype.drawImage;
       CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
-        if (image.width === 3072 && image.height === 2304 && args.length === 8) window.adultTileDrawn = true;
+        const adultBank = image.width === 3072 && image.height === 2304;
+        const coloredAdult = image.width === 1536 && image.height === 384;
+        if ((adultBank || coloredAdult) && args.length === 8) window.adultTileDrawn = true;
         return window.savedDrawImage.call(this, image, ...args);
       };`);
     await click('#debug-step');
@@ -738,6 +845,7 @@ async function run(browser) {
     console.log(browser + ' passed aquarium smoke tests, responsive views, offline icons and audio.');
     await send('Browser.close');
   } finally {
+    await closeSite?.();
     clearTimeout(watchdog);
     ws?.close();
     child.kill();
