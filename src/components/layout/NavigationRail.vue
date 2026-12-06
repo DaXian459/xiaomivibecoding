@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { SPECIES } from '@/domain/speciesData';
-import type { LightingPreset, ViewId } from '@/domain/types';
+import type { ViewId } from '@/domain/types';
 import { LIGHTING_THEMES } from '@/engine/canvasUtils';
 import {
   audioPrefs,
   isSoundEnabled,
+  setAmbientVolume,
   setEffectsVolume,
   setMusicVolume,
   toggleSound,
@@ -14,7 +15,7 @@ import { useAquariumStore } from '@/stores/useAquariumStore';
 import { useVisualPrefs } from '@/stores/useVisualPrefs';
 
 const store = useAquariumStore();
-const { lightingPreset, setLighting, cycleLighting } = useVisualPrefs();
+const { lightingPreset, cycleLighting } = useVisualPrefs();
 
 const navItems = computed<
   Array<{ id: ViewId; label: string; shortLabel: string; badge?: string }>
@@ -33,8 +34,6 @@ const currentTitle = computed(
   () => navItems.value.find((item) => item.id === store.currentView.value)?.label ?? '观赏鱼缸',
 );
 
-const lightingList = Object.values(LIGHTING_THEMES);
-
 function onNavClick(event: MouseEvent, view: ViewId) {
   event.preventDefault();
   store.navigateTo(view);
@@ -45,13 +44,13 @@ function onNavClick(event: MouseEvent, view: ViewId) {
   <!-- Mobile Host-Safe Header (sits safely below Xiaomi Browser 64~76px top host overlay) -->
   <header class="gallery-mobile-bar">
     <div class="mobile-brand-group">
-      <img class="brand-mark" src="/assets/pixel-fish.svg" width="28" height="28" alt="" />
+      <img class="brand-mark" :src="'./assets/pixel-fish.svg'" width="28" height="28" alt="" />
       <h1 id="gallery-mobile-title">{{ currentTitle }}</h1>
     </div>
 
     <div class="mobile-quick-actions">
       <button
-        v-if="store.currentView.value === 'aquarium'"
+        v-if="store.currentView.value === 'aquarium' || store.currentView.value === 'marine'"
         type="button"
         class="mobile-pill-btn"
         :title="`切换灯光（当前：${LIGHTING_THEMES[lightingPreset].label}）`"
@@ -82,7 +81,7 @@ function onNavClick(event: MouseEvent, view: ViewId) {
   <!-- Desktop Glass Sidebar Rail + Mobile Floating Bottom Glass Dock -->
   <nav id="gallery-nav" class="gallery-nav" aria-label="展馆导航">
     <a class="gallery-brand" href="#aquarium" @click="onNavClick($event, 'aquarium')">
-      <img class="brand-mark" src="/assets/pixel-fish.svg" width="38" height="38" alt="" />
+      <img class="brand-mark" :src="'./assets/pixel-fish.svg'" width="38" height="38" alt="" />
       <div class="brand-copy">
         <span class="brand-name">我的鱼缸</span>
         <small class="brand-sub">生态水族展馆</small>
@@ -123,27 +122,9 @@ function onNavClick(event: MouseEvent, view: ViewId) {
       </a>
     </div>
 
-    <!-- Desktop Ambient Lighting & Audio Controls -->
+    <!-- Desktop Audio Mixer -->
     <div class="rail-extras">
-      <div class="rail-section">
-        <span class="rail-caption">造景光效</span>
-        <div class="lighting-grid" role="group" aria-label="鱼缸灯光预设">
-          <button
-            v-for="preset in lightingList"
-            :key="preset.id"
-            type="button"
-            class="lighting-chip"
-            :class="{ active: lightingPreset === preset.id }"
-            :aria-pressed="lightingPreset === preset.id"
-            @click="setLighting(preset.id as LightingPreset)"
-          >
-            <span class="light-dot" :data-preset="preset.id" aria-hidden="true" />
-            <span>{{ preset.label }}</span>
-          </button>
-        </div>
-      </div>
-
-      <details class="sound-mixer">
+      <details class="sound-mixer" open>
         <summary>音效混音台</summary>
         <div class="mixer-controls">
           <label class="volume-row">
@@ -164,6 +145,16 @@ function onNavClick(event: MouseEvent, view: ViewId) {
               max="100"
               :value="audioPrefs.effectsVolume"
               @input="setEffectsVolume(Number(($event.target as HTMLInputElement).value))"
+            />
+          </label>
+          <label class="volume-row">
+            <span>水底白噪音 {{ audioPrefs.ambientVolume }}%</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              :value="audioPrefs.ambientVolume"
+              @input="setAmbientVolume(Number(($event.target as HTMLInputElement).value))"
             />
           </label>
         </div>
@@ -262,15 +253,15 @@ function onNavClick(event: MouseEvent, view: ViewId) {
 @media (min-width: 761px) {
   .gallery-mobile-bar {
     position: fixed;
-    top: 1.45rem;
-    left: 10.35rem;
+    top: 1.55rem;
+    left: calc(var(--rail-width, 13.75rem) - 3.35rem);
     right: auto;
     z-index: 15;
     pointer-events: none;
   }
   .sound-btn {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     padding: 8px;
   }
   .mobile-brand-group,
@@ -299,8 +290,9 @@ function onNavClick(event: MouseEvent, view: ViewId) {
   .gallery-brand {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
-    padding: 0.25rem 0.45rem 1.35rem;
+    gap: 0.62rem;
+    padding: 0.25rem 2.75rem 1.35rem 0.35rem;
+    min-width: 0;
     text-decoration: none;
     color: inherit;
     border-bottom: 1px solid var(--border-subtle);
@@ -309,12 +301,16 @@ function onNavClick(event: MouseEvent, view: ViewId) {
   .brand-copy {
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
 
   .brand-name {
-    font-size: 1.18rem;
+    font-size: 1.12rem;
     font-weight: 760;
     letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: linear-gradient(120deg, #eafff9, #7ae8d2);
     -webkit-background-clip: text;
     background-clip: text;
@@ -325,6 +321,9 @@ function onNavClick(event: MouseEvent, view: ViewId) {
     color: var(--text-muted);
     font-size: 0.72rem;
     margin-top: 0.08rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .gallery-links {
@@ -474,9 +473,6 @@ function onNavClick(event: MouseEvent, view: ViewId) {
 }
 
 @media (761px <= width <= 1120px) {
-  .gallery-mobile-bar {
-    left: 8.1rem;
-  }
   .brand-sub {
     display: none;
   }

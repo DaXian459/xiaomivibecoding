@@ -462,3 +462,25 @@ renderSfx('light', 0.28, 0.24, (buf) => {
   addTone(buf, 0.025, 0.23, 1046.5, 0.55, 0.12, { attackSec: 0.012, decay: 5.8, partials: GLASS_PARTIALS });
   addTone(buf, 0.05, 0.2, 1567.98, 0.28, 0.22, { attackSec: 0.012, decay: 6.4, partials: GLASS_PARTIALS });
 }, 0.22);
+
+// 11. Nibble: tiny soft aquatic bloop when a fish eats a pellet.
+renderSfx('nibble', 0.14, 0.24, (buf) => {
+  addBubble(buf, 0.0, 0.068, 460, 820, 0.85, 0.0, 0.12);
+  addNoiseSweep(buf, 0.004, 0.024, 1900, 1200, 1.8, 0.16, {
+    attackSec: 0.002,
+    releasePower: 2.2,
+    seed: 1017,
+  });
+}, 0.14);
+
+// 12. Splash: ultra-soft surface kiss / sand-puff whisper for autonomous fish motion.
+renderSfx('splash', 0.24, 0.22, (buf) => {
+  addNoiseSweep(buf, 0.0, 0.16, 1350, 780, 1.6, 0.52, {
+    panStart: -0.12,
+    panEnd: 0.12,
+    attackSec: 0.016,
+    releasePower: 1.9,
+    seed: 1118,
+  });
+  addBubble(buf, 0.022, 0.075, 360, 620, 0.34, 0.06, 0.1);
+}, 0.18);

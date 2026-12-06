@@ -2,7 +2,9 @@ import type { FoodPellet, SwimmerState } from '@/domain/types';
 import type { MotionSimState, SteerBatchRow, StepResult, TankMotionEngine } from './tankMotion';
 
 const workerEnabled =
-  typeof location !== 'undefined' && new URLSearchParams(location.search).get('motion') === 'worker';
+  typeof location !== 'undefined' &&
+  location.protocol !== 'file:' &&
+  new URLSearchParams(location.search).get('motion') === 'worker';
 const capacity = Math.min(2, ((typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 1) || 1) - 1);
 
 interface WorkerSlot {

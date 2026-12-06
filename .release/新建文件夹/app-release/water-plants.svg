@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="320" viewBox="0 0 1024 320">
+  <title>草缸植物贴图</title>
+  <desc>原创草缸植物图谱。上排依次为辣椒榕、非洲水蕨、绿色轮叶草和红色轮叶草，下排为嫩叶、窄蕨叶、三裂天胡荽和垂苔。</desc>
+  <defs>
+    <linearGradient id="buce-color" x1="87" y1="29" x2="156" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b0d4a3"/>
+      <stop offset=".34" stop-color="#62a28d"/>
+      <stop offset=".56" stop-color="#387b72"/>
+      <stop offset="1" stop-color="#1e5257"/>
+    </linearGradient>
+    <linearGradient id="buce-rim" x1="23" y1="80" x2="228" y2="75" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8bb28f" stop-opacity=".18"/>
+      <stop offset=".53" stop-color="#c5dfab" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#accbaa" stop-opacity=".18"/>
+    </linearGradient>
+    <path id="buce-blade" d="M16 80 C35 80 48 71 58 67 Q63 59 75 59 Q83 48 98 51 Q110 41 124 46 Q138 39 152 47 Q165 42 177 52 Q189 50 202 61 Q226 66 240 80 Q225 92 205 95 Q194 102 180 101 Q168 111 155 108 Q141 116 128 112 Q112 117 100 111 Q84 112 75 103 Q60 101 50 91 Q32 83 16 80 Z"/>
+    <clipPath id="buce-edge"><use href="#buce-blade"/></clipPath>
+    <pattern id="buce-flecks" width="20" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="5" r=".86" fill="#e8ecc0" opacity=".3"/>
+      <circle cx="11" cy="12" r=".51" fill="#d2ebc7" opacity=".35"/>
+      <circle cx="16" cy="3" r=".57" fill="#193d49" opacity=".5"/>
+    </pattern>
+    <g id="buce-leaf">
+      <use href="#buce-blade" fill="url(#buce-color)" stroke="#2d6564" stroke-width="1.8"/>
+      <g clip-path="url(#buce-edge)">
+        <path d="M32 81 C82 78 155 63 237 80 L237 122 L32 122 Z" fill="#1b4b5f" opacity=".3"/>
+        <use href="#buce-blade" fill="url(#buce-flecks)"/>
+        <path d="M43 73 Q90 42 124 46 Q183 40 231 75" fill="none" stroke="url(#buce-rim)" stroke-width="2.3"/>
+        <g fill="none" stroke="#b0d1a6" stroke-linecap="round">
+          <path d="M23 81 C91 78 141 63 231 80" stroke-width="2.35" opacity=".68"/>
+          <path d="M63 77 Q79 64 88 57 M87 73 Q107 55 120 52 M115 70 Q130 55 147 53 M147 70 Q170 54 182 60 M171 72 Q193 66 209 70 M69 76 Q81 89 98 98 M98 72 Q113 93 128 103 M127 70 Q146 94 158 100 M154 71 Q177 91 186 92 M178 73 Q195 85 209 86" stroke-width="1.45" opacity=".38"/>
+        </g>
+      </g>
+      <path d="M17 81 Q30 81 46 78" fill="none" stroke="#8ab393" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <linearGradient id="fern-color" x1="3" y1="2" x2="45" y2="-55" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2a614b"/>
+      <stop offset=".55" stop-color="#579268"/>
+      <stop offset="1" stop-color="#b1c783"/>
+    </linearGradient>
+    <g id="fern-pinna">
+      <path d="M0 0 Q4 -9 12 -14 Q10 -18 20 -22 Q19 -28 28 -29 Q28 -36 38 -38 Q40 -46 55 -50 Q63 -57 68 -61 Q67 -49 60 -42 Q61 -37 52 -31 Q52 -25 42 -21 Q41 -16 31 -13 Q28 -8 19 -7 Q14 -2 0 0 Z" fill="url(#fern-color)" stroke="#326b55" stroke-width="1.05"/>
+      <path d="M2 -1 Q33 -15 64 -56 M16 -9 Q22 -17 26 -25 M29 -17 Q39 -26 40 -34 M42 -28 Q50 -34 52 -43 M27 -15 Q30 -12 37 -12 M44 -29 Q47 -26 54 -27" fill="none" stroke="#c7dd9a" stroke-width="1.18" stroke-linecap="round" opacity=".52"/>
+    </g>
+    <g id="fern-frond">
+      <use href="#fern-pinna" transform="translate(33 80) rotate(-12) scale(.82 .88)"/>
+      <use href="#fern-pinna" transform="translate(42 80) rotate(9) scale(.91 -.79)"/>
+      <use href="#fern-pinna" transform="translate(63 78) rotate(-9) scale(.98 .91)"/>
+      <use href="#fern-pinna" transform="translate(73 78) rotate(10) scale(.95 -.89)"/>
+      <use href="#fern-pinna" transform="translate(95 76) rotate(-4) scale(.87 .81)"/>
+      <use href="#fern-pinna" transform="translate(106 76) rotate(7) scale(.81 -.80)"/>
+      <use href="#fern-pinna" transform="translate(128 75) rotate(2) scale(.72 .66)"/>
+      <use href="#fern-pinna" transform="translate(140 75) rotate(4) scale(.67 -.65)"/>
+      <use href="#fern-pinna" transform="translate(157 75) rotate(5) scale(.60 .52)"/>
+      <use href="#fern-pinna" transform="translate(169 76) rotate(5) scale(.50 -.51)"/>
+      <use href="#fern-pinna" transform="translate(188 77) rotate(4) scale(.42 .37)"/>
+      <use href="#fern-pinna" transform="translate(195 77) rotate(8) scale(.40 -.36)"/>
+      <path d="M16 80 C75 82 131 70 197 77 L232 80" fill="none" stroke="#a1b883" stroke-width="3" stroke-linecap="round"/>
+      <path d="M201 77 Q211 71 217 72 Q229 72 240 80 Q226 84 218 84 Q208 83 201 77 Z" fill="#a1bb80" stroke="#6f9e72" stroke-width="1"/>
+    </g>
+
+    <path id="rotala-outline" d="M16 80 C53 80 86 62 121 61 C165 59 204 70 240 80 C200 85 174 95 126 98 C78 102 48 86 16 80 Z"/>
+    <linearGradient id="rotala-green" x1="68" y1="57" x2="150" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c3d99a"/>
+      <stop offset=".4" stop-color="#93bb6b"/>
+      <stop offset=".75" stop-color="#568756"/>
+      <stop offset="1" stop-color="#386c55"/>
+    </linearGradient>
+    <linearGradient id="rotala-copper" x1="58" y1="49" x2="152" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe0ac"/>
+      <stop offset=".42" stop-color="#d89c75"/>
+      <stop offset=".73" stop-color="#b47163"/>
+      <stop offset="1" stop-color="#744f50"/>
+    </linearGradient>
+    <g id="rotala-detail" fill="none" stroke-linecap="round">
+      <path d="M26 80 C95 80 150 72 231 79" stroke="#f2e9ba" stroke-width="1.9" opacity=".58"/>
+      <path d="M65 76 Q122 60 155 65 Q197 68 224 76" stroke="#f2e9ba" stroke-width="1.35" opacity=".45"/>
+      <path d="M51 81 C108 96 157 87 210 82" stroke="#304d49" stroke-width="1.4" opacity=".38"/>
+    </g>
+
+    <linearGradient id="clover-color" x1="-21" y1="-48" x2="20" y2="-4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d0dba0"/>
+      <stop offset=".38" stop-color="#a1c375"/>
+      <stop offset=".73" stop-color="#77a466"/>
+      <stop offset="1" stop-color="#527e59"/>
+    </linearGradient>
+    <g id="clover-leaf">
+      <path d="M0 0 C-6 -8 -13 -3 -18 -7 C-22 -9 -21 -14 -26 -16 Q-34 -17 -32 -27 Q-27 -34 -19 -30 Q-13 -33 -8 -29 C-10 -35 -10 -45 -3 -48 Q0 -52 4 -48 Q13 -48 11 -39 Q16 -36 11 -30 C17 -34 21 -31 25 -32 Q34 -32 35 -24 Q34 -16 25 -15 Q25 -8 18 -7 C10 -6 5 -5 0 0 Z" fill="url(#clover-color)" stroke="#568a5e" stroke-width="1.3"/>
+      <path d="M0 0 Q-8 -17 -24 -23 M0 0 Q-4 -22 1 -44 M0 0 Q9 -18 28 -24" fill="none" stroke="#dce4af" stroke-width="1.45" opacity=".52"/>
+    </g>
+
+    <linearGradient id="moss-color" x1="17" y1="72" x2="171" y2="134" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#547a41"/>
+      <stop offset=".56" stop-color="#779c54"/>
+      <stop offset="1" stop-color="#afc27a"/>
+    </linearGradient>
+    <g id="moss-shoot">
+      <path d="M16 80 Q88 60 143 86 Q188 105 240 80 M36 75 Q49 98 79 112 M59 72 Q64 96 97 121 M86 73 Q103 99 127 127 M112 78 Q128 101 158 126 M137 86 Q160 106 189 121 M158 92 Q186 110 209 109" fill="none" stroke="url(#moss-color)" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="M35 76 Q35 60 50 57 Q47 70 35 76 M49 93 Q45 79 53 77 Q59 90 49 93 M61 102 Q74 92 82 98 Q76 109 61 102 M54 73 Q55 57 67 51 Q69 66 54 73 M70 96 Q61 84 71 81 Q80 89 70 96 M83 111 Q96 102 102 108 Q100 118 83 111 M77 72 Q79 54 91 54 Q94 64 77 72 M100 92 Q89 86 92 76 Q103 78 100 92 M113 110 Q123 95 133 102 Q129 113 113 110 M105 75 Q110 57 121 60 Q124 72 105 75 M124 96 Q121 82 130 79 Q141 88 124 96 M140 112 Q155 102 161 109 Q156 121 140 112 M132 82 Q140 70 151 72 Q149 83 132 82 M156 98 Q146 86 156 83 Q165 87 156 98 M168 111 Q183 105 183 113 Q182 119 168 111 M176 95 Q184 81 198 85 Q193 96 176 95 M191 103 Q203 91 213 95 Q207 103 191 103 M211 91 Q220 80 235 82 Q225 90 211 91 Z" fill="url(#moss-color)" stroke="#537b54" stroke-width=".62"/>
+      <path d="M79 112 L90 119 M97 121 L105 127 M127 127 L138 131 M158 126 L166 132 M189 121 L198 124" fill="none" stroke="#a4ba72" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+    </g>
+  </defs>
+
+  <use href="#buce-leaf"/>
+  <use href="#fern-frond" transform="translate(256)"/>
+  <g transform="translate(512)">
+    <use href="#rotala-outline" fill="url(#rotala-green)" stroke="#557e54" stroke-width="1.4"/>
+    <use href="#rotala-detail"/>
+  </g>
+  <g transform="translate(768)">
+    <use href="#rotala-outline" fill="url(#rotala-copper)" stroke="#ac7c67" stroke-width="1.4"/>
+    <use href="#rotala-detail"/>
+  </g>
+  <use href="#buce-leaf" transform="translate(0 182.4) scale(1 .72)"/>
+  <use href="#fern-frond" transform="translate(256 187.2) scale(1 .66)"/>
+  <g transform="translate(512 160)">
+    <path d="M16 80 C65 70 98 84 135 78 C179 68 207 84 240 80 M47 77 Q44 66 36 61 M100 79 Q95 58 109 53 M152 76 Q155 62 164 59 M211 79 Q210 62 218 51" fill="none" stroke="#77a167" stroke-width="3.6" stroke-linecap="round"/>
+    <use href="#clover-leaf" transform="translate(36 61) rotate(-26) scale(.82 .69)"/>
+    <use href="#clover-leaf" transform="translate(109 53) rotate(11) scale(1.02 .83)"/>
+    <use href="#clover-leaf" transform="translate(164 59) rotate(-17) scale(.73 .77)"/>
+    <use href="#clover-leaf" transform="translate(218 51) rotate(18) scale(.76 .84)"/>
+  </g>
+  <use href="#moss-shoot" transform="translate(768 160)"/>
+</svg>

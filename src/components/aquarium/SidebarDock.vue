@@ -134,7 +134,16 @@ function onShopCardPointerMove(event: PointerEvent, species: FreshwaterSpecies, 
         </ul>
 
         <section class="breeding-panel" aria-label="主缸繁育">
-          <h3>自动繁育</h3>
+          <div class="breeding-header">
+            <h3>自动繁育</h3>
+            <details class="breeding-rules">
+              <summary>繁育规则</summary>
+              <div class="breeding-rules-body">
+                <p class="panel-detail">同缸 2 条同种成鱼每 5 分钟繁育一胎，少于 2 条时进度清零。</p>
+                <p class="panel-detail">小缸无空位时继续待产；开启发光筛选后，普通幼鱼不占位，本轮繁育结束。</p>
+              </div>
+            </details>
+          </div>
           <div class="nursery-options">
             <label>
               <input
@@ -156,8 +165,6 @@ function onShopCardPointerMove(event: PointerEvent, species: FreshwaterSpecies, 
               转入时只保留发光幼鱼
             </label>
           </div>
-          <p class="panel-detail">小缸无空位时继续待产。开启筛选后，普通幼鱼不占位，本轮繁育结束。</p>
-          <p class="panel-detail">同缸 2 条同种成鱼每 5 分钟繁育一胎，少于 2 条时进度清零。</p>
           <ul id="main-breeding" class="breeding-list">
             <li v-for="(line, idx) in mainBreedingRows" :key="idx">{{ line }}</li>
           </ul>
@@ -254,6 +261,42 @@ function onShopCardPointerMove(event: PointerEvent, species: FreshwaterSpecies, 
   min-width: 0;
 }
 
+@media (min-width: 961px) {
+  .sidebar {
+    position: sticky;
+    top: 1.15rem;
+    align-self: start;
+  }
+
+  .sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2.3rem);
+    overflow: hidden;
+  }
+
+  .sidebar-tabs {
+    flex: none;
+  }
+
+  #fish-panel,
+  #shop-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.22rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(110, 214, 195, 0.28) transparent;
+  }
+
+  .fish-list,
+  .shop-list {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+}
+
 .sidebar-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -313,14 +356,56 @@ function onShopCardPointerMove(event: PointerEvent, species: FreshwaterSpecies, 
 
 .breeding-panel {
   margin-top: 0.72rem;
-  padding: 0.72rem 0.82rem;
+  padding: 0.65rem 0.78rem;
   border-radius: var(--radius-md);
   border-left: 3px solid var(--accent-mint);
   background: var(--glass-inset);
 }
 
+.breeding-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+}
+
+.breeding-rules {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.breeding-rules[open] {
+  flex-basis: 100%;
+}
+
+.breeding-rules summary {
+  cursor: pointer;
+  color: var(--accent-mint);
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+
+.breeding-rules summary::-webkit-details-marker {
+  display: none;
+}
+
+.breeding-rules summary::before {
+  content: '? ';
+  opacity: 0.85;
+}
+
+.breeding-rules-body {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border-subtle);
+  display: grid;
+  gap: 0.22rem;
+}
+
 .breeding-panel p {
-  margin-top: 0.25rem;
+  margin-top: 0;
 }
 
 .nursery-options {

@@ -50,6 +50,7 @@ export interface SteerBatchRow {
 export interface StepResult {
   expired: number;
   ate: boolean;
+  atePoints: Array<{ x: number; y: number }>;
 }
 
 export function createTankMotion({
@@ -281,7 +282,7 @@ export function createTankMotion({
             : null;
   }
 
-  function moveFish(fish: SwimmerState, food: FoodPellet[]): boolean {
+  function moveFish(fish: SwimmerState, food: FoodPellet[]): { x: number; y: number } | null {
     const { size, speed } = speciesById.get(fish.species)!;
     const steerTurn = fish.steerTurn ?? 0;
     const steerSpeed = fish.steerSpeed ?? fish.speed;
@@ -301,17 +302,17 @@ export function createTankMotion({
     fish.swimEffort += (effort - fish.swimEffort) * 0.13;
     if (Math.abs(fish.dx) > 0.1) fish.facing += (Math.sign(fish.dx) - fish.facing) * 0.18;
 
-    if (!food.length) return false;
+    if (!food.length) return null;
     const reach = 17 * fishScale(fish) * size;
     const mouthX = fish.x + fish.dx * reach;
     const mouthY = fish.y + fish.dy * reach;
     const foodIndex = food.findIndex((pellet) => (pellet.x - mouthX) ** 2 + (pellet.y - mouthY) ** 2 < 13 ** 2);
     if (foodIndex !== -1) {
-      food.splice(foodIndex, 1);
+      const [eaten] = food.splice(foodIndex, 1);
       fish.hunger = statValue(fish.hunger - 20);
-      return true;
+      return { x: eaten.x, y: eaten.y };
     }
-    return false;
+    return null;
   }
 
   function refreshBodySizes(fishList: SwimmerState[]) {
@@ -347,11 +348,12 @@ export function createTankMotion({
   }
 
   function finish(state: MotionSimState, expired: number): StepResult {
-    let ate = false;
+    const atePoints: Array<{ x: number; y: number }> = [];
     for (const fish of state.fish) {
-      if (moveFish(fish, state.food)) ate = true;
+      const point = moveFish(fish, state.food);
+      if (point) atePoints.push(point);
     }
-    return { expired, ate };
+    return { expired, ate: atePoints.length > 0, atePoints };
   }
 
   function step(state: MotionSimState, pointer: { x: number; y: number } | null = null): StepResult {

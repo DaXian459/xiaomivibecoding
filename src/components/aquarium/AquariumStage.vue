@@ -115,6 +115,19 @@ onBeforeUnmount(() => {
 
       <!-- Floating Tank Stage Overlay Controls -->
       <div class="tank-stage-overlay">
+        <transition name="celebration-fade">
+          <div
+            v-if="store.celebrationBanner.value"
+            :key="store.celebrationBanner.value.id"
+            class="celebration-toast"
+            :class="{ glow: store.celebrationBanner.value.glow }"
+            role="status"
+            aria-live="polite"
+          >
+            {{ store.celebrationBanner.value.text }}
+          </div>
+        </transition>
+
         <span id="school-tag" class="tank-hint school-tag" :hidden="!schoolTagText">
           {{ schoolTagText }}
         </span>
@@ -170,11 +183,54 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
+@media (min-width: 961px) {
+  .aquarium {
+    position: sticky;
+    top: 1.15rem;
+    align-self: start;
+  }
+}
+
 .tank-stage-overlay {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
+}
+
+.celebration-toast {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(132, 248, 214, 0.55);
+  background: linear-gradient(135deg, rgba(10, 44, 52, 0.86), rgba(16, 62, 68, 0.82));
+  backdrop-filter: blur(12px);
+  color: #e4fff6;
+  font-size: 0.82rem;
+  font-weight: 660;
+  white-space: nowrap;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), 0 0 18px rgba(102, 240, 206, 0.25);
+}
+
+.celebration-toast.glow {
+  border-color: rgba(160, 232, 255, 0.78);
+  background: linear-gradient(135deg, rgba(18, 34, 72, 0.88), rgba(32, 64, 98, 0.86));
+  color: #eefaff;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.42), 0 0 26px rgba(122, 215, 255, 0.45);
+}
+
+.celebration-fade-enter-active,
+.celebration-fade-leave-active {
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.celebration-fade-enter-from,
+.celebration-fade-leave-to {
+  opacity: 0;
+  transform: translate(-50%, -10px) scale(0.96);
 }
 
 .tank-hint {
@@ -280,7 +336,7 @@ onBeforeUnmount(() => {
   margin-top: 0.42rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   .zen-toggle-btn,
   .stage-lighting-pills {
     display: none;

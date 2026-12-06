@@ -16,6 +16,10 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
   let lastShadowSample = -1;
   let lastShadowPlants: HTMLCanvasElement | null = null;
   const splashes: FeedSplash[] = [];
+  const eatEffects: Array<{ x: number; y: number; bornTime: number }> = [];
+  const birthHalos: Array<{ x: number; y: number; glow: boolean; bornTime: number }> = [];
+  let cleanSweep: { bornTime: number; startClean: number } | null = null;
+  let waterRefresh: { bornTime: number; startWater: number } | null = null;
 
   function drawGpuRipple(
     gpu: RenderTargetLike,
@@ -91,6 +95,257 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
     if (splashes.length > 8) splashes.shift();
   }
 
+  function addEatEffect(x: number, y: number, tick: number) {
+    eatEffects.push({ x: clamp(x, 16, TANK_WIDTH - 16), y: clamp(y, 16, TANK_BED - 6), bornTime: tick / stepsPerSecond });
+    if (eatEffects.length > 12) eatEffects.shift();
+  }
+
+  function addBirthHalo(x: number, y: number, glow: boolean, tick: number) {
+    birthHalos.push({
+      x: clamp(x, 60, TANK_WIDTH - 60),
+      y: clamp(y, 60, TANK_BED - 40),
+      glow,
+      bornTime: tick / stepsPerSecond,
+    });
+    if (birthHalos.length > 6) birthHalos.shift();
+  }
+
+  function triggerCleanSweep(startClean: number, tick: number) {
+    cleanSweep = { bornTime: tick / stepsPerSecond, startClean: clamp(startClean, 0, 100) };
+  }
+
+  function triggerWaterRefresh(startWater: number, tick: number) {
+    waterRefresh = { bornTime: tick / stepsPerSecond, startWater: clamp(startWater, 0, 100) };
+  }
+
+  function getSparkleTile() {
+    return atlas.effectTile('sparkle', (art) => {
+      const g = art.createRadialGradient(32, 32, 1, 32, 32, 30);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.28, '#e6fff8d0');
+      g.addColorStop(0.65, '#9bf5e840');
+      g.addColorStop(1, '#9bf5e800');
+      art.fillStyle = g;
+      art.fillRect(0, 0, 64, 64);
+      art.fillStyle = '#ffffff';
+      art.beginPath();
+      art.moveTo(32, 4);
+      art.quadraticCurveTo(34, 30, 60, 32);
+      art.quadraticCurveTo(34, 34, 32, 60);
+      art.quadraticCurveTo(30, 34, 4, 32);
+      art.quadraticCurveTo(30, 30, 32, 4);
+      art.fill();
+    });
+  }
+
+  function getWipeTile() {
+    return atlas.effectTile('wipe-band', (art) => {
+      const g = art.createLinearGradient(0, 0, 64, 0);
+      g.addColorStop(0, '#d6fff700');
+      g.addColorStop(0.35, '#d6fff744');
+      g.addColorStop(0.55, '#f4fffee0');
+      g.addColorStop(0.75, '#a8f2e848');
+      g.addColorStop(1, '#d6fff700');
+      art.fillStyle = g;
+      art.fillRect(0, 0, 64, 64);
+    });
+  }
+
+  function getHaloTile(glow: boolean) {
+    return atlas.effectTile(glow ? 'birth-halo-glow' : 'birth-halo', (art) => {
+      const g = art.createRadialGradient(32, 32, 4, 32, 32, 30);
+      if (glow) {
+        g.addColorStop(0, '#f4fffff0');
+        g.addColorStop(0.38, '#7af5ffc0');
+        g.addColorStop(0.72, '#a78bfa66');
+        g.addColorStop(1, '#a78bfa00');
+      } else {
+        g.addColorStop(0, '#fffef2e0');
+        g.addColorStop(0.45, '#b8ffe088');
+        g.addColorStop(1, '#b8ffe000');
+      }
+      art.fillStyle = g;
+      art.fillRect(0, 0, 64, 64);
+    });
+  }
+
+  function effectiveWaterLevel(game: GameState, time: number): number {
+    if (!waterRefresh) return game.water;
+    const age = time - waterRefresh.bornTime;
+    if (age < 0 || age >= 0.88) {
+      if (age >= 0.88) waterRefresh = null;
+      return game.water;
+    }
+    const ease = 1 - (1 - age / 0.88) ** 3;
+    return waterRefresh.startWater + (game.water - waterRefresh.startWater) * ease;
+  }
+
+  function effectiveCleanLevel(game: GameState, time: number): number {
+    if (!cleanSweep) return game.clean;
+    const age = time - cleanSweep.bornTime;
+    if (age < 0 || age >= 0.65) {
+      if (age >= 0.65) cleanSweep = null;
+      return game.clean;
+    }
+    const wipeProgress = clamp(age / 0.36, 0, 1);
+    const ease = 1 - (1 - wipeProgress) ** 2.2;
+    return cleanSweep.startClean + (game.clean - cleanSweep.startClean) * ease;
+  }
+
+  function drawCareAndLifeVfx(
+    target: RenderTargetLike,
+    time: number,
+    transmission: number,
+    isGpu: boolean,
+  ) {
+    const sparkleTile = getSparkleTile();
+
+    // 1. Eat nibble micro-bubbles & soft ring
+    for (let i = eatEffects.length - 1; i >= 0; i--) {
+      const ef = eatEffects[i];
+      const age = time - ef.bornTime;
+      if (age < 0 || age > 0.58) {
+        if (age > 0.58) eatEffects.splice(i, 1);
+        continue;
+      }
+      const p = age / 0.58;
+      const alpha = (1 - p) ** 1.4 * 0.72 * transmission;
+      target.save();
+      if (isGpu) target.setBlend?.('screen');
+      else (target as CanvasRenderingContext2D).globalCompositeOperation = 'screen';
+      target.globalAlpha = alpha * 0.7;
+      const ringSize = 8 + 20 * p ** 0.65;
+      target.drawImage(sparkleTile, ef.x - ringSize / 2, ef.y - ringSize / 2, ringSize, ringSize);
+      target.globalAlpha = alpha;
+      for (let b = 0; b < 3; b++) {
+        const bx = ef.x + Math.sin(b * 2.1 + ef.bornTime * 7) * (4 + 9 * p);
+        const by = ef.y - (6 + b * 5) * p - 14 * p * p;
+        const bs = (3.4 - b * 0.6) * (1 - p * 0.35);
+        target.drawImage(env.bubbleSprite, bx - bs, by - bs, bs * 2, bs * 2);
+      }
+      if (isGpu) target.setBlend?.('normal');
+      target.restore();
+    }
+
+    // 2. Birth / Glow celebration halo + rising sparkles
+    for (let i = birthHalos.length - 1; i >= 0; i--) {
+      const halo = birthHalos[i];
+      const dur = halo.glow ? 1.85 : 1.45;
+      const age = time - halo.bornTime;
+      if (age < 0 || age > dur) {
+        if (age > dur) birthHalos.splice(i, 1);
+        continue;
+      }
+      const p = age / dur;
+      const fade = Math.sin(Math.min(1, p * 4) * (Math.PI / 2)) * (1 - p) ** 1.35;
+      const haloTile = getHaloTile(halo.glow);
+      target.save();
+      if (isGpu) target.setBlend?.('screen');
+      else (target as CanvasRenderingContext2D).globalCompositeOperation = 'screen';
+      const radius = (halo.glow ? 42 : 30) + (halo.glow ? 115 : 75) * p ** 0.65;
+      target.globalAlpha = fade * (halo.glow ? 0.85 : 0.62);
+      target.drawImage(haloTile, halo.x - radius, halo.y - radius, radius * 2, radius * 2);
+      const count = halo.glow ? 12 : 7;
+      for (let s = 0; s < count; s++) {
+        const angle = (s / count) * Math.PI * 2 + p * 0.9;
+        const dist = (14 + (s % 3) * 14) + 52 * p;
+        const sx = halo.x + Math.cos(angle) * dist;
+        const sy = halo.y + Math.sin(angle) * dist * 0.72 - 28 * p;
+        const sz = (halo.glow ? 11 : 8) * (0.65 + 0.35 * Math.sin(p * 14 + s * 1.9)) * (1 - p * 0.4);
+        target.globalAlpha = fade * 0.88;
+        target.drawImage(sparkleTile, sx - sz, sy - sz, sz * 2, sz * 2);
+      }
+      if (isGpu) target.setBlend?.('normal');
+      target.restore();
+    }
+
+    // 3. Water change refreshing bubble curtain & surface ripples
+    if (waterRefresh) {
+      const age = time - waterRefresh.bornTime;
+      if (age >= 0 && age < 0.88) {
+        const p = age / 0.88;
+        const envAlpha = Math.sin(Math.min(1, p * 3.2) * (Math.PI / 2)) * (1 - p) ** 1.15;
+        target.save();
+        if (isGpu) target.setBlend?.('screen');
+        else (target as CanvasRenderingContext2D).globalCompositeOperation = 'screen';
+        // 3 gentle top ripples synced with the water pour
+        for (let r = 0; r < 3; r++) {
+          const rp = clamp((age - r * 0.14) / 0.56, 0, 1);
+          if (rp > 0 && rp < 1) {
+            const rx = 240 + r * 240;
+            const ry = env.waterSurfaceY(rx, time);
+            if (isGpu) drawGpuRipple(target, rx, ry, 7.5, rp, 0.72);
+            else env.drawBubbleRipple2D(target as CanvasRenderingContext2D, rx, ry, 7.5, rp, 0.72);
+          }
+        }
+        // Cascading fresh-water micro-bubbles
+        for (let b = 0; b < 26; b++) {
+          const seed = b * 1.618;
+          const bx = 90 + ((b * 137) % (TANK_WIDTH - 180)) + Math.sin(p * 6 + seed) * 18;
+          const dropPhase = clamp((age - (b % 7) * 0.045) / 0.62, 0, 1);
+          if (dropPhase <= 0 || dropPhase >= 1) continue;
+          const depth = Math.sin(dropPhase * Math.PI) * (150 + (b % 5) * 42);
+          const by = env.waterSurfaceY(bx, time) + depth;
+          const r = 3.2 + (b % 4) * 1.4;
+          target.globalAlpha = envAlpha * Math.sin(dropPhase * Math.PI) * 0.72;
+          target.drawImage(env.bubbleSprite, bx - r, by - r, r * 2, r * 2);
+        }
+        if (isGpu) target.setBlend?.('normal');
+        target.restore();
+      }
+    }
+
+    // 4. Clean glass dual squeegee light sweep + crystal sparkle stars
+    if (cleanSweep) {
+      const age = time - cleanSweep.bornTime;
+      if (age >= 0 && age < 0.65) {
+        const wipeTile = getWipeTile();
+        target.save();
+        if (isGpu) target.setBlend?.('screen');
+        else (target as CanvasRenderingContext2D).globalCompositeOperation = 'screen';
+
+        // Pass 1: left -> right (0.00 - 0.24s)
+        if (age < 0.24) {
+          const wp = age / 0.24;
+          const wx = -140 + wp * (TANK_WIDTH + 280);
+          target.globalAlpha = Math.sin(wp * Math.PI) * 0.34;
+          target.drawImage(wipeTile, wx - 110, 0, 220, TANK_HEIGHT);
+        }
+        // Pass 2: right -> left (0.14 - 0.38s)
+        if (age >= 0.14 && age < 0.38) {
+          const wp = (age - 0.14) / 0.24;
+          const wx = TANK_WIDTH + 140 - wp * (TANK_WIDTH + 280);
+          target.globalAlpha = Math.sin(wp * Math.PI) * 0.28;
+          target.drawImage(wipeTile, wx - 95, 0, 190, TANK_HEIGHT);
+        }
+        // Crystal clean sparkle stars (0.24 - 0.64s, synced with clean.wav chimes!)
+        if (age >= 0.22) {
+          const spots: ReadonlyArray<readonly [number, number, number]> = [
+            [118, 128, 0.22],
+            [245, 290, 0.26],
+            [812, 142, 0.24],
+            [868, 330, 0.29],
+            [420, 165, 0.28],
+            [610, 215, 0.31],
+            [155, 420, 0.33],
+            [740, 405, 0.32],
+            [505, 110, 0.35],
+          ];
+          for (const [sx, sy, delay] of spots) {
+            const sp = (age - delay) / 0.3;
+            if (sp <= 0 || sp >= 1) continue;
+            const pulse = Math.sin(sp * Math.PI);
+            const sz = 10 + 14 * pulse;
+            target.globalAlpha = pulse * 0.85;
+            target.drawImage(sparkleTile, sx - sz, sy - sz, sz * 2, sz * 2);
+          }
+        }
+        if (isGpu) target.setBlend?.('normal');
+        target.restore();
+      }
+    }
+  }
+
   function drawSplashes(target: RenderTargetLike, time: number, transmission: number, isGpu: boolean) {
     for (let i = splashes.length - 1; i >= 0; i--) {
       const sp = splashes[i];
@@ -143,7 +398,9 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
     const gpu = tankGpu;
     const theme = LIGHTING_THEMES[lighting];
     const time = game.tick / stepsPerSecond;
-    const transmission = 0.14 + 0.86 * (game.water / 100) ** 1.65;
+    const visualWater = effectiveWaterLevel(game, time);
+    const visualClean = effectiveCleanLevel(game, time);
+    const transmission = 0.14 + 0.86 * (visualWater / 100) ** 1.65;
     const lightTime = reducedMotion ? time * 0.12 : time;
     const plantTime = reducedMotion ? 0 : time;
     const slope = 0.32 + 0.045 * Math.sin(lightTime * 0.17);
@@ -290,7 +547,7 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
     drawSplashes(gpu, time, transmission, true);
     atlas.drawPellets(gpu, game.food);
 
-    const murk = (100 - game.water) / 100;
+    const murk = (100 - visualWater) / 100;
     if (murk > 0) {
       const tint = atlas.effectTile('water', (art) => {
         art.fillStyle = '#646c42';
@@ -299,7 +556,7 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
       gpu.globalAlpha = murk * 0.76;
       gpu.drawImage(tint, 0, 0, TANK_WIDTH, TANK_HEIGHT);
     }
-    const dirt = (100 - game.clean) / 100;
+    const dirt = (100 - visualClean) / 100;
     if (dirt > 0) {
       const stain = atlas.effectTile('stain', (art) => {
         const gradient = art.createRadialGradient(32, 32, 3, 32, 32, 32);
@@ -314,6 +571,7 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
         gpu.drawImage(stain, x - radius, y - radius * 0.61, radius * 2, radius * 1.22);
       }
     }
+    drawCareAndLifeVfx(gpu, time, transmission, true);
     gpu.globalAlpha = 1;
     gpu.flush();
     return true;
@@ -332,8 +590,10 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
     ctx.setTransform(canvas.width / TANK_WIDTH, 0, 0, canvas.height / TANK_HEIGHT, 0, 0);
     ctx.drawImage(env.scenery, 0, 0, TANK_WIDTH, TANK_HEIGHT);
     const time = game.tick / stepsPerSecond;
+    const visualWater = effectiveWaterLevel(game, time);
+    const visualClean = effectiveCleanLevel(game, time);
     const plantTime = reducedMotion ? 0 : time;
-    const transmission = 0.14 + 0.86 * (game.water / 100) ** 1.65;
+    const transmission = 0.14 + 0.86 * (visualWater / 100) ** 1.65;
     const rays = env.waterRays(time);
     env.drawWaterLighting2D(ctx, time, transmission * theme.rayBoost, rays);
     ctx.save();
@@ -415,13 +675,13 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
       ctx.restore();
     }
 
-    const murk = (100 - game.water) / 100;
+    const murk = (100 - visualWater) / 100;
     if (murk > 0) {
       ctx.globalAlpha = murk * 0.76;
       ctx.fillStyle = '#646c42';
       ctx.fillRect(0, 0, TANK_WIDTH, TANK_HEIGHT);
     }
-    const dirt = (100 - game.clean) / 100;
+    const dirt = (100 - visualClean) / 100;
     const visibleStains = Math.ceil(env.stains.length * dirt);
     if (visibleStains > 0) {
       ctx.globalAlpha = dirt * 0.92;
@@ -434,6 +694,7 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
         ellipse(ctx, x, y, radius, radius * 0.61, stain, 0.38);
       }
     }
+    drawCareAndLifeVfx(ctx, time, transmission, false);
     ctx.globalAlpha = 1;
   }
 
@@ -496,6 +757,10 @@ export function createFreshwaterRenderer(atlas: FishAtlasManager) {
     attach,
     render,
     addFeedSplash,
+    addEatEffect,
+    addBirthHalo,
+    triggerCleanSweep,
+    triggerWaterRefresh,
     invalidateShadows,
     releaseTexture,
   };

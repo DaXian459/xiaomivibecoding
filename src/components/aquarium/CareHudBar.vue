@@ -1,14 +1,61 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useAquariumStore } from '@/stores/useAquariumStore';
+import { useVisualPrefs } from '@/stores/useVisualPrefs';
 import DebugDrawer from './DebugDrawer.vue';
 
 const store = useAquariumStore();
+const { reducedMotion } = useVisualPrefs();
 const s = computed(() => store.snapshot.value);
 
-const allowDebug =
-  !__AQUARIUM_RELEASE__ ||
-  (typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug'));
+const displayedCoins = ref(s.value.coins);
+const coinDelta = ref<{ text: string; positive: boolean; key: number } | null>(null);
+let coinRaf = 0;
+let coinDeltaTimer: ReturnType<typeof setTimeout> | null = null;
+let coinDeltaSeq = 0;
+
+watch(
+  () => s.value.coins,
+  (next, prev) => {
+    const diff = next - prev;
+    if (!diff) return;
+    if (Math.abs(diff) >= 2) {
+      coinDelta.value = {
+        text: diff > 0 ? `+${diff}` : `${diff}`,
+        positive: diff > 0,
+        key: ++coinDeltaSeq,
+      };
+      if (coinDeltaTimer) clearTimeout(coinDeltaTimer);
+      coinDeltaTimer = setTimeout(() => {
+        coinDelta.value = null;
+        coinDeltaTimer = null;
+      }, 1100);
+    }
+    cancelAnimationFrame(coinRaf);
+    if (reducedMotion.value || Math.abs(diff) <= 1) {
+      displayedCoins.value = next;
+      return;
+    }
+    const startVal = displayedCoins.value;
+    const startTime = performance.now();
+    const duration = 240;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - (1 - p) ** 3;
+      displayedCoins.value = Math.round(startVal + (next - startVal) * ease);
+      if (p < 1) coinRaf = requestAnimationFrame(tick);
+      else displayedCoins.value = next;
+    };
+    coinRaf = requestAnimationFrame(tick);
+  },
+);
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(coinRaf);
+  if (coinDeltaTimer) clearTimeout(coinDeltaTimer);
+});
+
+const allowDebug = !__AQUARIUM_RELEASE__;
 </script>
 
 <template>
@@ -38,7 +85,16 @@ const allowDebug =
       <dl class="tank-stats" aria-label="鱼缸状态">
         <div class="stat stat-coins">
           <dt><span class="coin" aria-hidden="true" />金币</dt>
-          <dd id="coins">{{ s.coins }}</dd>
+          <dd id="coins">{{ displayedCoins }}</dd>
+          <span
+            v-if="coinDelta"
+            :key="coinDelta.key"
+            class="coin-delta"
+            :class="{ positive: coinDelta.positive, negative: !coinDelta.positive }"
+            aria-hidden="true"
+          >
+            {{ coinDelta.text }}
+          </span>
         </div>
 
         <div class="stat stat-income">
@@ -216,6 +272,46 @@ const allowDebug =
   font-weight: 500;
 }
 
+.stat-coins {
+  position: relative;
+}
+
+.coin-delta {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: coin-float 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.coin-delta.positive {
+  color: #88ffd2;
+  text-shadow: 0 1px 8px rgba(80, 235, 190, 0.55);
+}
+
+.coin-delta.negative {
+  color: #ffb894;
+  text-shadow: 0 1px 8px rgba(255, 150, 110, 0.45);
+}
+
+@keyframes coin-float {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.98);
+  }
+}
+
 .stat-coins dd,
 .stat-income dd {
   color: var(--accent-gold);
@@ -369,10 +465,25 @@ const allowDebug =
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .care {
-    padding: 0.65rem 0.75rem;
+    padding: 0.62rem 0.72rem;
   }
+  .care-heading {
+    margin-bottom: 0.45rem;
+  }
+  .care-heading h2 {
+    display: none;
+  }
+  .care-controls {
+    order: -1;
+  }
+  .care-tools {
+    gap: 0.55rem;
+  }
+}
+
+@media (max-width: 600px) {
   .care-reasons {
     order: 1;
     flex-basis: 100%;

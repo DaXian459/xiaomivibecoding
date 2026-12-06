@@ -76,8 +76,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .gallery-shell {
+  --rail-width: 13.75rem;
   display: grid;
-  grid-template-columns: 13.75rem minmax(0, 1fr);
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100dvh;
 }
@@ -105,7 +106,7 @@ onBeforeUnmount(() => {
 
 @media (761px <= width <= 1120px) {
   .gallery-shell {
-    grid-template-columns: 11.2rem minmax(0, 1fr);
+    --rail-width: 11.2rem;
   }
 }
 
@@ -123,6 +124,22 @@ onBeforeUnmount(() => {
 
   .page {
     padding: 0.35rem 0.85rem calc(var(--mobile-dock-height) + var(--safe-bottom) + 1.25rem);
+  }
+
+  .dashboard {
+    gap: 0.72rem;
+  }
+
+  .dashboard :deep(.aquarium) {
+    order: -1;
+  }
+
+  .dashboard :deep(.care) {
+    order: 0;
+  }
+
+  .dashboard :deep(.sidebar) {
+    order: 1;
   }
 }
 </style>

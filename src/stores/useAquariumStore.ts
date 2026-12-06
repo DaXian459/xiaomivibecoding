@@ -366,6 +366,19 @@ const grownOnline: string[] = [];
 const bornOnline: BirthEvent[] = [];
 let firstRewards = 0;
 
+const celebrationBanner = ref<{ text: string; glow: boolean; id: number } | null>(null);
+let celebrationTimer: ReturnType<typeof setTimeout> | null = null;
+let celebrationSeq = 0;
+
+function showCelebration(text: string, glow: boolean) {
+  celebrationBanner.value = { text, glow, id: ++celebrationSeq };
+  if (celebrationTimer) clearTimeout(celebrationTimer);
+  celebrationTimer = setTimeout(() => {
+    celebrationBanner.value = null;
+    celebrationTimer = null;
+  }, glow ? 5200 : 4000);
+}
+
 function prepareSwimmers(births: BirthEvent[], start = 0) {
   for (let i = start; i < births.length; i++) {
     const { tank, fish } = births[i];
@@ -378,9 +391,25 @@ function prepareSwimmers(births: BirthEvent[], start = 0) {
 function stepGame(parallel = false): boolean {
   const pointer =
     tankPointer && freshwaterCanvas && tankPointer.surface === freshwaterCanvas ? tankPointer : null;
-  return swimRunner.advance(game, pointer, parallel, ({ expired, ate }) => {
+  return swimRunner.advance(game, pointer, parallel, ({ expired, ate, atePoints }) => {
     if (expired) economy.polluteWater(game, expired);
     if (expired || ate) panelDirty = true;
+    if (currentView.value === 'aquarium') {
+      for (const pt of atePoints) {
+        freshwaterRenderer.addEatEffect(pt.x, pt.y, game.tick);
+        playEffect('nibble', { pan: (pt.x / TANK_WIDTH - 0.5) * 1.1 });
+      }
+      for (const fish of game.fish) {
+        if (fish.surfaceRipple && fish.surfaceRipple.tick === game.tick) {
+          playEffect('splash', { pan: (fish.surfaceRipple.x / TANK_WIDTH - 0.5) * 1.0, gain: 0.9 });
+          break;
+        }
+        if (fish.sandPuff && fish.sandPuff.tick === game.tick) {
+          playEffect('splash', { pan: (fish.sandPuff.x / TANK_WIDTH - 0.5) * 1.0, gain: 0.58 });
+          break;
+        }
+      }
+    }
     if (game.tick % economy.stepsPerSecond === 0) {
       const speciesBefore = game.catalog.length;
       const previousBirths = bornOnline.length;
@@ -424,7 +453,21 @@ function flushGameChanges() {
     reserveFeedback.value = combined;
   }
   if (bornOnline.length) {
-    playEffect(bornOnline.some(({ fish }) => fish.glow) ? 'glow' : 'birth');
+    const hasGlow = bornOnline.some(({ fish }) => fish.glow);
+    playEffect(hasGlow ? 'glow' : 'birth');
+    for (const { tank, fish } of bornOnline) {
+      if (tank === 0) {
+        freshwaterRenderer.addBirthHalo(fish.x, fish.y, Boolean(fish.glow), game.tick);
+      }
+    }
+    const featured = bornOnline.find(({ fish }) => fish.glow) ?? bornOnline[0];
+    const spName = SPECIES_BY_ID.get(featured.fish.species)!.name;
+    showCelebration(
+      featured.fish.glow
+        ? `✦ 稀有荧光「${spName}」幼鱼诞生！`
+        : `新生命降临 · ${spName}幼鱼诞生`,
+      Boolean(featured.fish.glow),
+    );
   }
   bornOnline.length = 0;
   if (saveDue) saveGame();
@@ -584,7 +627,7 @@ export function useAquariumStore() {
     } else if (currentView.value === 'marine' && marineCanvas) {
       const pointer =
         tankPointer && tankPointer.surface === marineCanvas ? tankPointer : null;
-      marineEngine.render(marineCanvas, timestamp, pointer, reducedMotion.value);
+      marineEngine.render(marineCanvas, timestamp, pointer, reducedMotion.value, lightingPreset.value);
       syncMarineUi();
     }
 
@@ -624,7 +667,11 @@ export function useAquariumStore() {
     visitAudioTheme(view);
     if (changed) playEffect('ui');
     if (typeof location !== 'undefined' && location.hash !== `#${view}`) {
-      history.replaceState(null, '', `#${view}`);
+      try {
+        history.replaceState(null, '', `#${view}`);
+      } catch {
+        location.hash = `#${view}`;
+      }
     }
     bumpUi();
     if (typeof window !== 'undefined') window.scrollTo(0, 0);
@@ -749,11 +796,15 @@ export function useAquariumStore() {
       feedbackMessage.value = '已投下 3 粒鱼食。';
       playEffect('feed', { pan: (x / TANK_WIDTH - 0.5) * 1.1 });
     } else if (action === 'water') {
+      const prevWater = game.water;
       game.water = 100;
+      freshwaterRenderer.triggerWaterRefresh(prevWater, game.tick);
       feedbackMessage.value = '换水完成，水质已恢复至 100%。';
       playEffect('water');
     } else {
+      const prevClean = game.clean;
       game.clean = 100;
+      freshwaterRenderer.triggerCleanSweep(prevClean, game.tick);
       feedbackMessage.value = '清洁完成，清洁度已恢复至 100%。';
       playEffect('clean');
     }
@@ -1206,6 +1257,7 @@ export function useAquariumStore() {
     saleSelection,
     debugUi,
     returnReport,
+    celebrationBanner,
     transferModal,
     tooltip,
     marineUi,

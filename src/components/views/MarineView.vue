@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { MARINE_SPECIES, MARINE_SPECIES_BY_ID } from '@/domain/speciesData';
-import type { SpeciesProfile } from '@/domain/types';
+import type { LightingPreset, SpeciesProfile } from '@/domain/types';
+import { LIGHTING_THEMES } from '@/engine/canvasUtils';
 import { MARINE_HEIGHT, MARINE_PELLET_LIMIT, MARINE_WIDTH } from '@/engine/marineEngine';
 import { findSwimmerAtPoint } from '@/engine/tankRenderer';
 import { marineEngine, useAquariumStore } from '@/stores/useAquariumStore';
+import { useVisualPrefs } from '@/stores/useVisualPrefs';
 import FishCanvasIcon from '../common/FishCanvasIcon.vue';
 import FishTraitsDetails from '../common/FishTraitsDetails.vue';
 
 const store = useAquariumStore();
+const { lightingPreset, setLighting } = useVisualPrefs();
+const lightingPresets = Object.values(LIGHTING_THEMES);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 let tap: { id: number; x: number; y: number } | null = null;
 
@@ -118,13 +122,6 @@ onBeforeUnmount(() => {
 
     <section class="aquarium" aria-label="海洋珊瑚礁观赏区">
       <div class="tank marine-tank">
-        <img class="marine-scenery" src="/assets/marine/reef-backdrop.svg" alt="" aria-hidden="true" />
-        <img class="marine-scenery marine-light" src="/assets/marine/reef-light.svg" alt="" aria-hidden="true" />
-        <img class="marine-scenery" src="/assets/marine/reef-midground.svg" alt="" aria-hidden="true" />
-        <img class="marine-seafan" src="/assets/marine/sea-fan.svg" alt="" aria-hidden="true" />
-        <img class="marine-anemone" src="/assets/marine/anemone.svg" alt="" aria-hidden="true" />
-        <img class="marine-anemone marine-anemone-right" src="/assets/marine/anemone.svg" alt="" aria-hidden="true" />
-
         <canvas
           id="marine-canvas"
           ref="canvasRef"
@@ -143,15 +140,24 @@ onBeforeUnmount(() => {
         >
           浏览器需要支持 Canvas 才能显示海洋珊瑚缸。
         </canvas>
-
-        <picture class="marine-scenery" aria-hidden="true">
-          <source media="(prefers-reduced-motion: no-preference)" srcset="/assets/marine/reef-foreground.svg#flow" />
-          <img src="/assets/marine/reef-foreground.svg" alt="" />
-        </picture>
       </div>
-      <p class="tank-caption">
-        <span class="tank-mouse-hint">移动鼠标引导附近的鱼 · </span>点击或轻触珊瑚缸投喂
-      </p>
+      <div class="marine-footer-bar">
+        <p class="tank-caption">
+          <span class="tank-mouse-hint">移动鼠标引导附近的鱼 · </span>点击或轻触珊瑚缸投喂
+        </p>
+        <div class="stage-lighting-pills" role="group" aria-label="珊瑚缸灯光预设">
+          <button
+            v-for="preset in lightingPresets"
+            :key="preset.id"
+            type="button"
+            class="stage-light-pill"
+            :class="{ active: lightingPreset === preset.id }"
+            @click="setLighting(preset.id as LightingPreset)"
+          >
+            {{ preset.label }}
+          </button>
+        </div>
+      </div>
     </section>
 
     <aside class="sidebar" aria-labelledby="marine-fish-title">
@@ -269,84 +275,55 @@ onBeforeUnmount(() => {
   z-index: 1;
 }
 
-.marine-scenery,
-.marine-anemone,
-.marine-seafan {
-  position: absolute;
-  display: block;
-  pointer-events: none;
-}
-
-.marine-scenery {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.marine-scenery > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.marine-seafan {
-  left: 76%;
-  bottom: 14%;
-  width: 18%;
-  transform-origin: 48% 96%;
-}
-
-.marine-light {
-  transform-origin: center top;
-}
-
-.marine-anemone {
-  bottom: 10%;
-  left: 28.5%;
-  width: 13%;
-  transform-origin: center bottom;
-}
-
-.marine-anemone-right {
-  bottom: 11%;
-  left: 64.4%;
-  width: 8.3%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .marine-anemone {
-    animation: marine-current 4s ease-in-out infinite alternate;
-  }
-  .marine-anemone-right {
-    animation-delay: -2s;
-  }
-  .marine-seafan {
-    animation: marine-fan-current 6s ease-in-out infinite alternate;
-  }
-  .marine-light {
-    animation: marine-glimmer 8s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes marine-current {
-  from { transform: skewX(-7deg); }
-  to { transform: skewX(7deg); }
-}
-
-@keyframes marine-fan-current {
-  from { transform: skewX(-4deg) rotate(-2deg); }
-  to { transform: skewX(4deg) rotate(2deg); }
-}
-
-@keyframes marine-glimmer {
-  from { transform: translateX(-1%) scaleX(1.03); opacity: 0.72; }
-  to { transform: translateX(1%) scaleX(1.03); opacity: 1; }
+.marine-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding-inline: 0.2rem;
 }
 
 .tank-caption {
-  margin-top: 0.45rem;
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.stage-lighting-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.stage-light-pill {
+  min-height: 32px;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(12, 30, 42, 0.62);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.stage-light-pill:hover {
+  color: var(--text-primary);
+  border-color: rgba(120, 224, 206, 0.4);
+}
+
+.stage-light-pill.active {
+  border-color: var(--accent-aqua);
+  background: rgba(28, 86, 112, 0.72);
+  color: #e6fbff;
+}
+
+@media (max-width: 760px) {
+  .stage-lighting-pills {
+    display: none;
+  }
 }
 
 .tank-mouse-hint {

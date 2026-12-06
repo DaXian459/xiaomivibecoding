@@ -11,7 +11,9 @@ export type SoundEffectName =
   | 'birth'
   | 'glow'
   | 'ui'
-  | 'light';
+  | 'light'
+  | 'nibble'
+  | 'splash';
 
 export interface PlayEffectOptions {
   /** Stereo pan in [-1, 1] (left to right), e.g. mapped from tank pointer X */
@@ -27,9 +29,11 @@ type MusicTheme = 'freshwater' | 'reef';
 interface AudioPrefs {
   music: boolean;
   effects: boolean;
+  ambient: boolean;
   muted: boolean;
   musicVolume: number;
   effectsVolume: number;
+  ambientVolume: number;
 }
 
 interface TrackEntry {
@@ -63,6 +67,8 @@ const ALL_EFFECTS: ReadonlyArray<SoundEffectName> = [
   'glow',
   'ui',
   'light',
+  'nibble',
+  'splash',
 ];
 
 const EFFECT_PROFILES: Record<SoundEffectName, EffectProfile> = {
@@ -76,14 +82,18 @@ const EFFECT_PROFILES: Record<SoundEffectName, EffectProfile> = {
   glow: { jitter: 0.01, gain: 1.05, minIntervalMs: 200 },
   ui: { jitter: 0.04, gain: 0.72, minIntervalMs: 45 },
   light: { jitter: 0.02, gain: 0.85, minIntervalMs: 70 },
+  nibble: { jitter: 0.08, gain: 0.48, minIntervalMs: 180 },
+  splash: { jitter: 0.06, gain: 0.34, minIntervalMs: 900 },
 };
 
 const prefs = reactive<AudioPrefs>({
   music: false,
   effects: false,
+  ambient: false,
   muted: false,
   musicVolume: 40,
   effectsVolume: 55,
+  ambientVolume: 35,
 });
 
 try {
@@ -92,12 +102,16 @@ try {
     const stored = JSON.parse(raw);
     if (typeof stored?.music === 'boolean') prefs.music = stored.music;
     if (typeof stored?.effects === 'boolean') prefs.effects = stored.effects;
+    if (typeof stored?.ambient === 'boolean') prefs.ambient = stored.ambient;
     if (typeof stored?.muted === 'boolean') prefs.muted = stored.muted;
     if (typeof stored?.musicVolume === 'number' && Number.isFinite(stored.musicVolume)) {
       prefs.musicVolume = Math.max(0, Math.min(100, stored.musicVolume));
     }
     if (typeof stored?.effectsVolume === 'number' && Number.isFinite(stored.effectsVolume)) {
       prefs.effectsVolume = Math.max(0, Math.min(100, stored.effectsVolume));
+    }
+    if (typeof stored?.ambientVolume === 'number' && Number.isFinite(stored.ambientVolume)) {
+      prefs.ambientVolume = Math.max(0, Math.min(100, stored.ambientVolume));
     }
   }
 } catch {
@@ -113,6 +127,8 @@ const lastPlayedAt = new Map<SoundEffectName, number>();
 
 let sfxContext: AudioContext | null = null;
 let sfxMasterGain: GainNode | null = null;
+let ambientMasterGain: GainNode | null = null;
+let ambientStarted = false;
 let webAudioUnavailable = false;
 let preloaded = false;
 
@@ -129,9 +145,11 @@ function persistPrefs() {
       JSON.stringify({
         music: prefs.music,
         effects: prefs.effects,
+        ambient: prefs.ambient,
         muted: prefs.muted,
         musicVolume: prefs.musicVolume,
         effectsVolume: prefs.effectsVolume,
+        ambientVolume: prefs.ambientVolume,
       }),
     );
   } catch {
@@ -142,7 +160,9 @@ function persistPrefs() {
 const isAudible = (): boolean =>
   typeof document !== 'undefined' && !away && !document.hidden && !prefs.muted;
 
-export const isSoundEnabled = computed(() => !prefs.muted && (prefs.music || prefs.effects));
+export const isSoundEnabled = computed(
+  () => !prefs.muted && (prefs.music || prefs.effects || prefs.ambient),
+);
 
 function ensureSfxContext(): AudioContext | null {
   if (webAudioUnavailable || typeof window === 'undefined') return null;
@@ -180,6 +200,9 @@ function ensureSfxContext(): AudioContext | null {
 }
 
 function loadSfxBuffer(name: SoundEffectName): Promise<AudioBuffer | null> {
+  if (typeof location !== 'undefined' && location.protocol === 'file:') {
+    return Promise.resolve(null);
+  }
   const existing = sfxBuffers.get(name);
   if (existing) return Promise.resolve(existing);
   const inflight = sfxLoading.get(name);
@@ -394,14 +417,127 @@ export function playEffect(name: SoundEffectName, options?: PlayEffectOptions) {
   });
 }
 
+function ensureAmbientBed(ctx: AudioContext) {
+  if (ambientStarted) return;
+  ambientStarted = true;
+  try {
+    const sr = ctx.sampleRate;
+    const len = sr * 4;
+    const buffer = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      // Pink-ish noise via Paul Kellet's 3-pole approximation for warm underwater texture
+      let b0 = 0, b1 = 0, b2 = 0;
+      let seed = ch === 0 ? 48271 : 69621;
+      for (let i = 0; i < len; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const white = seed / 2147483648 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.963 * b1 + white * 0.2965164;
+        b2 = 0.57 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.11;
+      }
+      // Crossfade last 0.2s into first 0.2s for 100% seamless looping
+      const fade = Math.floor(sr * 0.2);
+      for (let i = 0; i < fade; i++) {
+        const t = i / fade;
+        data[len - fade + i] = data[len - fade + i] * (1 - t) + data[i] * t;
+      }
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const master = ctx.createGain();
+    master.gain.value = 0.0001;
+
+    // Layer 1: Warm submerged glass-tank depth hum
+    const deepFilter = ctx.createBiquadFilter();
+    deepFilter.type = 'lowpass';
+    deepFilter.frequency.value = 230;
+    deepFilter.Q.value = 0.7;
+    const deepGain = ctx.createGain();
+    deepGain.gain.value = 0.62;
+    noise.connect(deepFilter);
+    deepFilter.connect(deepGain);
+    deepGain.connect(master);
+
+    // Layer 2: Gentle LFO-modulated filtration current
+    const flowFilter = ctx.createBiquadFilter();
+    flowFilter.type = 'bandpass';
+    flowFilter.frequency.value = 600;
+    flowFilter.Q.value = 1.4;
+    const flowLfo = ctx.createOscillator();
+    flowLfo.type = 'sine';
+    flowLfo.frequency.value = 0.11;
+    const flowLfoGain = ctx.createGain();
+    flowLfoGain.gain.value = 140;
+    flowLfo.connect(flowLfoGain);
+    flowLfoGain.connect(flowFilter.frequency);
+    const flowGain = ctx.createGain();
+    flowGain.gain.value = 0.34;
+    noise.connect(flowFilter);
+    flowFilter.connect(flowGain);
+    flowGain.connect(master);
+
+    // Layer 3: Delicate surface/aerator micro-bubble shimmer
+    const shimmerFilter = ctx.createBiquadFilter();
+    shimmerFilter.type = 'bandpass';
+    shimmerFilter.frequency.value = 1850;
+    shimmerFilter.Q.value = 2.4;
+    const shimmerLfo = ctx.createOscillator();
+    shimmerLfo.type = 'sine';
+    shimmerLfo.frequency.value = 0.19;
+    const shimmerLfoGain = ctx.createGain();
+    shimmerLfoGain.gain.value = 0.045;
+    const shimmerGain = ctx.createGain();
+    shimmerGain.gain.value = 0.1;
+    shimmerLfo.connect(shimmerLfoGain);
+    shimmerLfoGain.connect(shimmerGain.gain);
+    noise.connect(shimmerFilter);
+    shimmerFilter.connect(shimmerGain);
+    shimmerGain.connect(master);
+
+    master.connect(ctx.destination);
+    ambientMasterGain = master;
+    noise.start(0);
+    flowLfo.start(0);
+    shimmerLfo.start(0);
+  } catch {
+    ambientStarted = false;
+  }
+}
+
+export function syncAmbient() {
+  if (typeof window === 'undefined') return;
+  const active = isAudible() && prefs.ambient && prefs.ambientVolume > 0;
+  if (!active) {
+    if (ambientMasterGain && sfxContext) {
+      ambientMasterGain.gain.setTargetAtTime(0.0001, sfxContext.currentTime, 0.16);
+    }
+    return;
+  }
+  const ctx = ensureSfxContext();
+  if (!ctx) return;
+  ensureAmbientBed(ctx);
+  if (ambientMasterGain) {
+    // Keep underwater bed silky and unobtrusive (~0.32 max gain)
+    const target = (prefs.ambientVolume / 100) * 0.32;
+    ambientMasterGain.gain.setTargetAtTime(Math.max(0.0001, target), ctx.currentTime, 0.25);
+  }
+}
+
 export function toggleSound() {
   const turnOn = !isSoundEnabled.value;
   prefs.muted = !turnOn;
   if (turnOn) {
     prefs.music = true;
     prefs.effects = true;
+    prefs.ambient = true;
     if (!prefs.musicVolume) prefs.musicVolume = 40;
     if (!prefs.effectsVolume) prefs.effectsVolume = 55;
+    if (!prefs.ambientVolume) prefs.ambientVolume = 35;
     applyVolumes();
     preloadEffects();
     playEffect('ui', { gain: 0.9 });
@@ -410,6 +546,7 @@ export function toggleSound() {
   }
   persistPrefs();
   syncMusic();
+  syncAmbient();
 }
 
 export function setMusicVolume(volume: number) {
@@ -432,6 +569,14 @@ export function setEffectsVolume(volume: number) {
   persistPrefs();
 }
 
+export function setAmbientVolume(volume: number) {
+  prefs.ambientVolume = Math.max(0, Math.min(100, Math.round(volume)));
+  prefs.ambient = prefs.ambientVolume > 0;
+  if (prefs.ambient) prefs.muted = false;
+  persistPrefs();
+  syncAmbient();
+}
+
 export function visitAudioTheme(view: ViewId) {
   const next: MusicTheme | null =
     view === 'marine' ? 'reef' : view === 'aquarium' ? 'freshwater' : null;
@@ -449,6 +594,9 @@ export function bindAudioLifecycle() {
     if (isAudible() && prefs.effects) {
       preloadEffects();
     }
+    if (isAudible() && prefs.ambient) {
+      syncAmbient();
+    }
     if (isAudible() && prefs.music) {
       const current = tracks.get(theme);
       if (!current || current.player.paused) syncMusic();
@@ -460,15 +608,18 @@ export function bindAudioLifecycle() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopEffects();
     syncMusic();
+    syncAmbient();
   });
   window.addEventListener('pagehide', () => {
     away = true;
     stopEffects();
     syncMusic();
+    syncAmbient();
   });
   window.addEventListener('pageshow', () => {
     away = false;
     syncMusic();
+    syncAmbient();
   });
 }
 

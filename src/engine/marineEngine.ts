@@ -1,8 +1,10 @@
 import { stepsPerSecond } from '@/domain/economy';
 import { MARINE_SPECIES_BY_ID } from '@/domain/speciesData';
-import type { FoodPellet, SwimmerState } from '@/domain/types';
+import type { FoodPellet, LightingPreset, SwimmerState } from '@/domain/types';
+import { playEffect } from '@/services/audioService';
 import { ellipse, sceneryRandom } from './canvasUtils';
 import type { FishAtlasManager } from './fishAtlas';
+import { createMarineAquascape } from './marineAquascape';
 import { createMotionRunner, recordDraw } from './motionRuntime';
 import { clamp, createTankMotion, PELLETS_PER_FEED } from './tankMotion';
 
@@ -60,7 +62,9 @@ export function createMarineEngine(atlas: FishAtlasManager) {
   }));
 
   const ripples: Array<{ x: number; y: number; bornTime: number }> = [];
+  const eatBursts: Array<{ x: number; y: number; bornTime: number }> = [];
   const swimRunner = createMotionRunner(motion, 'marine');
+  let aquascape: ReturnType<typeof createMarineAquascape> | null = null;
   let lastFrame: number | null = null;
   let remainder = 0;
   let readyAt = 0;
@@ -85,13 +89,25 @@ export function createMarineEngine(atlas: FishAtlasManager) {
     timestamp: number,
     pointer: { x: number; y: number } | null,
     reducedMotion = false,
+    lighting: LightingPreset = 'daylight',
   ) {
     const art = canvas.getContext('2d');
     if (!art || !canvas.clientWidth) return;
+    if (!aquascape) aquascape = createMarineAquascape();
     if (lastFrame !== null) remainder += Math.min(50, timestamp - lastFrame);
     lastFrame = timestamp;
     while (remainder >= STEP_MS) {
-      if (!swimRunner.advance(state, pointer, remainder < 2 * STEP_MS)) break;
+      if (
+        !swimRunner.advance(state, pointer, remainder < 2 * STEP_MS, ({ atePoints }) => {
+          for (const pt of atePoints) {
+            eatBursts.push({ x: pt.x, y: pt.y, bornTime: state.tick / stepsPerSecond });
+            if (eatBursts.length > 10) eatBursts.shift();
+            playEffect('nibble', { pan: (pt.x / MARINE_WIDTH - 0.5) * 1.1 });
+          }
+        })
+      ) {
+        break;
+      }
       remainder -= STEP_MS;
     }
 
@@ -108,25 +124,10 @@ export function createMarineEngine(atlas: FishAtlasManager) {
       art.setTransform(canvas.width / MARINE_WIDTH, 0, 0, canvas.height / MARINE_HEIGHT, 0, 0);
       art.clearRect(0, 0, MARINE_WIDTH, MARINE_HEIGHT);
 
-      // Subtle reef caustic shimmer lines near upper water surface
-      art.save();
-      art.globalCompositeOperation = 'screen';
-      art.strokeStyle = '#9bf4ff';
-      art.lineCap = 'round';
-      for (let i = 0; i < 18; i++) {
-        const sx = ((i * 97) % (MARINE_WIDTH + 80)) - 40;
-        const phase = time * 1.15 + i * 1.4;
-        const sy = 16 + (i % 3) * 12 + Math.sin(phase) * 3;
-        const len = 42 + ((i * 23) % 64);
-        art.globalAlpha = 0.08 + 0.06 * Math.cos(phase);
-        art.lineWidth = i % 3 === 0 ? 1.6 : 0.9;
-        art.beginPath();
-        art.moveTo(sx, sy);
-        art.quadraticCurveTo(sx + len * 0.5, sy + Math.sin(phase) * 4, sx + len, sy);
-        art.stroke();
-      }
-      art.restore();
+      // 1. Backdrop ocean, tropical sun shafts, sand caustics, fish shadows, NSA live-rock arch & midground corals
+      aquascape!.drawBackgroundLayers(art, time, fish, lighting, reducedMotion);
 
+      // 2. Drifting marine plankton & bokeh motes
       for (const particle of particles) {
         const y = (particle.y + MARINE_HEIGHT - ((time * particle.speed) % MARINE_HEIGHT)) % MARINE_HEIGHT;
         const x = particle.x + Math.sin(time * 0.47 + particle.x) * 9;
@@ -179,7 +180,30 @@ export function createMarineEngine(atlas: FishAtlasManager) {
         art.restore();
       }
 
+      // Eating micro-bubbles
+      for (let i = eatBursts.length - 1; i >= 0; i--) {
+        const eb = eatBursts[i];
+        const age = time - eb.bornTime;
+        if (age < 0 || age > 0.55) {
+          if (age > 0.55) eatBursts.splice(i, 1);
+          continue;
+        }
+        const p = age / 0.55;
+        art.save();
+        art.globalAlpha = (1 - p) ** 1.4 * 0.68;
+        for (let b = 0; b < 3; b++) {
+          const bx = eb.x + Math.sin(b * 2.1 + eb.bornTime * 7) * (3 + 8 * p);
+          const by = eb.y - (5 + b * 4) * p - 12 * p * p;
+          const r = (2.6 - b * 0.5) * (1 - p * 0.3);
+          ellipse(art, bx, by, r, r, '#d6fbff');
+        }
+        art.restore();
+      }
+
       atlas.drawPellets(art, state.food);
+
+      // 4. Foreground framing rocks, corals (giant clam, brain coral, torch), bubbles & lighting mood
+      aquascape!.drawForegroundLayers(art, time, lighting, reducedMotion);
     });
   }
 
